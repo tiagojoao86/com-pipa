@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/player_providers.dart';
+import '../../providers/player_state.dart';
+import '../widgets/activity_bar.dart';
+import '../widgets/board_grid.dart';
+import '../widgets/button_editor_sheet.dart';
+import '../widgets/sidebar_widget.dart';
+import '../widgets/top_bar.dart';
+
+class PlayerPage extends ConsumerWidget {
+  const PlayerPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playerState = ref.watch(playerNotifierProvider);
+
+    if (playerState.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (playerState.board == null) {
+      return const Scaffold(
+        body: Center(
+          child: Text(
+            'Nenhuma prancha disponível.',
+            style: TextStyle(fontSize: 20),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const TopBar(),
+            Expanded(child: _PlayerContent(playerState: playerState)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayerContent extends ConsumerWidget {
+  final PlayerState playerState;
+
+  const _PlayerContent({required this.playerState});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(playerNotifierProvider.notifier);
+    final board = playerState.board!;
+    final (rows, cols) = notifier.currentLayout;
+    final isEditMode = playerState.isEditMode;
+    final hasSelection = playerState.selectedButtonIds.isNotEmpty;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final sidebarWidth =
+            board.showSidebar ? constraints.maxWidth / (cols + 1) : 0.0;
+
+        return Row(
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  // Barra de atividades no modo uso; barra de edição no modo edição
+                  if (!isEditMode && board.showActivityBar)
+                    const ActivityBar()
+                  else if (isEditMode)
+                    _EditModeBar(
+                      selectedCount: playerState.selectedButtonIds.length,
+                      onBatchEdit: hasSelection
+                          ? () => showBatchButtonEditor(
+                                context,
+                                notifier: notifier,
+                                state: playerState,
+                              )
+                          : null,
+                      onClearSelection:
+                          hasSelection ? notifier.clearSelection : null,
+                    ),
+                  Expanded(
+                    child: BoardGrid(rows: rows, cols: cols),
+                  ),
+                ],
+              ),
+            ),
+            if (board.showSidebar)
+              SizedBox(
+                width: sidebarWidth,
+                child: const SidebarWidget(),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ─── Barra do modo edição ─────────────────────────────────────────────────────
+
+class _EditModeBar extends StatelessWidget {
+  final int selectedCount;
+  final VoidCallback? onBatchEdit;
+  final VoidCallback? onClearSelection;
+
+  const _EditModeBar({
+    required this.selectedCount,
+    this.onBatchEdit,
+    this.onClearSelection,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasSelection = selectedCount > 0;
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: hasSelection
+            ? Colors.blue.shade50
+            : Colors.orange.shade50,
+        border: Border(
+          bottom: BorderSide(
+            color: hasSelection
+                ? Colors.blue.shade200
+                : Colors.orange.shade200,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            hasSelection ? Icons.checklist : Icons.info_outline,
+            size: 18,
+            color: hasSelection
+                ? Colors.blue.shade700
+                : Colors.orange.shade800,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              hasSelection
+                  ? '$selectedCount ${selectedCount == 1 ? 'botão selecionado' : 'botões selecionados'}'
+                  : 'Toque para editar • Pressione longo para selecionar múltiplos',
+              style: TextStyle(
+                fontSize: 12,
+                color: hasSelection
+                    ? Colors.blue.shade700
+                    : Colors.orange.shade900,
+              ),
+            ),
+          ),
+          if (hasSelection) ...[
+            TextButton.icon(
+              icon: const Icon(Icons.edit, size: 16),
+              label: const Text('Editar lote'),
+              onPressed: onBatchEdit,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.blue.shade700,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+            TextButton(
+              onPressed: onClearSelection,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.grey.shade700,
+                visualDensity: VisualDensity.compact,
+              ),
+              child: const Text('Cancelar'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

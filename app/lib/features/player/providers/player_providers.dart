@@ -1,0 +1,529 @@
+import 'dart:math';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/services/tts_service.dart';
+import '../../../core/services/tts_settings.dart';
+import '../../board/board_providers.dart';
+import '../../board/domain/entities/board.dart';
+import '../../board/domain/entities/board_button.dart';
+import '../../board/domain/entities/board_page.dart';
+import '../../board/domain/entities/sidebar_button.dart';
+import '../../board/domain/repositories/board_repository.dart';
+import 'player_state.dart';
+
+const _uuid = Uuid();
+
+/// Campos para edição em lote. Campos sem flag `change*` usam o valor nulo
+/// como sentinela "não alterar". Campos que podem ser nulos precisam da flag.
+class BatchEdit {
+  final String? textDisplay;
+  final bool changeTextTts;
+  final String? textTts;
+  final bool changeBgColor;
+  final int? bgColor;
+  final bool changeBorderColor;
+  final int? borderColor;
+  final bool changeActionVocalize;
+  final bool? actionVocalize;
+  final bool changeActionNavigate;
+  final String? actionNavigateToPageId;
+
+  const BatchEdit({
+    this.textDisplay,
+    this.changeTextTts = false,
+    this.textTts,
+    this.changeBgColor = false,
+    this.bgColor,
+    this.changeBorderColor = false,
+    this.borderColor,
+    this.changeActionVocalize = false,
+    this.actionVocalize,
+    this.changeActionNavigate = false,
+    this.actionNavigateToPageId,
+  });
+}
+
+final ttsServiceProvider = Provider<TtsService>((ref) {
+  final service = TtsService();
+  ref.onDispose(service.stop);
+
+  // Aplica configurações salvas sempre que mudarem
+  final settings = ref.watch(ttsSettingsProvider);
+  service.applySettings(settings);
+
+  return service;
+});
+
+final playerNotifierProvider =
+    StateNotifierProvider<PlayerNotifier, PlayerState>((ref) {
+  return PlayerNotifier(
+    ref.watch(boardRepositoryProvider),
+    ref.watch(ttsServiceProvider),
+  );
+});
+
+class PlayerNotifier extends StateNotifier<PlayerState> {
+  final BoardRepository _repository;
+  final TtsService _tts;
+
+  PlayerNotifier(this._repository, this._tts) : super(const PlayerState()) {
+    _init();
+  }
+
+  // ─── Init ───────────────────────────────────────────────────────────────
+
+  Future<void> _init() async {
+    state = state.copyWith(isLoading: true);
+    try {
+      final boards = await _repository.getAllBoards();
+      state = state.copyWith(allBoards: boards);
+      if (boards.isEmpty) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      await _loadBoard(boards.first);
+    } catch (_) {
+      state = state.copyWith(isLoading: false);
+    }
+  }
+
+  Future<void> _loadBoard(Board board) async {
+    final pages = await _repository.getPagesForBoard(board.id);
+    final sidebar = await _repository.getSidebarButtonsForBoard(board.id);
+    final boards = await _repository.getAllBoards();
+
+    if (pages.isEmpty) {
+      state = state.copyWith(
+        board: board,
+        allBoards: boards,
+        pages: pages,
+        currentPageId: null,
+        currentPageButtons: [],
+        sidebarButtons: sidebar,
+        isLoading: false,
+      );
+      return;
+    }
+
+    final firstPage = pages.first;
+    final buttons = await _repository.getButtonsForPage(firstPage.id);
+
+    state = state.copyWith(
+      board: board,
+      allBoards: boards,
+      pages: pages,
+      currentPageId: firstPage.id,
+      currentSubPageIndex: 0,
+      currentPageButtons: buttons,
+      sidebarButtons: sidebar,
+      activityBarItems: [],
+      isLoading: false,
+    );
+  }
+
+  // ─── Navigation ─────────────────────────────────────────────────────────
+
+  Future<void> navigateToPage(String pageId) async {
+    if (pageId == state.currentPageId) return;
+    final buttons = await _repository.getButtonsForPage(pageId);
+    state = state.copyWith(
+      currentPageId: pageId,
+      currentSubPageIndex: 0,
+      currentPageButtons: buttons,
+    );
+  }
+
+  void setSubPageIndex(int index) {
+    if (state.currentSubPageIndex != index) {
+      state = state.copyWith(currentSubPageIndex: index);
+    }
+  }
+
+  // ─── Button actions ──────────────────────────────────────────────────────
+
+  Future<void> onButtonTap(BoardButton button) async {
+    if (button.actionVocalize) {
+      final text = button.textTts ?? button.textDisplay;
+      await _tts.speak(text);
+      state = state.copyWith(
+        activityBarItems: [...state.activityBarItems, button],
+      );
+    }
+    if (button.actionNavigateToPageId != null) {
+      await navigateToPage(button.actionNavigateToPageId!);
+    }
+  }
+
+  Future<void> onSidebarButtonTap(SidebarButton button) async {
+    if (button.actionVocalize) {
+      await _tts.speak(button.textTts ?? button.textDisplay);
+    }
+    if (button.actionNavigateToPageId != null) {
+      await navigateToPage(button.actionNavigateToPageId!);
+    }
+  }
+
+  Future<void> vocalizeSequence() async {
+    if (state.activityBarItems.isEmpty) return;
+    final words =
+        state.activityBarItems.map((b) => b.textTts ?? b.textDisplay).toList();
+    await _tts.speakSequence(words);
+  }
+
+  void clearActivityBar() {
+    state = state.copyWith(activityBarItems: []);
+  }
+
+  // ─── Board management ────────────────────────────────────────────────────
+
+  Future<void> switchBoard(String boardId) async {
+    final board = await _repository.getBoardById(boardId);
+    if (board == null) return;
+    state = state.copyWith(activityBarItems: []);
+    await _loadBoard(board);
+  }
+
+  Future<void> createNewBoard({
+    required String title,
+    int rows = 4,
+    int cols = 4,
+  }) async {
+    final board = Board(
+      id: _uuid.v4(),
+      title: title,
+      defaultLayoutRows: rows,
+      defaultLayoutCols: cols,
+      showActivityBar: true,
+      showSidebar: true,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _repository.saveBoard(board);
+
+    // Cria a primeira página automaticamente
+    final page = BoardPage(
+      id: _uuid.v4(),
+      boardId: board.id,
+      title: 'Página 1',
+      sortOrder: 0,
+      bgColor: 0xFFFFFFFF,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _repository.savePage(page);
+    await _loadBoard(board);
+  }
+
+  Future<void> renameCurrentBoard(String newTitle) async {
+    final board = state.board;
+    if (board == null || newTitle.trim().isEmpty) return;
+    final updated = board.copyWith(
+      title: newTitle.trim(),
+      updatedAt: DateTime.now(),
+    );
+    await _repository.saveBoard(updated);
+    final boards = await _repository.getAllBoards();
+    state = state.copyWith(board: updated, allBoards: boards);
+  }
+
+  Future<void> deleteCurrentBoard() async {
+    final board = state.board;
+    if (board == null) return;
+    await _repository.deleteBoard(board.id);
+    final remaining = await _repository.getAllBoards();
+    state = state.copyWith(allBoards: remaining);
+    if (remaining.isNotEmpty) {
+      await _loadBoard(remaining.first);
+    } else {
+      state = state.copyWith(
+        board: null,
+        pages: [],
+        currentPageId: null,
+        currentPageButtons: [],
+        sidebarButtons: [],
+        isLoading: false,
+      );
+    }
+  }
+
+  Future<void> updateBoardSettings({
+    bool? showActivityBar,
+    bool? showSidebar,
+    int? defaultLayoutRows,
+    int? defaultLayoutCols,
+    int? sidebarRows,
+  }) async {
+    final board = state.board;
+    if (board == null) return;
+    final updated = board.copyWith(
+      showActivityBar: showActivityBar ?? board.showActivityBar,
+      showSidebar: showSidebar ?? board.showSidebar,
+      defaultLayoutRows: defaultLayoutRows ?? board.defaultLayoutRows,
+      defaultLayoutCols: defaultLayoutCols ?? board.defaultLayoutCols,
+      sidebarRows: sidebarRows ?? board.sidebarRows,
+      updatedAt: DateTime.now(),
+    );
+    await _repository.saveBoard(updated);
+    final boards = await _repository.getAllBoards();
+    state = state.copyWith(board: updated, allBoards: boards);
+  }
+
+  // ─── Page management ─────────────────────────────────────────────────────
+
+  Future<void> createPage({
+    required String title,
+    int bgColor = 0xFFFFFFFF,
+    int? layoutRows,
+    int? layoutCols,
+  }) async {
+    final board = state.board;
+    if (board == null) return;
+    final page = BoardPage(
+      id: _uuid.v4(),
+      boardId: board.id,
+      title: title.trim(),
+      sortOrder: state.pages.length,
+      bgColor: bgColor,
+      layoutRows: layoutRows,
+      layoutCols: layoutCols,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _repository.savePage(page);
+    final pages = await _repository.getPagesForBoard(board.id);
+    state = state.copyWith(pages: pages);
+    await navigateToPage(page.id);
+  }
+
+  Future<void> copyPage(String pageId) async {
+    final board = state.board;
+    if (board == null) return;
+    final original = await _repository.getPageById(pageId);
+    if (original == null) return;
+
+    final newPage = original.copyWith(
+      id: _uuid.v4(),
+      title: 'Cópia de ${original.title}',
+      sortOrder: state.pages.length,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    await _repository.savePage(newPage);
+
+    final buttons = await _repository.getButtonsForPage(pageId);
+    for (final btn in buttons) {
+      await _repository.saveButton(btn.copyWith(
+        id: _uuid.v4(),
+        pageId: newPage.id,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ));
+    }
+
+    final pages = await _repository.getPagesForBoard(board.id);
+    state = state.copyWith(pages: pages);
+  }
+
+  Future<void> reorderPages(List<String> orderedIds) async {
+    final board = state.board;
+    if (board == null) return;
+    await _repository.reorderPages(board.id, orderedIds);
+    final pages = await _repository.getPagesForBoard(board.id);
+    state = state.copyWith(pages: pages);
+  }
+
+  Future<void> deletePage(String pageId) async {
+    final board = state.board;
+    if (board == null) return;
+    await _repository.deletePage(pageId);
+    final pages = await _repository.getPagesForBoard(board.id);
+
+    if (pageId == state.currentPageId) {
+      if (pages.isNotEmpty) {
+        final buttons = await _repository.getButtonsForPage(pages.first.id);
+        state = state.copyWith(
+          pages: pages,
+          currentPageId: pages.first.id,
+          currentSubPageIndex: 0,
+          currentPageButtons: buttons,
+        );
+      } else {
+        state = state.copyWith(
+          pages: pages,
+          currentPageId: null,
+          currentPageButtons: [],
+        );
+      }
+    } else {
+      state = state.copyWith(pages: pages);
+    }
+  }
+
+  Future<void> updateCurrentPage({
+    String? title,
+    int? bgColor,
+    int? layoutRows,
+    int? layoutCols,
+    bool clearLayoutOverride = false,
+  }) async {
+    final pageId = state.currentPageId;
+    if (pageId == null) return;
+    final page = state.pages.where((p) => p.id == pageId).firstOrNull;
+    if (page == null) return;
+
+    final updated = BoardPage(
+      id: page.id,
+      boardId: page.boardId,
+      title: title?.trim() ?? page.title,
+      sortOrder: page.sortOrder,
+      bgColor: bgColor ?? page.bgColor,
+      coverImageRef: page.coverImageRef,
+      layoutRows: clearLayoutOverride ? null : (layoutRows ?? page.layoutRows),
+      layoutCols: clearLayoutOverride ? null : (layoutCols ?? page.layoutCols),
+      createdAt: page.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await _repository.savePage(updated);
+    final pages = await _repository.getPagesForBoard(page.boardId);
+    state = state.copyWith(pages: pages);
+  }
+
+  // ─── Edit mode ───────────────────────────────────────────────────────────
+
+  void toggleEditMode() {
+    state = state.copyWith(
+      isEditMode: !state.isEditMode,
+      selectedButtonIds: const [],
+    );
+  }
+
+  void toggleButtonSelection(String buttonId) {
+    final selected = List<String>.from(state.selectedButtonIds);
+    if (selected.contains(buttonId)) {
+      selected.remove(buttonId);
+    } else {
+      selected.add(buttonId);
+    }
+    state = state.copyWith(selectedButtonIds: selected);
+  }
+
+  void clearSelection() {
+    state = state.copyWith(selectedButtonIds: const []);
+  }
+
+  Future<void> saveButton(BoardButton button) async {
+    await _repository.saveButton(button);
+    if (button.pageId == state.currentPageId) {
+      final buttons = await _repository.getButtonsForPage(button.pageId);
+      state = state.copyWith(currentPageButtons: buttons);
+    }
+  }
+
+  Future<void> deleteButton(String buttonId) async {
+    await _repository.deleteButton(buttonId);
+    final pageId = state.currentPageId;
+    if (pageId == null) return;
+    final buttons = await _repository.getButtonsForPage(pageId);
+    state = state.copyWith(currentPageButtons: buttons);
+  }
+
+  Future<void> saveSidebarButton(SidebarButton button) async {
+    await _repository.saveSidebarButton(button);
+    final boardId = state.board?.id;
+    if (boardId == null) return;
+    final sidebar = await _repository.getSidebarButtonsForBoard(boardId);
+    state = state.copyWith(sidebarButtons: sidebar);
+  }
+
+  Future<void> deleteSidebarButton(String id) async {
+    await _repository.deleteSidebarButton(id);
+    final boardId = state.board?.id;
+    if (boardId == null) return;
+    final sidebar = await _repository.getSidebarButtonsForBoard(boardId);
+    state = state.copyWith(sidebarButtons: sidebar);
+  }
+
+  Future<void> reorderSidebarButtons(List<String> orderedIds) async {
+    final boardId = state.board?.id;
+    if (boardId == null) return;
+    await _repository.reorderSidebarButtons(boardId, orderedIds);
+    final sidebar = await _repository.getSidebarButtonsForBoard(boardId);
+    state = state.copyWith(sidebarButtons: sidebar);
+  }
+
+  Future<void> applyBatchEdit(BatchEdit edit) async {
+    final pageId = state.currentPageId;
+    if (pageId == null) return;
+
+    for (final buttonId in state.selectedButtonIds) {
+      final btn =
+          state.currentPageButtons.where((b) => b.id == buttonId).firstOrNull;
+      if (btn == null) continue;
+
+      final updated = BoardButton(
+        id: btn.id,
+        pageId: btn.pageId,
+        subPageIndex: btn.subPageIndex,
+        row: btn.row,
+        col: btn.col,
+        textDisplay: edit.textDisplay ?? btn.textDisplay,
+        textTts: edit.changeTextTts ? edit.textTts : btn.textTts,
+        bgColor: edit.changeBgColor ? edit.bgColor : btn.bgColor,
+        borderColor: edit.changeBorderColor ? edit.borderColor : btn.borderColor,
+        actionVocalize: edit.changeActionVocalize
+            ? (edit.actionVocalize ?? btn.actionVocalize)
+            : btn.actionVocalize,
+        actionNavigateToPageId: edit.changeActionNavigate
+            ? edit.actionNavigateToPageId
+            : btn.actionNavigateToPageId,
+        createdAt: btn.createdAt,
+        updatedAt: DateTime.now(),
+      );
+      await _repository.saveButton(updated);
+    }
+
+    final buttons = await _repository.getButtonsForPage(pageId);
+    state = state.copyWith(
+      currentPageButtons: buttons,
+      selectedButtonIds: const [],
+    );
+  }
+
+  /// Recarrega pranchas do banco local após sync.
+  /// Mantém a prancha atual aberta; só troca para a primeira se a atual sumiu.
+  Future<void> reloadBoards() async {
+    final boards = await _repository.getAllBoards();
+    final currentId = state.board?.id;
+    final stillExists = boards.any((b) => b.id == currentId);
+
+    if (currentId != null && stillExists) {
+      // Recarrega a prancha atual sem trocar de board
+      final board = boards.firstWhere((b) => b.id == currentId);
+      await _loadBoard(board);
+    } else {
+      // Prancha sumiu (deletada remotamente) — vai para a primeira disponível
+      await _init();
+    }
+  }
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────
+
+  int get subPageCount {
+    if (state.currentPageButtons.isEmpty) return 1;
+    return state.currentPageButtons.map((b) => b.subPageIndex).reduce(max) + 1;
+  }
+
+  (int rows, int cols) get currentLayout {
+    final board = state.board;
+    if (board == null) return (4, 4);
+    final page =
+        state.pages.where((p) => p.id == state.currentPageId).firstOrNull;
+    return (
+      page?.layoutRows ?? board.defaultLayoutRows,
+      page?.layoutCols ?? board.defaultLayoutCols,
+    );
+  }
+
+  BoardPage? get currentPage =>
+      state.pages.where((p) => p.id == state.currentPageId).firstOrNull;
+}

@@ -1,0 +1,68 @@
+name: pipa
+description: "Aplicativo de Comunicação Alternativa e Aumentativa"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Navigation
+  go_router: ^14.6.3
+
+  # Local database
+  drift: ^2.23.0
+  drift_flutter: ^0.2.0
+  sqlite3_flutter_libs: ^0.5.24
+
+  # Local file storage
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+  # TTS offline
+  flutter_tts: ^4.2.0
+
+  # Backend / sync
+  supabase_flutter: ^2.9.1
+
+  # Image
+  image_picker: ^1.1.2
+  http: ^1.2.2
+
+  # Biometrics / lock
+  local_auth: ^2.3.0
+
+  # Export / import
+  encrypt: ^5.0.3
+  share_plus: ^10.1.4
+  file_picker: ^8.1.6
+
+  # Utils
+  equatable: ^2.0.7
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+  uuid: ^4.5.1
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.14
+  riverpod_generator: ^2.6.3
+  drift_dev: ^2.23.0
+  freezed: ^2.5.7
+  json_serializable: ^6.9.0
+  sqlite3: ^2.9.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/image-bank/
