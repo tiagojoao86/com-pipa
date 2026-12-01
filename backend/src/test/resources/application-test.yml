@@ -1,0 +1,11 @@
+pipa:
+  jwt:
+    secret: test-secret-somente-para-testes-0123456789
+  login:
+    max-attempts: 5
+    window: 15m
+  storage:
+    dir: target/test-images
+  export:
+    # Chave só de teste (base64 de 32 bytes)
+    key: dAsFM/nEIcDCzkEOCr7oQV9Hy3omiPvaVyXOXVNTRM4=

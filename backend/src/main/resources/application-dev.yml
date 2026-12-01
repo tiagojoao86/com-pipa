@@ -1,0 +1,6 @@
+# Perfil de desenvolvimento local: mvn spring-boot:run -Dspring-boot.run.profiles=dev
+pipa:
+  session:
+    cookie-secure: false
+  jwt:
+    secret: dev-secret-nao-usar-em-producao-0123456789

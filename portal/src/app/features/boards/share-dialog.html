@@ -1,0 +1,79 @@
+<h2 mat-dialog-title>Compartilhar "{{ data.board.title }}"</h2>
+
+<mat-dialog-content>
+  <form class="add" [formGroup]="form" #formDir="ngForm" (ngSubmit)="add(formDir)" novalidate>
+    <mat-form-field class="email">
+      <mat-label>E-mail da pessoa</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="off" />
+      @if (form.controls.email.hasError('email')) {
+        <mat-error>E-mail inválido.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="role">
+      <mat-label>Permissão</mat-label>
+      <mat-select formControlName="role">
+        @for (role of roles; track role.value) {
+          <mat-option [value]="role.value">{{ role.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" class="add-button" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        Adicionar
+      }
+    </button>
+  </form>
+
+  <p class="hint">
+    <strong>Editor</strong> usa e edita a prancha. <strong>Leitor</strong> só usa e visualiza.
+    Se a pessoa ainda não tiver conta, a prancha aparece para ela assim que se cadastrar com este
+    e-mail.
+  </p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <h3>Pessoas com acesso</h3>
+  @if (loading()) {
+    <mat-spinner diameter="28" />
+  } @else if (members().length === 0) {
+    <p class="empty">Ainda não compartilhada com ninguém.</p>
+  } @else {
+    <ul class="members">
+      @for (member of members(); track member.id) {
+        <li>
+          <mat-icon class="person">account_circle</mat-icon>
+          <span class="member-email">{{ member.email }}</span>
+          <mat-form-field class="member-role" subscriptSizing="dynamic">
+            <mat-select
+              [value]="member.role"
+              (selectionChange)="changeRole(member, $event.value)"
+              [attr.aria-label]="'Permissão de ' + member.email"
+            >
+              @for (role of roles; track role.value) {
+                <mat-option [value]="role.value">{{ role.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button
+            mat-icon-button
+            (click)="remove(member)"
+            matTooltip="Remover acesso"
+            [attr.aria-label]="'Remover acesso de ' + member.email"
+          >
+            <mat-icon>person_remove</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Concluir</button>
+</mat-dialog-actions>

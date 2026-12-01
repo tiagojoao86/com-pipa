@@ -386,6 +386,29 @@ Board (prancha)
 
 ---
 
+## Backlog — Conjugação de verbos (aguardando definição com o especialista)
+
+**Ideia:** quando o texto de um botão for um verbo, o editor mostra a opção "habilitar conjugação". Com ela ligada, tocar no botão abre um popup com o verbo conjugado.
+
+**Conteúdo do popup (proposta inicial):**
+- 3 tempos: passado, presente, futuro
+- 5 pessoas: eu, tu/você, ele, nós, eles
+- Gerúndio e particípio
+
+**Notas técnicas já levantadas:**
+- Campo novo no botão (ex.: `verb_infinitive`, nulo = desligado) → migration Drift v3 → v4, schema do backend e formato `.pipa`
+- Conjugações offline: tabela embarcada (irregulares revisados: ser, estar, ter, ir, fazer, pôr, dizer, vir…) + regra para verbos regulares criados pelo usuário
+- Verbos com complemento conjugam só o verbo: "tomar banho" → "eu tomei banho"
+- Detecção de verbo: léxico de verbos e/ou categoria "ações" do pictograma
+
+**Decisões em aberto (com o especialista):**
+- Forma do futuro: "vou comer" (falado no Brasil), "comerei" (formal) ou ambos
+- Pessoas: parâmetro de regionalização (ex.: "tu" no Sul, "você" no Sudeste)
+- Ao tocar numa forma: falar/inserir só o verbo ("comi") ou pronome + verbo ("eu comi")
+- Abrir popup no toque ou no toque longo (o toque simples hoje vocaliza)
+
+---
+
 ## Fora do escopo desta versão
 
 - Geração de páginas/pranchas via linguagem natural (Claude API) — seção 3.x do APP_CAA.md, marcada como "não implementar ainda"

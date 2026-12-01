@@ -1,0 +1,175 @@
+.page-header {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 16px;
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+}
+
+.search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+}
+
+.table {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) 170px 110px 150px 160px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  &.head {
+    border-top: 0;
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-large);
+  }
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  &.shared {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.received {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  &.private {
+    background: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.date {
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  justify-self: end;
+}
+
+.mobile-label,
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  h2 {
+    margin: 0;
+    color: var(--mat-sys-on-surface);
+    font: var(--mat-sys-title-large);
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.state-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+}
+
+@media (max-width: 840px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name actions'
+      'sharing sharing'
+      'created updated';
+
+    &.head {
+      display: none;
+    }
+
+    &:first-of-type {
+      border-top: 0;
+    }
+  }
+
+  .name {
+    grid-area: name;
+  }
+  .sharing {
+    grid-area: sharing;
+  }
+  .actions {
+    grid-area: actions;
+  }
+
+  .date {
+    font: var(--mat-sys-body-small);
+  }
+
+  .mobile-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    display: block;
+    font: var(--mat-sys-label-small);
+  }
+}

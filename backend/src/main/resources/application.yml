@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: pipa-backend
+  datasource:
+    url: ${PIPA_DB_URL:jdbc:postgresql://localhost:5432/pipa}
+    username: ${PIPA_DB_USER:pipa}
+    password: ${PIPA_DB_PASSWORD:pipa}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  session:
+    jdbc:
+      # Tabelas criadas pelo Flyway (V2__sessoes_portal.sql)
+      initialize-schema: never
+
+server:
+  # Atrás do nginx: respeita X-Forwarded-Proto/For (cookies Secure, IP do cliente)
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 8h
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+pipa:
+  storage:
+    # Volume Docker em produção (ver deploy/docker-compose.yml)
+    dir: ${PIPA_STORAGE_DIR:data/images}
+  export:
+    # Mesma chave do app (PIPA_EXPORT_KEY, base64 de 32 bytes) para o .pipa ser importável
+    key: ${PIPA_EXPORT_KEY:}
+  session:
+    # Cookie PIPA_SESSION (ver SessionConfig). false só em http://localhost
+    cookie-secure: ${PIPA_COOKIE_SECURE:true}
+  jwt:
+    secret: ${PIPA_JWT_SECRET:}
+    issuer: pipa
+    access-ttl: 15m
+    refresh-ttl: 30d
+  login:
+    max-attempts: 5
+    window: 15m

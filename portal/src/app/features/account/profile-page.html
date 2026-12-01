@@ -1,0 +1,41 @@
+<h1>Meus dados</h1>
+<p class="hint">Conta criada em {{ auth.user()?.createdAt | date: 'dd/MM/yyyy' }}.</p>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <mat-form-field subscriptSizing="dynamic" class="readonly-email">
+    <mat-label>E-mail</mat-label>
+    <input matInput [value]="auth.user()?.email" disabled />
+    <mat-hint>O e-mail é usado para entrar e não pode ser alterado por aqui.</mat-hint>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput formControlName="name" autocomplete="name" />
+    @if (form.controls.name.invalid) {
+      <mat-error>Máximo de 120 caracteres.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Apelido</mat-label>
+    <input matInput formControlName="nickname" autocomplete="nickname" />
+    <mat-hint>Como você aparece no app e no portal.</mat-hint>
+    @if (form.controls.nickname.invalid) {
+      <mat-error>Máximo de 60 caracteres.</mat-error>
+    }
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">
+      @if (saving()) {
+        <mat-spinner diameter="20" />
+      } @else {
+        Salvar
+      }
+    </button>
+  </div>
+</form>

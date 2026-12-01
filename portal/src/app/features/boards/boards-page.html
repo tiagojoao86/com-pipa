@@ -1,0 +1,114 @@
+<header class="page-header">
+  <h1>Pranchas</h1>
+
+  <div class="toolbar">
+    <mat-button-toggle-group
+      [value]="filter()"
+      (change)="filter.set($event.value)"
+      aria-label="Filtrar pranchas"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="all">Todas</mat-button-toggle>
+      <mat-button-toggle value="mine">Minhas</mat-button-toggle>
+      <mat-button-toggle value="shared">Compartilhadas comigo</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Buscar pelo nome</mat-label>
+      <input matInput [value]="search()" (input)="search.set($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+</header>
+
+@if (loading()) {
+  <div class="state"><mat-spinner diameter="40" /></div>
+} @else if (error(); as message) {
+  <div class="state">
+    <mat-icon class="state-icon">cloud_off</mat-icon>
+    <p>{{ message }}</p>
+    <button mat-stroked-button (click)="load()">Tentar de novo</button>
+  </div>
+} @else if (boards().length === 0) {
+  <div class="state">
+    <mat-icon class="state-icon">dashboard</mat-icon>
+    <h2>Nenhuma prancha ainda</h2>
+    <p>As pranchas criadas no app PIPA aparecem aqui depois de sincronizar.</p>
+  </div>
+} @else if (visible().length === 0) {
+  <div class="state">
+    <p>Nenhuma prancha encontrada com esses filtros.</p>
+  </div>
+} @else {
+  <div class="table" role="table" aria-label="Lista de pranchas">
+    <div class="row head" role="row">
+      <span role="columnheader">Nome</span>
+      <span role="columnheader">Compartilhamento</span>
+      <span role="columnheader">Criada em</span>
+      <span role="columnheader">Atualizada em</span>
+      <span role="columnheader" class="sr-only">Ações</span>
+    </div>
+
+    @for (board of visible(); track board.id) {
+      <div class="row" role="row">
+        <div class="name" role="cell">
+          <strong>{{ board.title }}</strong>
+          @if (board.role !== 'OWNER') {
+            <small>De {{ board.ownerName || board.ownerEmail }}</small>
+          }
+        </div>
+
+        <div role="cell" class="sharing">
+          @if (board.role !== 'OWNER') {
+            <span class="badge received">
+              <mat-icon>{{ board.role === 'EDITOR' ? 'edit' : 'visibility' }}</mat-icon>
+              {{ roleLabels[board.role] }}
+            </span>
+          } @else if (board.shared) {
+            <span class="badge shared">
+              <mat-icon>group</mat-icon>
+              Compartilhada
+            </span>
+          } @else {
+            <span class="badge private">
+              <mat-icon>lock</mat-icon>
+              Só você
+            </span>
+          }
+        </div>
+
+        <div role="cell" class="date">
+          <span class="mobile-label">Criada em</span>
+          {{ board.createdAt | date: 'dd/MM/yyyy' }}
+        </div>
+        <div role="cell" class="date">
+          <span class="mobile-label">Atualizada em</span>
+          {{ board.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+        </div>
+
+        <div role="cell" class="actions">
+          @if (board.role === 'OWNER') {
+            <button mat-stroked-button (click)="share(board)">
+              <mat-icon>person_add</mat-icon>
+              Compartilhar
+            </button>
+          } @else {
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="menu"
+              [attr.aria-label]="'Mais ações para ' + board.title"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <button mat-menu-item (click)="leave(board)">
+                <mat-icon>logout</mat-icon>
+                <span>Sair da prancha</span>
+              </button>
+            </mat-menu>
+          }
+        </div>
+      </div>
+    }
+  </div>
+}
