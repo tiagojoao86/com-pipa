@@ -1,0 +1,635 @@
+palavra,categoria,nivel,tipo_imagem
+eu,essenciais,1,personagem
+você,essenciais,1,personagem
+ele,essenciais,1,personagem
+ela,essenciais,1,personagem
+nós,essenciais,1,personagem
+eles,essenciais,2,personagem
+meu,essenciais,1,personagem
+seu,essenciais,2,personagem
+sim,essenciais,1,simbolo
+não,essenciais,1,simbolo
+quero,essenciais,1,personagem
+não quero,essenciais,1,personagem
+gosto,essenciais,1,personagem
+não gosto,essenciais,1,personagem
+mais,essenciais,1,simbolo
+acabou,essenciais,1,personagem
+de novo,essenciais,1,simbolo
+ajuda,essenciais,1,personagem
+pronto,essenciais,1,simbolo
+isso,essenciais,1,personagem
+aquilo,essenciais,2,personagem
+aqui,essenciais,1,simbolo
+lá,essenciais,1,simbolo
+outro,essenciais,1,simbolo
+igual,essenciais,1,simbolo
+diferente,essenciais,1,simbolo
+muito,essenciais,1,simbolo
+pouco,essenciais,1,simbolo
+tudo,essenciais,1,simbolo
+nada,essenciais,1,simbolo
+também,essenciais,2,personagem
+e,essenciais,2,simbolo
+com,essenciais,2,simbolo
+sem,essenciais,2,simbolo
+para,essenciais,2,simbolo
+de,essenciais,2,simbolo
+porque,essenciais,2,simbolo
+agora,essenciais,1,simbolo
+depois,essenciais,1,simbolo
+antes,essenciais,2,simbolo
+já,essenciais,2,simbolo
+ainda,essenciais,2,simbolo
+sempre,essenciais,2,simbolo
+nunca,essenciais,2,simbolo
+talvez,essenciais,2,simbolo
+certo,essenciais,1,simbolo
+errado,essenciais,1,simbolo
+dentro,essenciais,1,simbolo
+fora,essenciais,1,simbolo
+em cima,essenciais,1,simbolo
+embaixo,essenciais,1,simbolo
+perto,essenciais,2,simbolo
+longe,essenciais,2,simbolo
+na frente,essenciais,2,simbolo
+atrás,essenciais,2,simbolo
+ao lado,essenciais,2,simbolo
+ir,acoes,1,personagem
+vir,acoes,1,personagem
+fazer,acoes,1,personagem
+ter,acoes,1,personagem
+pegar,acoes,1,personagem
+dar,acoes,1,personagem
+colocar,acoes,1,personagem
+tirar,acoes,1,personagem
+abrir,acoes,1,personagem
+fechar,acoes,1,personagem
+ligar,acoes,1,personagem
+desligar,acoes,1,personagem
+olhar,acoes,1,personagem
+ouvir,acoes,1,personagem
+falar,acoes,1,personagem
+comer,acoes,1,personagem
+beber,acoes,1,personagem
+dormir,acoes,1,personagem
+brincar,acoes,1,personagem
+esperar,acoes,1,personagem
+parar,acoes,1,personagem
+sentar,acoes,1,personagem
+levantar,acoes,1,personagem
+deitar,acoes,1,personagem
+acordar,acoes,1,personagem
+andar,acoes,1,personagem
+correr,acoes,1,personagem
+pular,acoes,1,personagem
+sair,acoes,1,personagem
+entrar,acoes,1,personagem
+voltar,acoes,1,personagem
+ficar,acoes,2,personagem
+chegar,acoes,2,personagem
+subir,acoes,1,personagem
+descer,acoes,1,personagem
+lavar,acoes,1,personagem
+limpar,acoes,2,personagem
+vestir,acoes,1,personagem
+ler,acoes,1,personagem
+escrever,acoes,2,personagem
+desenhar,acoes,1,personagem
+pintar,acoes,2,personagem
+cantar,acoes,1,personagem
+dançar,acoes,1,personagem
+assistir,acoes,1,personagem
+jogar,acoes,1,personagem
+ajudar,acoes,1,personagem
+abraçar,acoes,1,personagem
+beijar,acoes,2,personagem
+procurar,acoes,2,personagem
+achar,acoes,2,personagem
+mostrar,acoes,1,personagem
+trocar,acoes,2,personagem
+guardar,acoes,1,personagem
+quebrar,acoes,2,personagem
+consertar,acoes,2,personagem
+cair,acoes,1,personagem
+empurrar,acoes,2,personagem
+puxar,acoes,2,personagem
+chamar,acoes,2,personagem
+cortar,acoes,2,personagem
+cozinhar,acoes,2,personagem
+comprar,acoes,2,personagem
+pagar,acoes,2,personagem
+nadar,acoes,2,personagem
+rir,acoes,1,personagem
+chorar,acoes,1,personagem
+gritar,acoes,2,personagem
+começar,acoes,2,simbolo
+terminar,acoes,2,simbolo
+saber,acoes,2,personagem
+pensar,acoes,2,personagem
+sentir,acoes,2,personagem
+precisar,acoes,1,personagem
+poder,acoes,2,simbolo
+lembrar,acoes,2,personagem
+esquecer,acoes,2,personagem
+tocar,acoes,2,personagem
+segurar,acoes,2,personagem
+morder,acoes,2,personagem
+bater,acoes,2,personagem
+apertar,acoes,2,personagem
+soprar,acoes,2,personagem
+cheirar,acoes,2,personagem
+estudar,acoes,2,personagem
+trabalhar,acoes,2,personagem
+passear,acoes,2,personagem
+viajar,acoes,2,personagem
+rasgar,acoes,2,personagem
+encher,acoes,2,personagem
+esvaziar,acoes,2,personagem
+misturar,acoes,2,personagem
+colar,acoes,2,personagem
+empilhar,acoes,2,personagem
+montar,acoes,2,personagem
+balançar,acoes,2,personagem
+escorregar,acoes,2,personagem
+girar,acoes,2,personagem
+fazer carinho,acoes,2,personagem
+dividir,acoes,2,personagem
+emprestar,acoes,2,personagem
+ganhar,acoes,2,personagem
+perder,acoes,2,personagem
+feliz,sentimentos,1,personagem
+triste,sentimentos,1,personagem
+bravo,sentimentos,1,personagem
+com medo,sentimentos,1,personagem
+cansado,sentimentos,1,personagem
+calmo,sentimentos,1,personagem
+nervoso,sentimentos,1,personagem
+surpreso,sentimentos,2,personagem
+animado,sentimentos,2,personagem
+entediado,sentimentos,2,personagem
+envergonhado,sentimentos,2,personagem
+confuso,sentimentos,2,personagem
+preocupado,sentimentos,2,personagem
+frustrado,sentimentos,2,personagem
+orgulhoso,sentimentos,2,personagem
+com ciúmes,sentimentos,2,personagem
+sozinho,sentimentos,2,personagem
+tímido,sentimentos,2,personagem
+cabeça,corpo,1,personagem
+cabelo,corpo,1,personagem
+olho,corpo,1,personagem
+orelha,corpo,1,personagem
+nariz,corpo,1,personagem
+boca,corpo,1,personagem
+dente,corpo,1,personagem
+língua,corpo,2,personagem
+rosto,corpo,2,personagem
+pescoço,corpo,2,personagem
+ombro,corpo,2,personagem
+braço,corpo,1,personagem
+mão,corpo,1,personagem
+dedo,corpo,2,personagem
+barriga,corpo,1,personagem
+costas,corpo,2,personagem
+perna,corpo,1,personagem
+joelho,corpo,2,personagem
+pé,corpo,1,personagem
+bumbum,corpo,2,personagem
+unha,corpo,2,personagem
+bochecha,corpo,2,personagem
+cotovelo,corpo,2,personagem
+peito,corpo,2,personagem
+com fome,saude,1,personagem
+com sede,saude,1,personagem
+com sono,saude,1,personagem
+com frio,saude,2,personagem
+com calor,saude,2,personagem
+dor,saude,1,personagem
+dor de cabeça,saude,1,personagem
+dor de barriga,saude,1,personagem
+dor de dente,saude,2,personagem
+dor de garganta,saude,2,personagem
+machucado,saude,1,personagem
+sangue,saude,2,objeto
+febre,saude,2,personagem
+tosse,saude,2,personagem
+nariz escorrendo,saude,2,personagem
+vomitar,saude,2,personagem
+enjoado,saude,2,personagem
+doente,saude,1,personagem
+coceira,saude,2,personagem
+tontura,saude,2,personagem
+alergia,saude,2,personagem
+remédio,saude,1,objeto
+curativo,saude,2,objeto
+injeção,saude,2,objeto
+vacina,saude,2,objeto
+termômetro,saude,2,objeto
+cadeira de rodas,saude,2,objeto
+aparelho auditivo,saude,2,objeto
+fazer xixi,higiene,1,personagem
+fazer cocô,higiene,1,personagem
+vaso sanitário,higiene,1,objeto
+fralda,higiene,1,objeto
+trocar fralda,higiene,2,personagem
+papel higiênico,higiene,2,objeto
+lavar as mãos,higiene,1,personagem
+tomar banho,higiene,1,personagem
+escovar os dentes,higiene,1,personagem
+escova de dentes,higiene,2,objeto
+pasta de dente,higiene,2,objeto
+sabonete,higiene,2,objeto
+toalha,higiene,2,objeto
+xampu,higiene,2,objeto
+pentear o cabelo,higiene,2,personagem
+pente,higiene,2,objeto
+cortar as unhas,higiene,2,personagem
+lenço,higiene,2,objeto
+assoar o nariz,higiene,2,personagem
+desodorante,higiene,2,objeto
+absorvente,higiene,2,objeto
+comida,comidas,1,objeto
+café da manhã,comidas,1,objeto
+almoço,comidas,1,objeto
+jantar,comidas,1,objeto
+lanche,comidas,1,objeto
+pão,comidas,1,objeto
+biscoito,comidas,1,objeto
+bolo,comidas,1,objeto
+arroz,comidas,1,objeto
+feijão,comidas,1,objeto
+macarrão,comidas,1,objeto
+carne,comidas,1,objeto
+frango,comidas,1,objeto
+peixe (comida),comidas,2,objeto
+ovo,comidas,1,objeto
+batata,comidas,2,objeto
+batata frita,comidas,1,objeto
+salada,comidas,2,objeto
+sopa,comidas,2,objeto
+pizza,comidas,1,objeto
+sanduíche,comidas,2,objeto
+hambúrguer,comidas,2,objeto
+cachorro-quente,comidas,2,objeto
+queijo,comidas,2,objeto
+presunto,comidas,2,objeto
+manteiga,comidas,2,objeto
+iogurte,comidas,1,objeto
+cereal,comidas,2,objeto
+mingau,comidas,2,objeto
+tapioca,comidas,2,objeto
+pão de queijo,comidas,2,objeto
+fruta,comidas,1,objeto
+banana,comidas,1,objeto
+maçã,comidas,1,objeto
+laranja,comidas,1,objeto
+uva,comidas,2,objeto
+morango,comidas,2,objeto
+melancia,comidas,2,objeto
+mamão,comidas,2,objeto
+manga,comidas,2,objeto
+abacaxi,comidas,2,objeto
+pera,comidas,2,objeto
+legumes,comidas,2,objeto
+cenoura,comidas,2,objeto
+tomate,comidas,2,objeto
+milho,comidas,2,objeto
+pipoca,comidas,1,objeto
+sorvete,comidas,1,objeto
+chocolate,comidas,1,objeto
+bala,comidas,2,objeto
+doce,comidas,1,objeto
+pirulito,comidas,2,objeto
+gelatina,comidas,2,objeto
+chiclete,comidas,2,objeto
+água,bebidas,1,objeto
+suco,bebidas,1,objeto
+leite,bebidas,1,objeto
+refrigerante,bebidas,2,objeto
+café,bebidas,2,objeto
+chá,bebidas,2,objeto
+vitamina,bebidas,2,objeto
+achocolatado,bebidas,2,objeto
+mamadeira,bebidas,2,objeto
+copo,objetos,1,objeto
+prato,objetos,1,objeto
+colher,objetos,1,objeto
+garfo,objetos,1,objeto
+faca,objetos,2,objeto
+tigela,objetos,2,objeto
+canudo,objetos,2,objeto
+garrafa,objetos,2,objeto
+guardanapo,objetos,2,objeto
+panela,objetos,2,objeto
+lancheira,objetos,2,objeto
+celular,objetos,1,objeto
+tablet,objetos,1,objeto
+computador,objetos,2,objeto
+controle remoto,objetos,2,objeto
+chave,objetos,2,objeto
+lixo,objetos,2,objeto
+óculos,objetos,2,objeto
+relógio,objetos,2,objeto
+roupa,roupas,1,objeto
+camiseta,roupas,1,objeto
+calça,roupas,1,objeto
+short,roupas,2,objeto
+vestido,roupas,2,objeto
+saia,roupas,2,objeto
+casaco,roupas,1,objeto
+meia,roupas,1,objeto
+sapato,roupas,1,objeto
+tênis,roupas,2,objeto
+chinelo,roupas,2,objeto
+cueca,roupas,2,objeto
+calcinha,roupas,2,objeto
+pijama,roupas,1,objeto
+boné,roupas,2,objeto
+chapéu,roupas,2,objeto
+uniforme,roupas,2,objeto
+quarto,casa,1,lugar
+sala,casa,1,lugar
+cozinha,casa,1,lugar
+banheiro,casa,1,lugar
+quintal,casa,2,lugar
+cama,casa,1,objeto
+travesseiro,casa,2,objeto
+cobertor,casa,2,objeto
+sofá,casa,2,objeto
+mesa,casa,1,objeto
+cadeira,casa,1,objeto
+televisão,casa,1,objeto
+porta,casa,1,objeto
+janela,casa,2,objeto
+luz,casa,1,objeto
+armário,casa,2,objeto
+geladeira,casa,1,objeto
+fogão,casa,2,objeto
+micro-ondas,casa,2,objeto
+chuveiro,casa,2,objeto
+banheira,casa,2,objeto
+escada,casa,2,objeto
+ventilador,casa,2,objeto
+mochila,escola,1,objeto
+caderno,escola,1,objeto
+livro,escola,1,objeto
+lápis,escola,1,objeto
+lápis de cor,escola,1,objeto
+giz de cera,escola,2,objeto
+caneta,escola,2,objeto
+borracha,escola,2,objeto
+estojo,escola,2,objeto
+régua,escola,2,objeto
+tesoura,escola,1,objeto
+cola,escola,1,objeto
+papel,escola,1,objeto
+tinta,escola,2,objeto
+pincel,escola,2,objeto
+massinha,escola,1,objeto
+quadro,escola,2,objeto
+sala de aula,escola,2,lugar
+recreio,escola,1,lugar
+dever de casa,escola,2,objeto
+fila,escola,2,personagem
+brinquedo,brinquedos,1,objeto
+bola,brinquedos,1,objeto
+boneca,brinquedos,1,objeto
+carrinho,brinquedos,1,objeto
+blocos,brinquedos,1,objeto
+quebra-cabeça,brinquedos,1,objeto
+bicicleta,brinquedos,1,objeto
+balanço,brinquedos,1,objeto
+escorregador,brinquedos,1,objeto
+bolhas de sabão,brinquedos,1,objeto
+música,brinquedos,1,simbolo
+desenho animado,brinquedos,1,objeto
+vídeo,brinquedos,1,objeto
+jogo,brinquedos,2,objeto
+videogame,brinquedos,2,objeto
+pipa,brinquedos,2,objeto
+ursinho de pelúcia,brinquedos,2,objeto
+fantoche,brinquedos,2,objeto
+tambor,brinquedos,2,objeto
+cama elástica,brinquedos,2,objeto
+patinete,brinquedos,2,objeto
+dominó,brinquedos,2,objeto
+casa,lugares,1,lugar
+escola,lugares,1,lugar
+parque,lugares,1,lugar
+parquinho,lugares,1,lugar
+praia,lugares,1,lugar
+piscina,lugares,2,lugar
+mercado,lugares,1,lugar
+shopping,lugares,2,lugar
+restaurante,lugares,2,lugar
+padaria,lugares,2,lugar
+farmácia,lugares,2,lugar
+loja,lugares,2,lugar
+hospital,lugares,1,lugar
+terapia,lugares,1,lugar
+igreja,lugares,2,lugar
+casa da vovó,lugares,2,lugar
+rua,lugares,2,lugar
+cinema,lugares,2,lugar
+zoológico,lugares,2,lugar
+fazenda,lugares,2,lugar
+carro,transportes,1,objeto
+ônibus,transportes,1,objeto
+van escolar,transportes,2,objeto
+moto,transportes,2,objeto
+avião,transportes,1,objeto
+trem,transportes,2,objeto
+metrô,transportes,2,objeto
+barco,transportes,2,objeto
+caminhão,transportes,2,objeto
+helicóptero,transportes,2,objeto
+ambulância,transportes,2,objeto
+mamãe,pessoas,1,personagem
+papai,pessoas,1,personagem
+irmão,pessoas,1,personagem
+irmã,pessoas,1,personagem
+vovó,pessoas,1,personagem
+vovô,pessoas,1,personagem
+bebê,pessoas,1,personagem
+menino,pessoas,1,personagem
+menina,pessoas,1,personagem
+criança,pessoas,2,personagem
+amigo,pessoas,1,personagem
+família,pessoas,1,personagem
+homem,pessoas,2,personagem
+mulher,pessoas,2,personagem
+tio,pessoas,2,personagem
+tia,pessoas,2,personagem
+primo,pessoas,2,personagem
+todo mundo,pessoas,2,personagem
+professora,pessoas,1,personagem
+médico,pessoas,1,personagem
+terapeuta,pessoas,1,personagem
+dentista,pessoas,2,personagem
+motorista,pessoas,2,personagem
+policial,pessoas,2,personagem
+bombeiro,pessoas,2,personagem
+cuidador,pessoas,2,personagem
+animal,animais,1,objeto
+cachorro,animais,1,objeto
+gato,animais,1,objeto
+passarinho,animais,1,objeto
+peixe,animais,1,objeto
+cavalo,animais,2,objeto
+vaca,animais,2,objeto
+porco,animais,2,objeto
+galinha,animais,2,objeto
+pato,animais,2,objeto
+ovelha,animais,2,objeto
+coelho,animais,2,objeto
+rato,animais,2,objeto
+leão,animais,2,objeto
+elefante,animais,2,objeto
+macaco,animais,2,objeto
+girafa,animais,2,objeto
+urso,animais,2,objeto
+tartaruga,animais,2,objeto
+sapo,animais,2,objeto
+cobra,animais,2,objeto
+dinossauro,animais,2,objeto
+borboleta,animais,2,objeto
+formiga,animais,2,objeto
+abelha,animais,2,objeto
+aranha,animais,2,objeto
+sol,natureza,1,objeto
+chuva,natureza,1,objeto
+lua,natureza,2,objeto
+estrela,natureza,2,objeto
+nuvem,natureza,2,objeto
+vento,natureza,2,objeto
+céu,natureza,2,objeto
+arco-íris,natureza,2,objeto
+trovão,natureza,2,objeto
+árvore,natureza,1,objeto
+flor,natureza,1,objeto
+planta,natureza,2,objeto
+areia,natureza,2,objeto
+mar,natureza,2,lugar
+hoje,tempo,1,simbolo
+amanhã,tempo,1,simbolo
+ontem,tempo,2,simbolo
+manhã,tempo,1,simbolo
+tarde,tempo,1,simbolo
+noite,tempo,1,simbolo
+dia,tempo,2,simbolo
+semana,tempo,2,simbolo
+fim de semana,tempo,2,simbolo
+segunda-feira,tempo,2,simbolo
+terça-feira,tempo,2,simbolo
+quarta-feira,tempo,2,simbolo
+quinta-feira,tempo,2,simbolo
+sexta-feira,tempo,2,simbolo
+sábado,tempo,2,simbolo
+domingo,tempo,2,simbolo
+hora,tempo,2,simbolo
+aniversário,tempo,1,objeto
+festa,tempo,1,objeto
+férias,tempo,2,simbolo
+Natal,tempo,2,objeto
+Páscoa,tempo,2,objeto
+Carnaval,tempo,2,objeto
+vermelho,cores,1,simbolo
+azul,cores,1,simbolo
+amarelo,cores,1,simbolo
+verde,cores,1,simbolo
+preto,cores,1,simbolo
+branco,cores,1,simbolo
+rosa,cores,2,simbolo
+roxo,cores,2,simbolo
+laranja (cor),cores,2,simbolo
+marrom,cores,2,simbolo
+cinza,cores,2,simbolo
+0,numeros,1,simbolo
+1,numeros,1,simbolo
+2,numeros,1,simbolo
+3,numeros,1,simbolo
+4,numeros,1,simbolo
+5,numeros,1,simbolo
+6,numeros,1,simbolo
+7,numeros,1,simbolo
+8,numeros,1,simbolo
+9,numeros,1,simbolo
+10,numeros,1,simbolo
+11,numeros,2,simbolo
+12,numeros,2,simbolo
+13,numeros,2,simbolo
+14,numeros,2,simbolo
+15,numeros,2,simbolo
+16,numeros,2,simbolo
+17,numeros,2,simbolo
+18,numeros,2,simbolo
+19,numeros,2,simbolo
+20,numeros,2,simbolo
+grande,descricoes,1,simbolo
+pequeno,descricoes,1,simbolo
+quente,descricoes,1,simbolo
+frio,descricoes,1,simbolo
+bom,descricoes,1,simbolo
+ruim,descricoes,1,simbolo
+bonito,descricoes,1,simbolo
+feio,descricoes,2,simbolo
+gostoso,descricoes,1,personagem
+limpo,descricoes,1,simbolo
+sujo,descricoes,1,simbolo
+molhado,descricoes,2,simbolo
+seco,descricoes,2,simbolo
+cheio,descricoes,2,simbolo
+vazio,descricoes,2,simbolo
+rápido,descricoes,1,simbolo
+devagar,descricoes,1,simbolo
+alto,descricoes,2,simbolo
+baixo,descricoes,2,simbolo
+forte,descricoes,2,personagem
+fraco,descricoes,2,personagem
+novo,descricoes,2,simbolo
+velho,descricoes,2,simbolo
+duro,descricoes,2,simbolo
+mole,descricoes,2,simbolo
+pesado,descricoes,2,simbolo
+leve,descricoes,2,simbolo
+barulho,descricoes,1,simbolo
+silêncio,descricoes,1,personagem
+aberto,descricoes,2,simbolo
+fechado,descricoes,2,simbolo
+quebrado,descricoes,2,simbolo
+salgado,descricoes,2,simbolo
+azedo,descricoes,2,personagem
+fácil,descricoes,2,simbolo
+difícil,descricoes,2,simbolo
+oi,social,1,personagem
+tchau,social,1,personagem
+bom dia,social,1,simbolo
+boa tarde,social,2,simbolo
+boa noite,social,1,simbolo
+por favor,social,1,personagem
+obrigado,social,1,personagem
+desculpa,social,1,personagem
+de nada,social,2,personagem
+tudo bem?,social,1,personagem
+legal,social,1,personagem
+eu te amo,social,1,personagem
+parabéns,social,2,simbolo
+minha vez,social,1,personagem
+sua vez,social,1,personagem
+vamos,social,1,personagem
+não sei,social,1,personagem
+não entendi,social,2,personagem
+olha!,social,2,personagem
+me deixa sozinho,social,2,personagem
+eba!,social,2,personagem
+eca!,social,2,personagem
+quem?,perguntas,1,simbolo
+o quê?,perguntas,1,simbolo
+onde?,perguntas,1,simbolo
+quando?,perguntas,1,simbolo
+por quê?,perguntas,1,simbolo
+como?,perguntas,2,simbolo
+qual?,perguntas,2,simbolo
+quanto?,perguntas,2,simbolo
+posso?,perguntas,2,simbolo
