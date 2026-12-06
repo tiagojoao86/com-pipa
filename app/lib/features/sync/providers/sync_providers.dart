@@ -8,6 +8,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/network_providers.dart';
 import '../../../features/auth/providers/auth_providers.dart';
 import '../../../features/auth/providers/auth_state.dart';
+import '../../../features/board/board_providers.dart';
+import '../../../features/board/starter_board.dart';
 import '../../../features/player/providers/player_providers.dart';
 import '../data/sync_service.dart';
 import '../domain/entities/sync_status.dart';
@@ -22,6 +24,7 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     ref.watch(appDatabaseProvider),
     ref.watch(apiClientProvider),
     ref.watch(userImageStoreProvider),
+    createStarter: () => createStarterBoard(ref.read(boardRepositoryProvider)),
   );
 });
 
@@ -56,19 +59,34 @@ class SyncNotifier extends Notifier<SyncStatus> {
   }
 
   /// Push + pull. Se já houver um sync rodando, roda de novo ao terminar.
-  Future<void> sync() async {
+  ///
+  /// [importLocal]: resposta à pergunta sobre as pranchas locais
+  /// ([SyncStatus.linkPlan]); ver [resolveLink].
+  Future<void> sync({bool? importLocal}) async {
     if (!_enabled) return;
     _debounce?.cancel();
     if (state.isSyncing) {
       _runAgain = true;
       return;
     }
+    // Esperando a decisão do usuário: só segue com a resposta
+    if (state.linkPlan != null && importLocal == null) return;
     final userId = ref.read(tokenStoreProvider).session?.userId;
     if (userId == null) return;
 
     state = state.copyWith(phase: SyncPhase.syncing, error: null);
     try {
-      final report = await ref.read(syncServiceProvider).sync(userId);
+      final report = await ref
+          .read(syncServiceProvider)
+          .sync(userId, importLocal: importLocal);
+      if (report.needsDecision != null) {
+        state = state.copyWith(
+          phase: SyncPhase.idle,
+          linkPlan: report.needsDecision,
+        );
+        _runAgain = false;
+        return;
+      }
       final now = DateTime.now();
       await ref
           .read(sharedPreferencesProvider)
@@ -79,7 +97,7 @@ class SyncNotifier extends Notifier<SyncStatus> {
         pending: await ref.read(syncServiceProvider).pendingCount(),
         rejected: report.rejected,
       );
-      if (report.received > 0 || report.rejected > 0) {
+      if (report.linked || report.received > 0 || report.rejected > 0) {
         await ref.read(playerNotifierProvider.notifier).reloadBoards();
       }
     } on ApiException catch (e) {
@@ -97,6 +115,19 @@ class SyncNotifier extends Notifier<SyncStatus> {
       _runAgain = false;
       await sync();
     }
+  }
+
+  /// O usuário escolheu importar ([importLocal] true) ou remover as pranchas
+  /// locais que não são da conta.
+  Future<void> resolveLink({required bool importLocal}) async {
+    state = state.copyWith(linkPlan: null);
+    await sync(importLocal: importLocal);
+  }
+
+  /// Saiu da conta (ou ela expirou): esquece uma pergunta pendente.
+  void reset() {
+    _debounce?.cancel();
+    state = state.copyWith(phase: SyncPhase.idle, linkPlan: null, error: null);
   }
 
   /// Sai de uma prancha compartilhada (precisa de conexão).

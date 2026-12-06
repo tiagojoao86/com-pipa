@@ -237,7 +237,7 @@ A tela inicial oferece **Entrar**, **Criar conta** e **Usar sem conta**. Sem con
 ### Prancha inicial
 
 - Criada **no próprio app**, offline, quando o tablet está **sem conta e sem nenhuma prancha**: na primeira vez que o app abre, ou se a pessoa excluir tudo.
-- O conteúdo fica num arquivo próprio (`starter_board.dart`), fácil de trocar. Por enquanto é provisório, com os pictogramas embarcados. O vocabulário definitivo será definido com o especialista.
+- O conteúdo fica num arquivo próprio (`app/lib/features/board/starter_board.dart`), fácil de trocar. Por enquanto é provisório, com os pictogramas embarcados. O vocabulário definitivo será definido com o especialista.
 - Fica marcada como "inicial, nunca editada" até a primeira edição.
 - Contas criadas pelo portal **não** ganham prancha inicial.
 
@@ -265,7 +265,7 @@ Para as do caso 3:
 
 Ao importar uma prancha para a conta:
 
-- Ela ganha **ids novos** (prancha, páginas e botões), então a original no servidor continua intacta.
+- Se o tablet já teve conta, ela ganha **ids novos** (prancha, páginas e botões), então a original no servidor continua intacta. Num tablet que nunca teve conta, os ids são mantidos, porque nada dele existe no servidor.
 - Se o nome coincidir com o de uma prancha da conta, vira **"Nome (versão local)"**.
 - As imagens `image:<id>` voltam a ser o arquivo em cache e são reenviadas pela conta nova. O servidor não guarda cópia duplicada, porque deduplica por sha256. O reenvio é necessário porque outra conta não pode usar a imagem original.
 
@@ -315,7 +315,7 @@ Em todos os casos:
 | **F1** ✅ | Monorepo (`backend/`, `portal/`, `deploy/`), Docker Compose com nginx + Spring + Postgres, Flyway, cadastro/login (JWT para app, sessão para web). **Adiantado da F4/F5:** portal com login, cadastro, lista de pranchas, compartilhamento, meus dados e trocar senha | Feito em 2026-11-30 — ver `PORTAL_DESENVOLVIMENTO.md` |
 | **F2** ✅ | Domínio de pranchas no backend: CRUD, membros, convites, duplicar, imagens, sync `changes`/`push`, `.pipa` | Feito em 2026-11-30 — `.pipa` gerado no servidor validado com a biblioteca de criptografia do app (Dart). Contrato do sync em `PORTAL_DESENVOLVIMENTO.md` |
 | **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
-| **F3.1** | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Ver "Uso sem conta (F3.1)" |
+| **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
 | **F4** | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal |
 | **F5** | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa |
 | **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |

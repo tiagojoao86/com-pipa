@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/network/network_providers.dart';
+import '../../../../auth/providers/auth_providers.dart';
+import '../../../../auth/providers/auth_state.dart';
+import 'user_settings_tab.dart' show GuestAccountCard;
 import '../../../providers/player_providers.dart';
 import '../../../../../features/sync/domain/entities/sync_status.dart';
 import '../../../../../features/sync/providers/sync_providers.dart';
@@ -22,6 +25,10 @@ class SyncSettingsTab extends ConsumerWidget {
           ),
         ),
       );
+    }
+
+    if (ref.watch(authStateProvider) is AuthGuest) {
+      return ListView(children: const [GuestAccountCard()]);
     }
 
     final sync = ref.watch(syncNotifierProvider);

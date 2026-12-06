@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/images/user_image_store.dart';
@@ -11,7 +12,35 @@ class SyncReport {
   final int rejected;
   final int received;
 
-  const SyncReport({this.pushed = 0, this.rejected = 0, this.received = 0});
+  /// Conta ainda não vinculada e há pranchas locais: o usuário precisa
+  /// escolher entre importá-las ou removê-las (nada foi sincronizado).
+  final LinkPlan? needsDecision;
+
+  /// O conteúdo local mudou de dono neste ciclo (pranchas importadas ou
+  /// removidas): a tela precisa recarregar.
+  final bool linked;
+
+  const SyncReport({
+    this.pushed = 0,
+    this.rejected = 0,
+    this.received = 0,
+    this.needsDecision,
+    this.linked = false,
+  });
+}
+
+/// Pranchas do tablet que não estão vinculadas à conta que entrou
+/// (criadas sem conta, editadas depois de sair ou vindas de outra conta).
+class LinkPlan {
+  final List<String> titles;
+
+  /// Quantas existem só neste tablet (criadas ou editadas sem conta). As
+  /// demais continuam na conta de onde vieram se forem removidas.
+  final int localOnly;
+
+  const LinkPlan({required this.titles, required this.localOnly});
+
+  int get count => titles.length;
 }
 
 /// Sync incremental com o backend PIPA (contrato em docs/PORTAL_DESENVOLVIMENTO.md).
@@ -23,24 +52,46 @@ class SyncService {
   final ApiClient _api;
   final UserImageStore _images;
 
+  /// Cria a prancha inicial (pelo repositório, que já a coloca na fila) e
+  /// devolve o id dela.
+  final Future<String> Function()? _createStarter;
+
   static const _pushBatch = 500;
   static const _pullLimit = 500;
   static const _kCursor = 'cursor';
   static const _kAccount = 'account_id';
+  static const _kLastAccount = 'last_account_id';
+  static const _kStarter = 'starter_board_id';
+  static const _uuid = Uuid();
 
   static final _uuidRe = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
     caseSensitive: false,
   );
 
-  SyncService(this._db, this._api, this._images);
+  SyncService(this._db, this._api, this._images, {this._createStarter});
 
-  Future<SyncReport> sync(String userId) async {
-    await _ensureAccount(userId);
+  /// [importLocal]: resposta do usuário quando um ciclo anterior devolveu
+  /// [SyncReport.needsDecision].
+  Future<SyncReport> sync(String userId, {bool? importLocal}) async {
+    var linked = false;
+    if (await _meta(_kAccount) != userId) {
+      final link = await _planLink(userId);
+      if (link.plan != null && importLocal == null) {
+        return SyncReport(needsDecision: link.plan);
+      }
+      await _link(userId, link, importLocal: importLocal ?? true);
+      linked = true;
+    }
     final (pushed, rejected) = await _push();
     final received = await _pull();
     await _prefetchImages();
-    return SyncReport(pushed: pushed, rejected: rejected, received: received);
+    return SyncReport(
+      pushed: pushed,
+      rejected: rejected,
+      received: received,
+      linked: linked,
+    );
   }
 
   Future<int> pendingCount() async {
@@ -51,13 +102,43 @@ class SyncService {
     return row.read(count) ?? 0;
   }
 
-  /// Apaga todo o conteúdo local (troca de conta / logout).
+  /// Apaga todo o conteúdo local.
   Future<void> clearLocalData() async {
     await _db.transaction(() async {
       await _db.delete(_db.outbox).go();
       await _db.delete(_db.syncMeta).go();
       await _db.delete(_db.boards).go(); // páginas e botões vão em cascata
     });
+  }
+
+  /// Sair da conta: as pranchas ficam no tablet, sem sincronizar. O tablet
+  /// lembra de qual conta elas vieram para reconhecê-las se ela voltar.
+  Future<void> detach() async {
+    final account = await _meta(_kAccount);
+    if (account == null) return;
+    await _db.transaction(() async {
+      await _setMeta(_kLastAccount, account);
+      await _deleteMeta(_kAccount);
+      await _deleteMeta(_kCursor);
+      // Sem conta, tudo é do tablet: compartilhadas viram cópias editáveis
+      await _db
+          .update(_db.boards)
+          .write(const BoardsCompanion(role: Value('OWNER')));
+    });
+  }
+
+  /// Sem conta e sem nenhuma prancha: cria a prancha inicial. Ela sai da
+  /// fila para que "nunca editada" = sem entradas no outbox.
+  Future<bool> ensureStarter() async {
+    if (_createStarter == null || await _meta(_kAccount) != null) return false;
+    final any = await (_db.select(_db.boards)..limit(1)).getSingleOrNull();
+    if (any != null) return false;
+    final id = await _createStarter();
+    await _db.transaction(() async {
+      await (_db.delete(_db.outbox)..where((t) => t.boardId.equals(id))).go();
+      await _setMeta(_kStarter, id);
+    });
+    return true;
   }
 
   /// Sair de uma prancha compartilhada: remove o acesso no servidor e a
@@ -67,17 +148,216 @@ class SyncService {
     await _deleteBoardLocally(boardId);
   }
 
-  // ── Conta dona dos dados locais ─────────────────────────────
+  // ── Vincular o conteúdo local à conta ──────────────────────
+  //
+  // Regras em docs/PORTAL_PLANO.md, "Uso sem conta (F3.1)".
 
-  Future<void> _ensureAccount(String userId) async {
-    final owner = await _meta(_kAccount);
-    if (owner == userId) return;
-    if (owner != null) {
-      // Outra conta entrou neste tablet: os dados da anterior não são dela
-      await clearLocalData();
+  Future<_Link> _planLink(String userId) async {
+    final current = await _meta(_kAccount);
+    if (current != null) {
+      // Outra conta entrou sem a anterior ter saído (sessão expirou)
+      await _setMeta(_kLastAccount, current);
+      await _deleteMeta(_kAccount);
     }
-    // owner == null: conteúdo criado antes do login passa a ser desta conta
-    await _setMeta(_kAccount, userId);
+    final last = await _meta(_kLastAccount);
+    final starterId = await _meta(_kStarter);
+
+    final server = ((await _api.get('/boards')) as List)
+        .cast<Map<String, dynamic>>();
+    final serverTitles = {
+      for (final b in server) _titleKey(b['title'] as String),
+    };
+
+    final changed = {
+      for (final r in await _db.select(_db.outbox).get()) r.boardId,
+    };
+    final link = _Link(
+      serverEmpty: server.isEmpty,
+      serverTitles: serverTitles,
+      neverLinked: last == null,
+    );
+
+    for (final b in await _db.select(_db.boards).get()) {
+      final edited = changed.contains(b.id);
+      if (b.id == starterId && !edited) {
+        link.starter = b.id;
+      } else if (last == userId && !edited) {
+        // Da própria conta, sem alteração: o pull traz a versão atual
+        link.ownUnchanged.add(b.id);
+      } else {
+        link.candidates.add(b);
+        if (edited) link.localOnly++;
+      }
+    }
+
+    // Caso óbvio: quem usava sem conta acabou de criar a conta
+    final obvious = last == null && server.isEmpty;
+    if (link.candidates.isNotEmpty && !obvious) {
+      link.plan = LinkPlan(
+        titles: [for (final b in link.candidates) b.title],
+        localOnly: link.localOnly,
+      );
+    }
+    return link;
+  }
+
+  Future<void> _link(
+    String userId,
+    _Link link, {
+    required bool importLocal,
+  }) async {
+    final toImport = [
+      if (importLocal) ...link.candidates.map((b) => b.id),
+      // Prancha inicial nunca editada só vai para uma conta vazia
+      if (link.starter != null && link.serverEmpty) link.starter!,
+    ];
+    final toDelete = [
+      ...link.ownUnchanged,
+      if (!importLocal) ...link.candidates.map((b) => b.id),
+      if (link.starter != null && !link.serverEmpty) link.starter!,
+    ];
+
+    await _db.transaction(() async {
+      // Exclusões e edições feitas sem conta não são enviadas: o que vai
+      // para a conta é recriado abaixo, com ids novos
+      await _db.delete(_db.outbox).go();
+      for (final id in toDelete) {
+        await (_db.delete(_db.boards)..where((t) => t.id.equals(id))).go();
+      }
+      for (final id in toImport) {
+        await _importBoard(id, link.serverTitles, keepIds: link.neverLinked);
+      }
+      await _deleteMeta(_kStarter);
+      await _deleteMeta(_kCursor);
+      await _deleteMeta(_kLastAccount);
+      await _setMeta(_kAccount, userId);
+    });
+
+    // Removeu tudo numa conta vazia: começa da prancha inicial
+    if (link.serverEmpty && toImport.isEmpty && _createStarter != null) {
+      await _createStarter();
+    }
+  }
+
+  /// Recria a prancha como prancha própria da conta e a coloca na fila.
+  ///
+  /// Se o tablet já teve conta, a prancha ganha ids novos: a original (na
+  /// conta de onde veio) fica intacta e não há colisão no servidor. Num
+  /// tablet que nunca teve conta, nada local existe no servidor e os ids
+  /// são mantidos.
+  Future<void> _importBoard(
+    String boardId,
+    Set<String> serverTitles, {
+    required bool keepIds,
+  }) async {
+    String newId(String old) => keepIds ? old : _uuid.v4();
+    final board = await (_db.select(
+      _db.boards,
+    )..where((t) => t.id.equals(boardId))).getSingle();
+    final pages = await (_db.select(
+      _db.pages,
+    )..where((t) => t.boardId.equals(boardId))).get();
+    final pageIds = {for (final p in pages) p.id: newId(p.id)};
+    final buttons = pages.isEmpty
+        ? <ButtonRow>[]
+        : await (_db.select(
+            _db.buttons,
+          )..where((t) => t.pageId.isIn(pageIds.keys))).get();
+    final sidebar = await (_db.select(
+      _db.sidebarButtons,
+    )..where((t) => t.boardId.equals(boardId))).get();
+
+    final newBoardId = newId(boardId);
+    final now = DateTime.now();
+    final title = serverTitles.contains(_titleKey(board.title))
+        ? '${board.title} (versão local)'
+        : board.title;
+    String? nav(String? pageId) => pageId == null ? null : pageIds[pageId];
+
+    await (_db.delete(_db.boards)..where((t) => t.id.equals(boardId))).go();
+    await _db
+        .into(_db.boards)
+        .insert(
+          board.copyWith(
+            id: newBoardId,
+            title: title,
+            role: 'OWNER',
+            updatedAt: now,
+          ),
+        );
+    await _queue('board', newBoardId, newBoardId);
+    for (final p in pages) {
+      final id = pageIds[p.id]!;
+      await _db
+          .into(_db.pages)
+          .insert(
+            p.copyWith(
+              id: id,
+              boardId: newBoardId,
+              coverImageRef: Value(_portableImage(p.coverImageRef)),
+              updatedAt: now,
+            ),
+          );
+      await _queue('page', id, newBoardId);
+    }
+    for (final b in buttons) {
+      final id = newId(b.id);
+      await _db
+          .into(_db.buttons)
+          .insert(
+            b.copyWith(
+              id: id,
+              pageId: pageIds[b.pageId]!,
+              imageRef: Value(_portableImage(b.imageRef)),
+              actionNavigateToPageId: Value(nav(b.actionNavigateToPageId)),
+              updatedAt: now,
+            ),
+          );
+      await _queue('button', id, newBoardId);
+    }
+    for (final b in sidebar) {
+      final id = newId(b.id);
+      await _db
+          .into(_db.sidebarButtons)
+          .insert(
+            b.copyWith(
+              id: id,
+              boardId: newBoardId,
+              imageRef: Value(_portableImage(b.imageRef)),
+              actionNavigateToPageId: Value(nav(b.actionNavigateToPageId)),
+              updatedAt: now,
+            ),
+          );
+      await _queue('sidebarButton', id, newBoardId);
+    }
+  }
+
+  /// `image:<id>` pode ser de outra conta (sem permissão de uso): volta a
+  /// ser o arquivo em cache, que o push reenvia (o servidor deduplica).
+  String? _portableImage(String? ref) {
+    if (!UserImageStore.isRemote(ref)) return ref;
+    return _images.localFile(ref!)?.path;
+  }
+
+  static String _titleKey(String title) => title.trim().toLowerCase();
+
+  Future<void> _queue(String entity, String id, String boardId) async {
+    final maxSeq = _db.outbox.seq.max();
+    final row = await (_db.selectOnly(
+      _db.outbox,
+    )..addColumns([maxSeq])).getSingle();
+    await _db
+        .into(_db.outbox)
+        .insertOnConflictUpdate(
+          OutboxCompanion.insert(
+            entity: entity,
+            entityId: id,
+            op: 'upsert',
+            boardId: boardId,
+            seq: (row.read(maxSeq) ?? 0) + 1,
+            queuedAt: DateTime.now(),
+          ),
+        );
   }
 
   // ── Push ────────────────────────────────────────────────────
@@ -463,6 +743,9 @@ class SyncService {
       .into(_db.syncMeta)
       .insertOnConflictUpdate(SyncMetaCompanion.insert(key: key, value: value));
 
+  Future<void> _deleteMeta(String key) =>
+      (_db.delete(_db.syncMeta)..where((t) => t.key.equals(key))).go();
+
   // ── JSON ↔ linhas ───────────────────────────────────────────
 
   static String _ts(DateTime d) => d.toUtc().toIso8601String();
@@ -582,6 +865,26 @@ class SyncService {
         createdAt: _date(m['createdAt']),
         updatedAt: _date(m['updatedAt']),
       );
+}
+
+/// Classificação das pranchas locais ao vincular uma conta.
+class _Link {
+  final bool serverEmpty;
+  final Set<String> serverTitles;
+  final ownUnchanged = <String>[];
+  final candidates = <BoardRow>[];
+  String? starter;
+  int localOnly = 0;
+  LinkPlan? plan;
+
+  /// O tablet nunca teve conta: nada local existe no servidor.
+  final bool neverLinked;
+
+  _Link({
+    required this.serverEmpty,
+    required this.serverTitles,
+    required this.neverLinked,
+  });
 }
 
 /// Registros recebidos cujo pai (prancha/página) ainda não existe localmente.

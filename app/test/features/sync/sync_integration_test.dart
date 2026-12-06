@@ -18,10 +18,12 @@ import 'package:pipa/core/network/api_client.dart';
 import 'package:pipa/core/network/token_store.dart';
 import 'package:pipa/features/auth/data/repositories/api_auth_repository.dart';
 import 'package:pipa/features/board/data/datasources/board_local_datasource.dart';
+import 'package:pipa/features/board/data/repositories/board_repository_impl.dart';
 import 'package:pipa/features/board/domain/entities/board.dart';
 import 'package:pipa/features/board/domain/entities/board_button.dart';
 import 'package:pipa/features/board/domain/entities/board_page.dart';
 import 'package:pipa/features/board/domain/entities/sidebar_button.dart';
+import 'package:pipa/features/board/starter_board.dart';
 import 'package:pipa/features/sync/data/sync_service.dart';
 import 'package:sqlite3/open.dart';
 import 'package:uuid/uuid.dart';
@@ -57,11 +59,30 @@ class _Tablet {
       Directory.systemTemp.createTempSync('pipa_img_'),
       api,
     );
-    sync = SyncService(db, api, images);
+    sync = SyncService(
+      db,
+      api,
+      images,
+      createStarter: () => createStarterBoard(BoardRepositoryImpl(ds)),
+    );
   }
 
   String get userId => tokens.session!.userId;
-  Future<SyncReport> run() => sync.sync(userId);
+  Future<SyncReport> run({bool? importLocal}) =>
+      sync.sync(userId, importLocal: importLocal);
+
+  /// Sair da conta como o app faz: desvincula e encerra a sessão.
+  Future<void> signOut() async {
+    await sync.detach();
+    await auth.signOut();
+  }
+
+  Future<List<String>> titles() async =>
+      [for (final b in await ds.getAllBoards()) b.title]..sort();
+
+  Future<List<String>> serverTitles() async =>
+      [for (final b in (await api.get('/boards') as List)) b['title'] as String]
+        ..sort();
   Future<void> dispose() async {
     await db.close();
     images.dir.deleteSync(recursive: true);
@@ -441,24 +462,239 @@ void main() {
     expect(await editor.ds.getButtonsForPage(pageId), isEmpty);
   }, skip: skip);
 
+  // ── Uso sem conta (F3.1) ──────────────────────────────────
+
   test(
-    'outra conta no mesmo tablet não herda as pranchas da anterior',
+    'sem conta: prancha inicial nasce fora da fila e vai para a conta nova',
     () async {
       final t = tablet();
-      await _newAccount(t, 'primeira');
+      expect(await t.sync.ensureStarter(), isTrue);
+      expect(await t.sync.ensureStarter(), isFalse, reason: 'só uma vez');
+      expect(await t.titles(), ['Minha prancha']);
+      expect(await t.sync.pendingCount(), 0, reason: '"nunca editada"');
+
+      await _newAccount(t, 'nova');
+      final r = await t.run();
+      expect(r.needsDecision, isNull, reason: 'conta vazia: sem pergunta');
+      expect(r.rejected, 0);
+      expect(await t.serverTitles(), ['Minha prancha']);
+      expect(await t.sync.pendingCount(), 0);
+    },
+    skip: skip,
+  );
+
+  test(
+    'prancha inicial nunca editada some ao entrar numa conta com pranchas',
+    () async {
+      final a = tablet();
+      final email = await _newAccount(a, 'dona');
+      await a.ds.saveBoard(_board(_uuid.v4(), 'Rotina'));
+      await a.run();
+
+      final t = tablet();
+      await t.sync.ensureStarter();
+      await t.auth.signIn(email: email, password: _password);
+      final r = await t.run();
+      expect(r.needsDecision, isNull);
+      expect(await t.titles(), ['Rotina']);
+      expect(await t.serverTitles(), ['Rotina']);
+    },
+    skip: skip,
+  );
+
+  test(
+    'sem conta → conta com pranchas: pergunta; importar renomeia nome repetido',
+    () async {
+      final a = tablet();
+      final email = await _newAccount(a, 'dona');
+      await a.ds.saveBoard(_board(_uuid.v4(), 'Rotina'));
+      await a.run();
+
+      final t = tablet();
+      final local = _uuid.v4(), page = _uuid.v4();
+      await t.ds.saveBoard(_board(local, 'Rotina'));
+      await t.ds.savePage(_page(page, local, 'Início', 0));
+      await t.ds.saveButton(_button(_uuid.v4(), page, 'comer'));
+      await t.ds.saveBoard(_board(_uuid.v4(), 'Escola'));
+
+      await t.auth.signIn(email: email, password: _password);
+      final ask = await t.run();
+      expect(ask.needsDecision!.count, 2);
+      expect(ask.needsDecision!.localOnly, 2);
+      expect(await t.serverTitles(), ['Rotina'], reason: 'nada enviado ainda');
+
+      final r = await t.run(importLocal: true);
+      expect(r.rejected, 0);
+      expect(await t.titles(), ['Escola', 'Rotina', 'Rotina (versão local)']);
+      expect(await t.serverTitles(), [
+        'Escola',
+        'Rotina',
+        'Rotina (versão local)',
+      ]);
+      // Tablet nunca teve conta: ids mantidos
+      expect((await t.ds.getBoardById(local))!.title, 'Rotina (versão local)');
+      expect(await t.ds.getButtonsForPage(page), hasLength(1));
+    },
+    skip: skip,
+  );
+
+  test('remover: pranchas locais somem e a conta não recebe nada', () async {
+    final a = tablet();
+    final email = await _newAccount(a, 'dona');
+    await a.ds.saveBoard(_board(_uuid.v4(), 'Rotina'));
+    await a.run();
+
+    final t = tablet();
+    await t.ds.saveBoard(_board(_uuid.v4(), 'Escola'));
+    await t.auth.signIn(email: email, password: _password);
+    expect((await t.run()).needsDecision, isNotNull);
+
+    // Enquanto não decide, o sync automático não faz nada
+    expect((await t.run()).needsDecision, isNotNull);
+
+    await t.run(importLocal: false);
+    expect(await t.titles(), ['Rotina']);
+    expect(await t.serverTitles(), ['Rotina']);
+    expect(await t.sync.pendingCount(), 0);
+  }, skip: skip);
+
+  test('remover numa conta vazia deixa a prancha inicial', () async {
+    final a = tablet();
+    await _newAccount(a, 'primeira');
+    await a.ds.saveBoard(_board(_uuid.v4(), 'Da primeira'));
+    await a.run();
+    await a.signOut();
+
+    await _newAccount(a, 'segunda');
+    final ask = await a.run();
+    expect(ask.needsDecision!.titles, ['Da primeira']);
+    expect(ask.needsDecision!.localOnly, 0, reason: 'continua na outra conta');
+
+    await a.run(importLocal: false);
+    expect(await a.titles(), ['Minha prancha']);
+    await a.run();
+    expect(await a.serverTitles(), ['Minha prancha']);
+  }, skip: skip);
+
+  test(
+    'sair e voltar sem alterar: nada é perguntado e o papel volta',
+    () async {
+      final owner = tablet();
+      final viewer = tablet();
+      await _newAccount(owner, 'dono');
+      final viewerEmail = await _newAccount(viewer, 'leitor');
       final boardId = _uuid.v4();
-      await t.ds.saveBoard(_board(boardId, 'Da primeira conta'));
+      await owner.ds.saveBoard(_board(boardId, 'Compartilhada'));
+      await owner.run();
+      await owner.api.post('/boards/$boardId/members', {
+        'email': viewerEmail,
+        'role': 'VIEWER',
+      });
+      await viewer.run();
+      expect((await viewer.ds.getBoardById(boardId))!.role, BoardRole.viewer);
+
+      await viewer.signOut();
+      // Sem conta: tudo no tablet é editável
+      expect((await viewer.ds.getBoardById(boardId))!.role, BoardRole.owner);
+
+      await viewer.auth.signIn(email: viewerEmail, password: _password);
+      final r = await viewer.run();
+      expect(r.needsDecision, isNull);
+      expect(r.rejected, 0);
+      final back = (await viewer.ds.getBoardById(boardId))!;
+      expect(back.role, BoardRole.viewer);
+      expect(await viewer.titles(), ['Compartilhada']);
+    },
+    skip: skip,
+  );
+
+  test(
+    'sair, editar e voltar: a edição vira "(versão local)" e a original fica',
+    () async {
+      final t = tablet();
+      final email = await _newAccount(t, 'dona');
+      final boardId = _uuid.v4(), page = _uuid.v4(), btn = _uuid.v4();
+      await t.ds.saveBoard(_board(boardId, 'Rotina'));
+      await t.ds.savePage(_page(page, boardId, 'Início', 0));
+      await t.ds.saveButton(_button(btn, page, 'comer'));
       await t.run();
 
-      // Sessão expira e outra pessoa entra (sem logout explícito)
+      await t.signOut();
+      final b = (await t.ds.getButtonsForPage(page)).single;
+      await t.ds.saveButton(
+        b.copyWith(textDisplay: 'comer muito', updatedAt: DateTime.now()),
+      );
+
+      await t.auth.signIn(email: email, password: _password);
+      final ask = await t.run();
+      expect(ask.needsDecision!.count, 1);
+      expect(ask.needsDecision!.localOnly, 1);
+
+      final r = await t.run(importLocal: true);
+      expect(r.rejected, 0);
+      expect(await t.titles(), ['Rotina', 'Rotina (versão local)']);
+      expect(
+        (await t.ds.getButtonsForPage(page)).single.textDisplay,
+        'comer',
+        reason: 'original veio do servidor, sem a edição',
+      );
+      final copy = (await t.ds.getAllBoards()).firstWhere(
+        (x) => x.id != boardId,
+      );
+      final copyPage = (await t.ds.getPagesForBoard(copy.id)).single;
+      expect(
+        (await t.ds.getButtonsForPage(copyPage.id)).single.textDisplay,
+        'comer muito',
+      );
+      expect(await t.serverTitles(), ['Rotina', 'Rotina (versão local)']);
+    },
+    skip: skip,
+  );
+
+  test(
+    'outra conta importa as pranchas da anterior: ids novos e fotos reenviadas',
+    () async {
+      final t = tablet();
+      await _newAccount(t, 'ana');
+      final boardId = _uuid.v4(), page = _uuid.v4(), other = _uuid.v4();
+      final photo = File('${t.images.dir.path}/foto.png')
+        ..writeAsBytesSync(_png);
+      await t.ds.saveBoard(_board(boardId, 'Da Ana'));
+      await t.ds.savePage(_page(page, boardId, 'Início', 0));
+      await t.ds.savePage(_page(other, boardId, 'Outra', 1));
+      await t.ds.saveButton(
+        _button(_uuid.v4(), page, 'cachorro', image: photo.path, nav: other),
+      );
+      await t.run();
+      final anaRef = (await t.ds.getButtonsForPage(page)).single.imageRef!;
+      expect(anaRef, startsWith('image:'));
+
+      // Sessão expira e o Bruno entra (sem logout explícito)
       await t.tokens.clear();
-      await _newAccount(t, 'segunda');
-      await t.run();
-      expect(await t.ds.getAllBoards(), isEmpty);
+      final bruno = await _newAccount(t, 'bruno');
+      final ask = await t.run();
+      expect(ask.needsDecision!.titles, ['Da Ana']);
 
-      // E a segunda conta não recebeu nada da primeira no servidor
-      final boards = await t.api.get('/boards') as List;
-      expect(boards, isEmpty);
+      final r = await t.run(importLocal: true);
+      expect(r.rejected, 0);
+      final copy = (await t.ds.getAllBoards()).single;
+      expect(copy.id, isNot(boardId));
+      expect(copy.title, 'Da Ana');
+      final pages = await t.ds.getPagesForBoard(copy.id);
+      final btn = (await t.ds.getButtonsForPage(pages.first.id)).single;
+      expect(btn.imageRef, startsWith('image:'));
+      expect(
+        btn.actionNavigateToPageId,
+        pages.last.id,
+        reason: 'navegação remapeada',
+      );
+
+      // Outro tablet do Bruno recebe a prancha com a foto
+      final t2 = tablet();
+      await t2.auth.signIn(email: bruno, password: _password);
+      await t2.run();
+      final got = (await t2.ds.getButtonsForPage(pages.first.id)).single;
+      expect(t2.images.localFile(got.imageRef!)!.readAsBytesSync(), _png);
     },
     skip: skip,
   );

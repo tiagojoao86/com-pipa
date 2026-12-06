@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../auth/providers/auth_providers.dart';
 import '../../../../sync/providers/sync_providers.dart';
 import '../../../../../core/services/lock_service.dart';
@@ -16,6 +17,13 @@ class UserSettingsTab extends ConsumerWidget {
     return authState.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       unauthenticated: () => const Center(child: Text('Não autenticado')),
+      guest: () => ListView(
+        children: const [
+          GuestAccountCard(),
+          _LockSection(),
+          SizedBox(height: 24),
+        ],
+      ),
       needsNickname: (_) => const Center(child: Text('Configurando...')),
       authenticated: (email, nickname) => ListView(
         children: [
@@ -82,11 +90,14 @@ class _UserCard extends ConsumerWidget {
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text('Sair da conta?'),
-                  content: Text(pending > 0
-                      ? 'Há $pending alteração(ões) que ainda não foram enviadas '
-                          '(sem conexão). Se sair agora, elas serão perdidas.'
-                      : 'As pranchas serão removidas deste tablet e voltam '
-                          'quando você entrar de novo.'),
+                  content: Text(
+                    'As pranchas continuam neste tablet, mas deixam de '
+                    'sincronizar.'
+                    '${pending > 0 ? '\n\nHá $pending alteração(ões) que ainda '
+                        'não foram enviadas (sem conexão). Elas ficam no tablet '
+                        'e, ao entrar de novo, você poderá importá-las para a '
+                        'conta como cópia.' : ''}',
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
@@ -106,6 +117,60 @@ class _UserCard extends ConsumerWidget {
                 if (context.mounted) Navigator.pop(context);
               }
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Sem conta ─────────────────────────────────────────────────────────────────
+
+/// Convite para entrar ou criar conta (modo sem conta).
+class GuestAccountCard extends StatelessWidget {
+  const GuestAccountCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 36,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Icon(Icons.person_outline,
+                size: 36, color: Colors.grey.shade600),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Usando sem conta',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'As pranchas ficam só neste tablet. Entre ou crie uma conta para '
+            'sincronizar com outros aparelhos e o portal, e para compartilhar.',
+            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              FilledButton.icon(
+                icon: const Icon(Icons.login),
+                label: const Text('Entrar'),
+                onPressed: () => context.go('/auth/login'),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.person_add_alt),
+                label: const Text('Criar conta'),
+                onPressed: () => context.go('/auth/register'),
+              ),
+            ],
           ),
         ],
       ),

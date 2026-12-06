@@ -25,9 +25,10 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return repo;
 });
 
-/// Apaga o conteúdo local no logout. Definido em main.dart (evita que auth
-/// dependa da feature de sync).
-final clearLocalDataProvider = Provider<Future<void> Function()>((ref) {
+/// Desvincula o conteúdo local da conta (sair da conta / usar sem conta): as
+/// pranchas ficam no tablet, sem sincronizar. Definido em main.dart (evita que
+/// auth dependa da feature de sync).
+final detachLocalDataProvider = Provider<Future<void> Function()>((ref) {
   return () async {};
 });
 
@@ -36,7 +37,7 @@ final authStateProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     repository: ref.watch(authRepositoryProvider),
     prefs: ref.watch(sharedPreferencesProvider),
     apiConfigured: ref.watch(apiConfiguredProvider),
-    clearLocalData: ref.watch(clearLocalDataProvider),
+    detachLocalData: ref.watch(detachLocalDataProvider),
   );
 });
 
@@ -44,16 +45,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _repository;
   final SharedPreferences _prefs;
   final bool _apiConfigured;
-  final Future<void> Function() _clearLocalData;
+  final Future<void> Function() _detachLocalData;
   StreamSubscription<AuthUser?>? _subscription;
 
   static const _nicknameKey = 'device_nickname';
+  static const _guestKey = 'guest_mode';
 
   AuthNotifier({
     required this._repository,
     required this._prefs,
     required this._apiConfigured,
-    required this._clearLocalData,
+    required this._detachLocalData,
   }) : super(const AuthState.loading()) {
     _init();
   }
@@ -81,8 +83,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   void _onAuthChange(AuthUser? user) {
     if (user == null) {
-      state = const AuthState.unauthenticated();
+      state = _prefs.getBool(_guestKey) == true
+          ? const AuthState.guest()
+          : const AuthState.unauthenticated();
     } else {
+      _prefs.remove(_guestKey);
       final nickname = _prefs.getString(_nicknameKey);
       if (nickname != null) {
         state = AuthState.authenticated(email: user.email, nickname: nickname);
@@ -111,12 +116,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Sai da conta e apaga as pranchas deste tablet (elas continuam na conta
-  /// e voltam no próximo login).
+  /// Usar o app sem conta (tela inicial).
+  Future<void> continueAsGuest() async {
+    await _detachLocalData();
+    await _prefs.setBool(_guestKey, true);
+    state = const AuthState.guest();
+  }
+
+  /// Sai da conta e volta ao modo sem conta. As pranchas ficam no tablet.
   Future<void> signOut() async {
     await _prefs.remove(_nicknameKey);
+    await _prefs.setBool(_guestKey, true);
+    await _detachLocalData();
     await _repository.signOut();
-    await _clearLocalData();
+    state = const AuthState.guest();
   }
 
   /// O backend já devolve mensagens prontas em português.

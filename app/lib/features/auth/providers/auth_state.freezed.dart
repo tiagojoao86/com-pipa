@@ -21,6 +21,7 @@ mixin _$AuthState {
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
     required TResult Function() unauthenticated,
+    required TResult Function() guest,
     required TResult Function(String email) needsNickname,
     required TResult Function(String email, String nickname) authenticated,
   }) => throw _privateConstructorUsedError;
@@ -28,6 +29,7 @@ mixin _$AuthState {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
     TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
     TResult? Function(String email)? needsNickname,
     TResult? Function(String email, String nickname)? authenticated,
   }) => throw _privateConstructorUsedError;
@@ -35,6 +37,7 @@ mixin _$AuthState {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
     TResult Function()? unauthenticated,
+    TResult Function()? guest,
     TResult Function(String email)? needsNickname,
     TResult Function(String email, String nickname)? authenticated,
     required TResult orElse(),
@@ -43,6 +46,7 @@ mixin _$AuthState {
   TResult map<TResult extends Object?>({
     required TResult Function(AuthLoading value) loading,
     required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
     required TResult Function(AuthNeedsNickname value) needsNickname,
     required TResult Function(AuthAuthenticated value) authenticated,
   }) => throw _privateConstructorUsedError;
@@ -50,6 +54,7 @@ mixin _$AuthState {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(AuthLoading value)? loading,
     TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
     TResult? Function(AuthNeedsNickname value)? needsNickname,
     TResult? Function(AuthAuthenticated value)? authenticated,
   }) => throw _privateConstructorUsedError;
@@ -57,6 +62,7 @@ mixin _$AuthState {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(AuthLoading value)? loading,
     TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
     TResult Function(AuthNeedsNickname value)? needsNickname,
     TResult Function(AuthAuthenticated value)? authenticated,
     required TResult orElse(),
@@ -128,6 +134,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
     required TResult Function() unauthenticated,
+    required TResult Function() guest,
     required TResult Function(String email) needsNickname,
     required TResult Function(String email, String nickname) authenticated,
   }) {
@@ -139,6 +146,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
     TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
     TResult? Function(String email)? needsNickname,
     TResult? Function(String email, String nickname)? authenticated,
   }) {
@@ -150,6 +158,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
     TResult Function()? unauthenticated,
+    TResult Function()? guest,
     TResult Function(String email)? needsNickname,
     TResult Function(String email, String nickname)? authenticated,
     required TResult orElse(),
@@ -165,6 +174,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult map<TResult extends Object?>({
     required TResult Function(AuthLoading value) loading,
     required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
     required TResult Function(AuthNeedsNickname value) needsNickname,
     required TResult Function(AuthAuthenticated value) authenticated,
   }) {
@@ -176,6 +186,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(AuthLoading value)? loading,
     TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
     TResult? Function(AuthNeedsNickname value)? needsNickname,
     TResult? Function(AuthAuthenticated value)? authenticated,
   }) {
@@ -187,6 +198,7 @@ class _$AuthLoadingImpl implements AuthLoading {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(AuthLoading value)? loading,
     TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
     TResult Function(AuthNeedsNickname value)? needsNickname,
     TResult Function(AuthAuthenticated value)? authenticated,
     required TResult orElse(),
@@ -248,6 +260,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
     required TResult Function() unauthenticated,
+    required TResult Function() guest,
     required TResult Function(String email) needsNickname,
     required TResult Function(String email, String nickname) authenticated,
   }) {
@@ -259,6 +272,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
     TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
     TResult? Function(String email)? needsNickname,
     TResult? Function(String email, String nickname)? authenticated,
   }) {
@@ -270,6 +284,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
     TResult Function()? unauthenticated,
+    TResult Function()? guest,
     TResult Function(String email)? needsNickname,
     TResult Function(String email, String nickname)? authenticated,
     required TResult orElse(),
@@ -285,6 +300,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult map<TResult extends Object?>({
     required TResult Function(AuthLoading value) loading,
     required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
     required TResult Function(AuthNeedsNickname value) needsNickname,
     required TResult Function(AuthAuthenticated value) authenticated,
   }) {
@@ -296,6 +312,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(AuthLoading value)? loading,
     TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
     TResult? Function(AuthNeedsNickname value)? needsNickname,
     TResult? Function(AuthAuthenticated value)? authenticated,
   }) {
@@ -307,6 +324,7 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(AuthLoading value)? loading,
     TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
     TResult Function(AuthNeedsNickname value)? needsNickname,
     TResult Function(AuthAuthenticated value)? authenticated,
     required TResult orElse(),
@@ -320,6 +338,131 @@ class _$AuthUnauthenticatedImpl implements AuthUnauthenticated {
 
 abstract class AuthUnauthenticated implements AuthState {
   const factory AuthUnauthenticated() = _$AuthUnauthenticatedImpl;
+}
+
+/// @nodoc
+abstract class _$$AuthGuestImplCopyWith<$Res> {
+  factory _$$AuthGuestImplCopyWith(
+    _$AuthGuestImpl value,
+    $Res Function(_$AuthGuestImpl) then,
+  ) = __$$AuthGuestImplCopyWithImpl<$Res>;
+}
+
+/// @nodoc
+class __$$AuthGuestImplCopyWithImpl<$Res>
+    extends _$AuthStateCopyWithImpl<$Res, _$AuthGuestImpl>
+    implements _$$AuthGuestImplCopyWith<$Res> {
+  __$$AuthGuestImplCopyWithImpl(
+    _$AuthGuestImpl _value,
+    $Res Function(_$AuthGuestImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of AuthState
+  /// with the given fields replaced by the non-null parameter values.
+}
+
+/// @nodoc
+
+class _$AuthGuestImpl implements AuthGuest {
+  const _$AuthGuestImpl();
+
+  @override
+  String toString() {
+    return 'AuthState.guest()';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType && other is _$AuthGuestImpl);
+  }
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+
+  @override
+  @optionalTypeArgs
+  TResult when<TResult extends Object?>({
+    required TResult Function() loading,
+    required TResult Function() unauthenticated,
+    required TResult Function() guest,
+    required TResult Function(String email) needsNickname,
+    required TResult Function(String email, String nickname) authenticated,
+  }) {
+    return guest();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? whenOrNull<TResult extends Object?>({
+    TResult? Function()? loading,
+    TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
+    TResult? Function(String email)? needsNickname,
+    TResult? Function(String email, String nickname)? authenticated,
+  }) {
+    return guest?.call();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeWhen<TResult extends Object?>({
+    TResult Function()? loading,
+    TResult Function()? unauthenticated,
+    TResult Function()? guest,
+    TResult Function(String email)? needsNickname,
+    TResult Function(String email, String nickname)? authenticated,
+    required TResult orElse(),
+  }) {
+    if (guest != null) {
+      return guest();
+    }
+    return orElse();
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult map<TResult extends Object?>({
+    required TResult Function(AuthLoading value) loading,
+    required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
+    required TResult Function(AuthNeedsNickname value) needsNickname,
+    required TResult Function(AuthAuthenticated value) authenticated,
+  }) {
+    return guest(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult? mapOrNull<TResult extends Object?>({
+    TResult? Function(AuthLoading value)? loading,
+    TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
+    TResult? Function(AuthNeedsNickname value)? needsNickname,
+    TResult? Function(AuthAuthenticated value)? authenticated,
+  }) {
+    return guest?.call(this);
+  }
+
+  @override
+  @optionalTypeArgs
+  TResult maybeMap<TResult extends Object?>({
+    TResult Function(AuthLoading value)? loading,
+    TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
+    TResult Function(AuthNeedsNickname value)? needsNickname,
+    TResult Function(AuthAuthenticated value)? authenticated,
+    required TResult orElse(),
+  }) {
+    if (guest != null) {
+      return guest(this);
+    }
+    return orElse();
+  }
+}
+
+abstract class AuthGuest implements AuthState {
+  const factory AuthGuest() = _$AuthGuestImpl;
 }
 
 /// @nodoc
@@ -397,6 +540,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
     required TResult Function() unauthenticated,
+    required TResult Function() guest,
     required TResult Function(String email) needsNickname,
     required TResult Function(String email, String nickname) authenticated,
   }) {
@@ -408,6 +552,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
     TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
     TResult? Function(String email)? needsNickname,
     TResult? Function(String email, String nickname)? authenticated,
   }) {
@@ -419,6 +564,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
     TResult Function()? unauthenticated,
+    TResult Function()? guest,
     TResult Function(String email)? needsNickname,
     TResult Function(String email, String nickname)? authenticated,
     required TResult orElse(),
@@ -434,6 +580,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult map<TResult extends Object?>({
     required TResult Function(AuthLoading value) loading,
     required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
     required TResult Function(AuthNeedsNickname value) needsNickname,
     required TResult Function(AuthAuthenticated value) authenticated,
   }) {
@@ -445,6 +592,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(AuthLoading value)? loading,
     TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
     TResult? Function(AuthNeedsNickname value)? needsNickname,
     TResult? Function(AuthAuthenticated value)? authenticated,
   }) {
@@ -456,6 +604,7 @@ class _$AuthNeedsNicknameImpl implements AuthNeedsNickname {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(AuthLoading value)? loading,
     TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
     TResult Function(AuthNeedsNickname value)? needsNickname,
     TResult Function(AuthAuthenticated value)? authenticated,
     required TResult orElse(),
@@ -562,6 +711,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult when<TResult extends Object?>({
     required TResult Function() loading,
     required TResult Function() unauthenticated,
+    required TResult Function() guest,
     required TResult Function(String email) needsNickname,
     required TResult Function(String email, String nickname) authenticated,
   }) {
@@ -573,6 +723,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? loading,
     TResult? Function()? unauthenticated,
+    TResult? Function()? guest,
     TResult? Function(String email)? needsNickname,
     TResult? Function(String email, String nickname)? authenticated,
   }) {
@@ -584,6 +735,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? loading,
     TResult Function()? unauthenticated,
+    TResult Function()? guest,
     TResult Function(String email)? needsNickname,
     TResult Function(String email, String nickname)? authenticated,
     required TResult orElse(),
@@ -599,6 +751,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult map<TResult extends Object?>({
     required TResult Function(AuthLoading value) loading,
     required TResult Function(AuthUnauthenticated value) unauthenticated,
+    required TResult Function(AuthGuest value) guest,
     required TResult Function(AuthNeedsNickname value) needsNickname,
     required TResult Function(AuthAuthenticated value) authenticated,
   }) {
@@ -610,6 +763,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult? mapOrNull<TResult extends Object?>({
     TResult? Function(AuthLoading value)? loading,
     TResult? Function(AuthUnauthenticated value)? unauthenticated,
+    TResult? Function(AuthGuest value)? guest,
     TResult? Function(AuthNeedsNickname value)? needsNickname,
     TResult? Function(AuthAuthenticated value)? authenticated,
   }) {
@@ -621,6 +775,7 @@ class _$AuthAuthenticatedImpl implements AuthAuthenticated {
   TResult maybeMap<TResult extends Object?>({
     TResult Function(AuthLoading value)? loading,
     TResult Function(AuthUnauthenticated value)? unauthenticated,
+    TResult Function(AuthGuest value)? guest,
     TResult Function(AuthNeedsNickname value)? needsNickname,
     TResult Function(AuthAuthenticated value)? authenticated,
     required TResult orElse(),

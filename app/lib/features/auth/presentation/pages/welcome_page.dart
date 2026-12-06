@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class WelcomePage extends StatelessWidget {
+import '../../providers/auth_providers.dart';
+
+class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -41,6 +44,22 @@ class WelcomePage extends StatelessWidget {
                       minimumSize: const Size.fromHeight(52),
                     ),
                     child: const Text('Já tenho conta', style: TextStyle(fontSize: 16)),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(authStateProvider.notifier).continueAsGuest(),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: const Text('Usar sem conta', style: TextStyle(fontSize: 16)),
+                  ),
+                  Text(
+                    'Você pode criar uma conta depois para sincronizar e compartilhar.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey.shade600,
+                        ),
+                    textAlign: TextAlign.center,
                   ),
                   const Spacer(),
                 ],

@@ -9,6 +9,9 @@ import '../../board/domain/entities/board_button.dart';
 import '../../board/domain/entities/board_page.dart';
 import '../../board/domain/entities/sidebar_button.dart';
 import '../../board/domain/repositories/board_repository.dart';
+import '../../auth/providers/auth_providers.dart';
+import '../../auth/providers/auth_state.dart';
+import '../../sync/providers/sync_providers.dart';
 import 'player_state.dart';
 
 const _uuid = Uuid();
@@ -59,14 +62,23 @@ final playerNotifierProvider =
       return PlayerNotifier(
         ref.watch(boardRepositoryProvider),
         ref.watch(ttsServiceProvider),
+        // Sem conta e sem pranchas: começa pela prancha inicial
+        ensureStarter: () async =>
+            ref.read(authStateProvider) is AuthGuest &&
+            await ref.read(syncServiceProvider).ensureStarter(),
       );
     });
 
 class PlayerNotifier extends StateNotifier<PlayerState> {
   final BoardRepository _repository;
   final TtsService _tts;
+  final Future<bool> Function()? _ensureStarter;
 
-  PlayerNotifier(this._repository, this._tts) : super(const PlayerState()) {
+  PlayerNotifier(
+    this._repository,
+    this._tts, {
+    this._ensureStarter,
+  }) : super(const PlayerState()) {
     _init();
   }
 
@@ -75,7 +87,10 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   Future<void> _init() async {
     state = state.copyWith(isLoading: true);
     try {
-      final boards = await _repository.getAllBoards();
+      var boards = await _repository.getAllBoards();
+      if (boards.isEmpty && await (_ensureStarter?.call() ?? Future.value(false))) {
+        boards = await _repository.getAllBoards();
+      }
       state = state.copyWith(allBoards: boards);
       if (boards.isEmpty) {
         state = state.copyWith(isLoading: false);
@@ -246,6 +261,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
         sidebarButtons: [],
         isLoading: false,
       );
+      await _init(); // sem conta: recria a prancha inicial
     }
   }
 

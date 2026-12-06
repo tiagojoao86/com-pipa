@@ -25,6 +25,8 @@ class _RouterNotifier extends ChangeNotifier {
     return auth.when(
       loading: () => null,
       unauthenticated: () => onAuth ? null : '/auth/welcome',
+      // Sem conta: usa o app e pode ir às telas de entrar/criar conta
+      guest: () => location == '/auth/welcome' ? '/player' : null,
       needsNickname: (_) =>
           location == '/auth/nickname' ? null : '/auth/nickname',
       authenticated: (_, _) => onAuth ? '/player' : null,

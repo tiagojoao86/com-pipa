@@ -6,6 +6,8 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/auth/providers/auth_state.dart';
+import 'features/player/providers/player_providers.dart';
+import 'features/sync/data/sync_service.dart' show LinkPlan;
 import 'features/sync/providers/sync_providers.dart';
 
 class PipaApp extends ConsumerWidget {
@@ -79,7 +81,78 @@ class _SyncLifecycleState extends ConsumerState<_SyncLifecycle>
   Widget build(BuildContext context) {
     ref.listen(authStateProvider, (prev, next) {
       if (next is AuthAuthenticated && prev is! AuthAuthenticated) _sync();
+      if (next is AuthGuest && prev is! AuthGuest) {
+        ref.read(syncNotifierProvider.notifier).reset();
+        // Saiu da conta: papéis mudaram (tudo editável) e, se não sobrou
+        // nada, entra a prancha inicial
+        ref.read(playerNotifierProvider.notifier).reloadBoards();
+      }
+    });
+    ref.listen(syncNotifierProvider.select((s) => s.linkPlan), (_, plan) {
+      if (plan != null) _askLink(plan);
     });
     return widget.child;
+  }
+
+  /// Pranchas locais que não são da conta que entrou: importar ou remover.
+  Future<void> _askLink(LinkPlan plan) async {
+    final navContext = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
+    if (navContext == null) return;
+    final n = plan.count;
+    final shown = plan.titles.take(5).toList();
+    final importLocal = await showDialog<bool>(
+      context: navContext,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pranchas deste tablet'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              n == 1
+                  ? 'Existe 1 prancha neste tablet que não está vinculada à sua '
+                        'conta. Deseja importá-la para a sua conta ou removê-la '
+                        'do tablet?'
+                  : 'Existem $n pranchas neste tablet que não estão vinculadas '
+                        'à sua conta. Deseja importá-las para a sua conta ou '
+                        'removê-las do tablet?',
+            ),
+            const SizedBox(height: 12),
+            for (final t in shown) Text('•  $t'),
+            if (n > shown.length) Text('•  e mais ${n - shown.length}'),
+            if (plan.localOnly > 0) ...[
+              const SizedBox(height: 12),
+              Text(
+                plan.localOnly == 1
+                    ? '1 delas existe só neste tablet e será perdida se for removida.'
+                    : '${plan.localOnly} delas existem só neste tablet e serão '
+                          'perdidas se forem removidas.',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Remover do tablet'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Importar para a conta'),
+          ),
+        ],
+      ),
+    );
+    if (importLocal == null) return;
+    await ref
+        .read(syncNotifierProvider.notifier)
+        .resolveLink(importLocal: importLocal);
   }
 }

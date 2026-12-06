@@ -74,8 +74,8 @@ HTTP sem TLS só é liberado no build de debug (`android/app/src/debug/AndroidMa
 - Registro com edição local pendente não é sobrescrito pelo pull: a edição vai no próximo envio.
 - Fotos da câmera/galeria: o sync faz o upload e troca o caminho local por `image:<id>`. Imagens de outras contas são baixadas para `user_images/` e funcionam offline.
 - Leitor: sem modo edição, sem renomear/excluir; "Sair da prancha" no lugar de "Excluir" para quem não é dono.
-- Logout apaga as pranchas do tablet (avisa se há alterações não enviadas). Outra conta entrando no mesmo tablet nunca herda os dados da anterior.
-- Primeiro login após atualizar o app: as pranchas que já estavam no tablet passam a ser da conta (migration v4 coloca tudo na fila).
+- O app funciona sem conta ("Usar sem conta" na tela inicial), começando pela prancha inicial (`lib/features/board/starter_board.dart`). Sair da conta não apaga nada: o tablet volta ao modo sem conta.
+- Ao entrar, as pranchas locais que não são da conta geram a pergunta "importar ou remover" (regras em `PORTAL_PLANO.md`, "Uso sem conta (F3.1)"). Estado em `sync_meta`: `account_id`, `last_account_id`, `starter_board_id`.
 
 **Testes do app**
 
@@ -85,7 +85,7 @@ flutter test                                              # unidade (integraçã
 PIPA_TEST_API=http://localhost:8088 flutter test test/features/sync   # + integração com o Docker no ar
 ```
 
-A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, troca de conta, 1200 botões em várias páginas de pull.
+A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull.
 
 ## API — o que existe hoje (F1 + F2)
 

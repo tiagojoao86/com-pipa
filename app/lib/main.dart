@@ -39,9 +39,9 @@ void main() async {
           kApiUrl.isEmpty ? null : ref.watch(apiClientProvider),
         ),
       ),
-      clearLocalDataProvider.overrideWith(
+      detachLocalDataProvider.overrideWith(
         (ref) =>
-            () => ref.read(syncServiceProvider).clearLocalData(),
+            () => ref.read(syncServiceProvider).detach(),
       ),
     ],
   );
