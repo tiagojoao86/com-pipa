@@ -28,6 +28,8 @@ Portal em http://localhost:8088. Com o perfil `dev`:
 
 As pranchas de exemplo do perfil `dev` não têm páginas. Para ver a visualização no portal (F4), entre no app com uma dessas contas e sincronize uma prancha.
 
+O catálogo de pictogramas do editor (nome, categoria e sinônimos para a busca) é gerado do mesmo arquivo do app: `python3 scripts/pictogramas_portal.py` lê `app/lib/core/database/seeders/pictogram_seeds.dart` e escreve `portal/src/app/core/pictograms.ts`. Rode de novo quando o banco de imagens mudar.
+
 Os pictogramas do banco (`app/assets/image-bank/`, os mesmos do APK) entram na imagem do nginx no build: o `docker-compose.yml` passa a pasta como contexto extra (`imagebank`) e o `Dockerfile` do portal converte cada PNG de 1024 px para WebP de 384 px (26 MB → menos de 400 kB). O nginx serve em `/image-bank/<nome>.webp`, e o portal troca `assets/image-bank/<nome>.png` por esse endereço. Ao mudar o banco de imagens, refaça o build do `web`.
 
 ## Desenvolvimento com recarga automática

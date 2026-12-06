@@ -163,7 +163,7 @@ O sync atual (envia tudo e apaga do servidor o que o tablet não tem) **não fun
 - Pranchas com `role = VIEWER`: o editor e o "+" de slot vazio ficam desativados, com o aviso "somente leitura".
 
 ### No portal
-- O editor web salva **direto na API**, sem outbox, usando os mesmos endpoints de escrita por registro.
+- O editor web salva **direto na API**, sem outbox, a cada alteração. Usa o mesmo `POST /sync/push` do app (com a sessão do portal), então as regras de permissão e de versão são as mesmas. Se o servidor recusar, o portal avisa e recarrega a prancha.
 - Atualização em tempo real (ver o que outra pessoa está editando no mesmo instante) **fica fora da v1**. O portal recarrega as mudanças ao abrir a prancha e periodicamente. Se outra pessoa alterou o mesmo item, o portal avisa e mostra a versão nova.
 
 ### Casos de borda já mapeados
@@ -187,7 +187,7 @@ O sync atual (envia tudo e apaga do servidor o que o tablet não tem) **não fun
 | GET/POST/PATCH/DELETE | `/boards/{id}/members` | Compartilhar por e-mail, mudar papel, remover |
 | DELETE | `/boards/{id}/members/me` | Sair da prancha |
 | PUT | `/boards/{id}/tags` | Tags **pessoais** da conta nesta prancha (qualquer papel; ninguém mais vê; até 10 tags de até 30 letras). Vêm em `tags` na lista `/boards`. Só o portal usa: não entram no sync |
-| CRUD | `/boards/{id}/pages` · `/pages/{id}/buttons` · `/boards/{id}/sidebar-buttons` | Editor web |
+| ~~CRUD~~ | ~~`/boards/{id}/pages` · `/pages/{id}/buttons` · `/boards/{id}/sidebar-buttons`~~ | Não foi preciso: o editor web grava por `POST /sync/push`, como o app |
 | POST | `/images` · GET `/images/{id}` | Upload (deduplicado por hash) e download com checagem de acesso |
 | GET | `/boards/{id}/export.pipa` | Download do `.pipa` no mesmo formato do app |
 
@@ -318,7 +318,7 @@ Em todos os casos:
 | **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
 | **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
 | **F4** ✅ | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. Redesenho com a marca Vila Azul/CAA em 2026-12-06 (`PORTAL_REDESIGN.md`). **Visualização** feita em 2026-12-06: a prancha como no tablet (barra de frase, grade, sub-páginas, barra lateral, navegação entre páginas), com fala pelo navegador (Web Speech API, pt-BR) e seletor de página. Pictogramas do banco servidos pelo nginx em WebP. **Pendente:** escolher voz e velocidade no portal (guardadas no navegador, já que as vozes variam por computador); hoje usa a primeira voz pt-BR do navegador, que não é a mesma do tablet |
-| **F5** | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa |
+| **F5** | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. **Primeira entrega (2026-12-06):** modo Usar/Editar na página da prancha (dono e editor); botões da grade e da barra lateral (texto, texto falado com "Ouvir", pictograma do banco com busca, cores, falar ao tocar, navegar, posição, excluir); arrastar e soltar na grade (troca de lugar) e na barra lateral; sub-páginas; páginas (criar, nome, cor, layout próprio, mover, excluir limpando os links para ela); configurações da prancha. Salva na hora. Recarrega ao voltar para a aba. **Falta:** enviar foto do computador, editar vários de uma vez, criar prancha nova no portal |
 | **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |
 | **F7** | Migrar dados do Supabase e desligá-lo | — |
 

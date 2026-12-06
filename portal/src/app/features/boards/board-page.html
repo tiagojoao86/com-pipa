@@ -22,6 +22,18 @@
         <span class="va-chip viewer"><mat-icon aria-hidden="true">visibility</mat-icon>Você é leitor</span>
       }
     }
+    @if (canEdit()) {
+      <div class="mode" role="group" aria-label="Modo">
+        <button type="button" [class.active]="!editing()" [attr.aria-pressed]="!editing()" (click)="editing.set(false)">
+          <mat-icon aria-hidden="true">touch_app</mat-icon>
+          Usar
+        </button>
+        <button type="button" [class.active]="editing()" [attr.aria-pressed]="editing()" (click)="editing.set(true)">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+          Editar
+        </button>
+      </div>
+    }
   </header>
 
   @if (pages().length === 0) {
@@ -29,10 +41,16 @@
       <mat-icon aria-hidden="true">dashboard</mat-icon>
       <p>
         Esta prancha ainda não tem páginas.
-        @if (c.board.role !== 'VIEWER') {
-          Crie a primeira no app.
+        @if (!canEdit()) {
+          Quando o dono criar, ela aparece aqui.
         }
       </p>
+      @if (canEdit()) {
+        <button type="button" class="va-btn primary" (click)="editing.set(true); addPage()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Criar a primeira página
+        </button>
+      }
     </div>
   } @else {
     <div class="toolbar">
@@ -44,27 +62,80 @@
           }
         </select>
       </label>
-      <p class="hint">
-        <mat-icon aria-hidden="true">touch_app</mat-icon>
-        Toque nos botões para ouvir, como no tablet.
-      </p>
+
+      @if (editing()) {
+        <button type="button" class="va-btn outline" (click)="addPage()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Nova página
+        </button>
+        <button type="button" class="va-btn outline" [matMenuTriggerFor]="pageMenu">
+          <mat-icon aria-hidden="true">tune</mat-icon>
+          Esta página
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </button>
+        <mat-menu #pageMenu="matMenu" class="va-board-menu">
+          <button mat-menu-item (click)="configurePage()">
+            <mat-icon>palette</mat-icon>
+            Nome, cor e layout
+          </button>
+          <button mat-menu-item [disabled]="pageIndex() === 0" (click)="movePage(-1)">
+            <mat-icon>arrow_upward</mat-icon>
+            Mover para antes
+          </button>
+          <button mat-menu-item [disabled]="pageIndex() === pages().length - 1" (click)="movePage(1)">
+            <mat-icon>arrow_downward</mat-icon>
+            Mover para depois
+          </button>
+          <button mat-menu-item class="menu-danger" (click)="deletePage()">
+            <mat-icon>delete</mat-icon>
+            Excluir página
+          </button>
+        </mat-menu>
+        <button type="button" class="va-btn outline" (click)="configureBoard()">
+          <mat-icon aria-hidden="true">settings</mat-icon>
+          Prancha
+        </button>
+        <p class="save-state" aria-live="polite">
+          @if (store.pending() > 0) {
+            <mat-spinner diameter="16" />
+            Salvando…
+          } @else {
+            <mat-icon aria-hidden="true">cloud_done</mat-icon>
+            Salvo
+          }
+        </p>
+      } @else {
+        <p class="hint">
+          <mat-icon aria-hidden="true">touch_app</mat-icon>
+          Toque nos botões para ouvir, como no tablet.
+        </p>
+      }
     </div>
 
-    @if (!speech.available) {
+    @if (!speech.available && !editing()) {
       <p class="va-notice">
         <mat-icon aria-hidden="true">volume_off</mat-icon>
         Este navegador não fala o texto dos botões. A prancha funciona, mas sem som.
       </p>
     }
 
-    <app-board-player [content]="c" [(pageId)]="pageId" />
+    <app-board-player
+      [content]="c"
+      [(pageId)]="pageId"
+      [editing]="editing()"
+      (editButton)="editButton($event)"
+      (moveButton)="moveButton($event)"
+      (editSidebarButton)="editSidebarButton($event)"
+      (reorderSidebar)="reorderSidebar($event)"
+    />
 
     <p class="footnote">
-      Esta é uma prévia.
-      @if (c.board.role === 'VIEWER') {
-        Você pode usar e copiar esta prancha, mas não alterá-la.
+      @if (editing()) {
+        As alterações são salvas na hora e chegam ao tablet na próxima sincronização.
+      } @else if (c.board.role === 'VIEWER') {
+        Esta é uma prévia. Você pode usar e copiar esta prancha, mas não alterá-la.
       } @else {
-        Para editar a prancha, use o app no tablet; a edição pelo navegador vem em breve.
+        Esta é uma prévia. Para alterar, clique em "Editar".
       }
     </p>
   }

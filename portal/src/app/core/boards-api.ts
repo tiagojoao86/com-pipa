@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-import { BoardContent, BoardSummary, Member, MemberRole } from './models';
+import { BoardContent, BoardSummary, Member, MemberRole, PushChange, PushResult } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class BoardsApi {
@@ -46,6 +46,11 @@ export class BoardsApi {
   /** Conteúdo completo (usado pela página da prancha). */
   content(boardId: string) {
     return this.http.get<BoardContent>(`/api/v1/boards/${boardId}`);
+  }
+
+  /** Grava alterações do editor pelo mesmo canal do sync do app. */
+  push(changes: PushChange[]) {
+    return this.http.post<{ results: PushResult[] }>('/api/v1/sync/push', { changes });
   }
 
   leave(boardId: string) {

@@ -50,6 +50,7 @@ export interface BoardContent {
 
 export interface ContentPage {
   id: string;
+  boardId: string;
   title: string;
   sortOrder: number;
   bgColor: number;
@@ -77,7 +78,23 @@ export interface ContentButton extends ButtonFace {
 }
 
 export interface ContentSidebarButton extends ButtonFace {
+  boardId: string;
   sortOrder: number;
+}
+
+/** Alteração enviada por POST /sync/push (o mesmo canal do app). */
+export type PushChange =
+  | { entity: 'board'; op: 'upsert'; id: string; board: BoardContent['board'] }
+  | { entity: 'page'; op: 'upsert'; id: string; page: ContentPage }
+  | { entity: 'button'; op: 'upsert'; id: string; button: ContentButton }
+  | { entity: 'sidebarButton'; op: 'upsert'; id: string; sidebarButton: ContentSidebarButton }
+  | { entity: 'page' | 'button' | 'sidebarButton'; op: 'delete'; id: string };
+
+export interface PushResult {
+  entity: string;
+  id: string;
+  status: 'ok' | 'rejected';
+  reason: string | null;
 }
 
 export const ROLE_LABELS: Record<BoardRole, string> = {

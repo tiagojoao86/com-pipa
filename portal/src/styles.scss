@@ -220,6 +220,11 @@ h3 {
     border-color: var(--va-mare);
     color: var(--va-mare);
   }
+  // Ação destrutiva com contorno (ex.: Excluir no editor)
+  &.outline.danger {
+    border-color: var(--va-terracota-escuro);
+    color: var(--va-terracota-escuro);
+  }
   &:disabled {
     opacity: 0.6;
     cursor: default;
@@ -328,8 +333,9 @@ h3 {
 // Diálogos da marca (compartilhar): o espaçamento fica na superfície
 .va-dialog {
   --mat-dialog-headline-padding: 0;
-  --mat-dialog-content-padding: 0;
-  --mat-dialog-with-actions-content-padding: 0;
+  // 8px no topo: o rótulo flutuante do primeiro campo não fica cortado
+  --mat-dialog-content-padding: 8px 0 0;
+  --mat-dialog-with-actions-content-padding: 8px 0 0;
   --mat-dialog-actions-padding: 24px 0 0;
 
   .mat-mdc-dialog-surface {
@@ -380,4 +386,47 @@ h3 {
     background: var(--va-mare);
     color: #fff;
   }
+}
+
+// Cabeçalho dos diálogos do editor (eyebrow + título + fechar)
+.va-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    font: 600 14px/1.2 var(--va-font-texto);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--va-terracota-texto);
+  }
+  h2[mat-dialog-title] {
+    margin: 0;
+    font: 700 28px/1.15 var(--va-font-titulo);
+    color: var(--va-marinho);
+    overflow-wrap: anywhere;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.va-dialog mat-dialog-actions {
+  gap: 12px;
+}
+
+
+// Rótulo de grupo nos formulários do editor
+.va-field-label {
+  display: block;
+  margin: 0 0 8px;
+  font: 600 14px var(--va-font-texto);
+  color: var(--va-marinho);
 }

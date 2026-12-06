@@ -14,12 +14,49 @@
   }
 }
 
+.mode {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--va-trilho);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--va-marinho);
+    font: 600 15px var(--va-font-texto);
+    cursor: pointer;
+
+    &.active {
+      background: var(--va-marinho);
+      color: #fff;
+    }
+  }
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: 12px;
   margin-bottom: 16px;
+}
+
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  color: var(--va-texto-2);
+  font-size: 14px;
 }
 
 .page-select {
@@ -57,7 +94,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
+  margin: 0 0 0 12px;
   color: var(--va-texto-2);
 }
 

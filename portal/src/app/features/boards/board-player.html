@@ -1,6 +1,11 @@
-<div class="frame">
+<div class="frame" [class.editing]="editing()">
   <div class="main">
-    @if (board().showActivityBar) {
+    @if (editing()) {
+      <p class="edit-hint">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Clique num botão para editar ou num espaço vazio para criar. Arraste para mudar de lugar.
+      </p>
+    } @else if (board().showActivityBar) {
       <div class="phrase" role="group" aria-label="Frase">
         <ol class="phrase-items">
           @for (item of phrase(); track $index) {
@@ -40,15 +45,45 @@
         class="grid"
         [style.grid-template-rows]="'repeat(' + rows() + ', minmax(0, 1fr))'"
         [style.grid-template-columns]="'repeat(' + cols() + ', minmax(0, 1fr))'"
+        cdkDropListGroup
       >
-        @for (b of gridButtons(); track b.id) {
-          <ng-container
-            *ngTemplateOutlet="face; context: { $implicit: b, inGrid: true, row: b.gridRow + 1, col: b.gridCol + 1 }"
-          />
+        @if (editing()) {
+          @for (cell of cells(); track cell.row + ':' + cell.col) {
+            <div
+              class="cell"
+              cdkDropList
+              cdkDropListSortingDisabled
+              [cdkDropListData]="slot(cell.row, cell.col)"
+              (cdkDropListDropped)="dropOnCell($event)"
+            >
+              @if (cell.button; as b) {
+                <!-- O cdkDrag fica aqui (dentro do cdkDropList), não no ng-template: a ligação
+                     com a lista vem de onde o elemento é declarado -->
+                <div class="drag" cdkDrag [cdkDragData]="b" (cdkDragEnded)="dragEnded()">
+                  <ng-container *ngTemplateOutlet="face; context: { $implicit: b, inGrid: true }" />
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="empty"
+                  [attr.aria-label]="'Criar botão na linha ' + (cell.row + 1) + ', coluna ' + (cell.col + 1)"
+                  (click)="editButton.emit(slot(cell.row, cell.col))"
+                >
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          @for (b of gridButtons(); track b.id) {
+            <ng-container
+              *ngTemplateOutlet="face; context: { $implicit: b, inGrid: true, row: b.gridRow + 1, col: b.gridCol + 1 }"
+            />
+          }
         }
       </div>
 
-      @if (subPageCount() > 1) {
+      @if (subPageCount() > 1 || editing()) {
         <div class="subpages" role="group" aria-label="Sub-páginas">
           <button
             type="button"
@@ -72,16 +107,52 @@
           >
             <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
           </button>
+          @if (editing()) {
+            <button
+              type="button"
+              class="sub-move"
+              aria-label="Nova sub-página"
+              title="Nova sub-página"
+              (click)="addSubPage()"
+            >
+              <mat-icon aria-hidden="true">add</mat-icon>
+            </button>
+          }
         </div>
       }
     </div>
   </div>
 
   @if (board().showSidebar) {
-    <div class="sidebar" [style.width.%]="100 / (cols() + 1)">
+    <div
+      class="sidebar"
+      [style.width.%]="100 / (cols() + 1)"
+      cdkDropList
+      [cdkDropListDisabled]="!editing()"
+      (cdkDropListDropped)="dropOnSidebar($event)"
+    >
       @for (b of sidebarButtons(); track b.id) {
-        <div class="sidebar-slot" [style.height.%]="100 / board().sidebarRows">
+        <div
+          class="sidebar-slot"
+          [style.height.%]="100 / board().sidebarRows"
+          cdkDrag
+          [cdkDragDisabled]="!editing()"
+          [cdkDragData]="b"
+          (cdkDragEnded)="dragEnded()"
+        >
           <ng-container *ngTemplateOutlet="face; context: { $implicit: b, inGrid: false }" />
+        </div>
+      }
+      @if (editing()) {
+        <div class="sidebar-slot" [style.height.%]="100 / board().sidebarRows">
+          <button
+            type="button"
+            class="empty"
+            aria-label="Criar botão na barra lateral"
+            (click)="editSidebarButton.emit(null)"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+          </button>
         </div>
       }
     </div>
@@ -97,18 +168,21 @@
     [style.grid-column]="col"
     [style.background]="bg(b)"
     [style.border-color]="border(b)"
-    [attr.aria-label]="label(b)"
-    (click)="press(b, inGrid)"
+    [attr.aria-label]="editing() ? 'Editar ' + label(b) : label(b)"
+    (click)="click(b, inGrid)"
   >
     @if (b.imageRef) {
       <span class="key-image">
         @if (image(b); as src) {
-          <img [src]="src" alt="" loading="lazy" (error)="imageFailed(b)" />
+          <img [src]="src" alt="" loading="lazy" draggable="false" (error)="imageFailed(b)" />
         } @else {
           <mat-icon aria-hidden="true" title="Imagem indisponível">image_not_supported</mat-icon>
         }
       </span>
     }
     <span class="key-text" [class.alone]="!b.imageRef">{{ b.textDisplay }}</span>
+    @if (editing()) {
+      <mat-icon class="key-edit" aria-hidden="true">edit</mat-icon>
+    }
   </button>
 </ng-template>
