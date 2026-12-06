@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/images/user_image_store.dart';
 import '../../board/domain/entities/board.dart';
 import '../../board/domain/entities/board_button.dart';
 import '../../board/domain/entities/board_page.dart';
@@ -23,6 +24,10 @@ const _version = 0x01;
 const _exportKey = String.fromEnvironment('PIPA_EXPORT_KEY');
 
 class BoardExportService {
+  final UserImageStore _images;
+
+  BoardExportService(this._images);
+
   // ── Exportar prancha completa ─────────────────────────────────────────────
 
   Future<void> shareBoard(
@@ -164,10 +169,11 @@ class BoardExportService {
 
   bool _isAsset(String? ref) => ref != null && ref.startsWith('assets/');
 
+  /// Foto local ou enviada (`image:<id>`, baixada se faltar) vai embutida.
   Future<String?> _readImageAsBase64(String? ref) async {
-    if (ref == null || _isAsset(ref) || ref.startsWith('storage:')) return null;
-    final file = File(ref);
-    if (!await file.exists()) return null;
+    if (ref == null || _isAsset(ref)) return null;
+    final file = await _images.resolve(ref);
+    if (file == null) return null;
     return base64Encode(await file.readAsBytes());
   }
 

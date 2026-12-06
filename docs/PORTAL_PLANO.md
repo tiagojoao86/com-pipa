@@ -214,12 +214,80 @@ Para o editor web mostrar os pictogramas do banco, o portal precisa ter acesso �
 
 1. `ApiAuthRepository` no lugar do `SupabaseAuthRepository` (a interface `AuthRepository` já existe; telas não mudam).
 2. Tokens no `flutter_secure_storage` + renovação automática (interceptor HTTP).
-3. Migration Drift v4: colunas de sync, `board_id` em `buttons`/`sidebar_buttons`, `role` em `boards`, tabela `outbox`, tabela de estado do sync (cursor).
+3. Migration Drift v4: `role` em `boards`, tabela `outbox`, tabela `sync_meta` (cursor e conta dona dos dados). `board_id` nos botões não foi necessário: a fila guarda a prancha de cada alteração.
 4. Repositórios locais passam a registrar cada edição no `outbox`.
 5. Novo `SyncService` (push do outbox + pull incremental).
 6. Modo somente leitura para pranchas de leitor.
 7. Tela de compartilhamento no app (opcional na v1, já que o portal faz isso).
 8. Remover `supabase_flutter`.
+
+## Uso sem conta (F3.1)
+
+O app tem que funcionar sem conta, como diz o PRD (offline-first): a pessoa baixa e já sai usando. A conta é opcional e serve só para sincronizar e compartilhar. Decidido em 2026-12-01.
+
+### Estados do app
+
+| Estado | Como chega | Sincroniza? |
+|---|---|---|
+| **Sem conta** | "Usar sem conta" na tela inicial, ou depois de sair da conta | Não |
+| **Com conta** | Entrar ou criar conta | Sim |
+
+A tela inicial oferece **Entrar**, **Criar conta** e **Usar sem conta**. Sem conta, Configurações → Usuário/Sincronização mostram "Entre para sincronizar e compartilhar".
+
+### Prancha inicial
+
+- Criada **no próprio app**, offline, quando o tablet está **sem conta e sem nenhuma prancha**: na primeira vez que o app abre, ou se a pessoa excluir tudo.
+- O conteúdo fica num arquivo próprio (`starter_board.dart`), fácil de trocar. Por enquanto é provisório, com os pictogramas embarcados. O vocabulário definitivo será definido com o especialista.
+- Fica marcada como "inicial, nunca editada" até a primeira edição.
+- Contas criadas pelo portal **não** ganham prancha inicial.
+
+### Sair da conta
+
+- **Nada é apagado.** As pranchas, inclusive as compartilhadas com a conta, ficam no tablet e o app passa ao estado sem conta.
+- Pranchas compartilhadas viram cópias locais editáveis, o que é coerente com a regra "leitor pode copiar".
+- O tablet guarda **qual conta saiu** (`last_account_id`) para reconhecer as pranchas quando ela voltar.
+
+### Entrar com pranchas no tablet
+
+Antes do primeiro sync da conta, o app classifica cada prancha local:
+
+1. **Mesma prancha da conta, sem alteração local** (mesmo id, nenhuma edição desde a saída): volta a sincronizar normalmente, sem perguntar.
+2. **Prancha inicial nunca editada**: é descartada se a conta já tem pranchas. Numa conta vazia, vai para a conta.
+3. **Pranchas não vinculadas à conta**: criadas sem conta, editadas depois de sair, ou vindas de outra conta que usou o tablet.
+
+Para as do caso 3:
+
+- **Vão direto para a conta, sem perguntar**, só no caso óbvio: o tablet nunca teve conta e a conta que entra está vazia (quem usava sem conta acabou de criar a conta).
+- **Em qualquer outro caso, o app pergunta:** "Existem N pranchas neste tablet que não estão vinculadas à sua conta. Deseja importá-las para a sua conta ou removê-las do tablet?"
+  - **Importar**: cada prancha vai para a conta como prancha nova (regras abaixo).
+  - **Remover**: elas são apagadas do tablet. Se vieram de outra conta, continuam intactas lá. Se a conta ficar sem nenhuma prancha, uma prancha inicial nova é criada.
+  - O aviso informa quantas alterações nunca enviadas há entre elas, já que remover perde essas alterações.
+
+Ao importar uma prancha para a conta:
+
+- Ela ganha **ids novos** (prancha, páginas e botões), então a original no servidor continua intacta.
+- Se o nome coincidir com o de uma prancha da conta, vira **"Nome (versão local)"**.
+- As imagens `image:<id>` voltam a ser o arquivo em cache e são reenviadas pela conta nova. O servidor não guarda cópia duplicada, porque deduplica por sha256. O reenvio é necessário porque outra conta não pode usar a imagem original.
+
+Em todos os casos:
+
+- O pull é feito do zero (cursor zerado), para trazer papéis e conteúdo atualizados.
+- **Exclusões feitas sem conta não são enviadas.** Uma prancha da conta apagada no tablet enquanto estava sem conta volta no próximo sync.
+
+### Implementação
+
+- `sync_meta`:
+  - `account_id` = conta atual (vazio = sem conta);
+  - `last_account_id` = última conta que saiu;
+  - `starter_board_id` (some ao editar a prancha inicial).
+- "Alterada desde a saída" = tem entrada no `outbox` com aquele `boardId`. A fila continua registrando edições no modo sem conta.
+- `AuthState` ganha o estado `guest`; o roteador deixa entrar no player nesse estado.
+- Testes de integração para:
+  - sem conta → criar conta;
+  - sem conta → conta existente (sim/não);
+  - sair e voltar sem alterar;
+  - sair, editar e voltar (versão local);
+  - entrar em outra conta: importar (imagens reenviadas) e remover (prancha inicial recriada).
 
 ## Migração do Supabase
 
@@ -246,7 +314,8 @@ Para o editor web mostrar os pictogramas do banco, o portal precisa ter acesso �
 |---|---|---|
 | **F1** ✅ | Monorepo (`backend/`, `portal/`, `deploy/`), Docker Compose com nginx + Spring + Postgres, Flyway, cadastro/login (JWT para app, sessão para web). **Adiantado da F4/F5:** portal com login, cadastro, lista de pranchas, compartilhamento, meus dados e trocar senha | Feito em 2026-11-30 — ver `PORTAL_DESENVOLVIMENTO.md` |
 | **F2** ✅ | Domínio de pranchas no backend: CRUD, membros, convites, duplicar, imagens, sync `changes`/`push`, `.pipa` | Feito em 2026-11-30 — `.pipa` gerado no servidor validado com a biblioteca de criptografia do app (Dart). Contrato do sync em `PORTAL_DESENVOLVIMENTO.md` |
-| **F3** | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda |
+| **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
+| **F3.1** | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Ver "Uso sem conta (F3.1)" |
 | **F4** | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal |
 | **F5** | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa |
 | **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |

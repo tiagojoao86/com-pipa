@@ -50,6 +50,43 @@ cd backend && mvn test      # precisa do Docker rodando (Testcontainers sobe um 
 
 28 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta).
 
+## App Flutter com o backend (F3)
+
+`app/.dart_defines.json` (fora do git) precisa de `PIPA_API_URL` e `PIPA_EXPORT_KEY` (a mesma do `deploy/.env`):
+
+| Onde o app roda | `PIPA_API_URL` |
+|---|---|
+| Emulador Android | `http://10.0.2.2:8088` |
+| Tablet na mesma rede | `http://<IP do computador>:8088` |
+| Produção (F6) | `https://...` (release não aceita HTTP sem TLS) |
+
+```bash
+cd app && flutter run --dart-define-from-file=.dart_defines.json
+```
+
+HTTP sem TLS só é liberado no build de debug (`android/app/src/debug/AndroidManifest.xml`). Sem `PIPA_API_URL`, o app roda offline, sem login.
+
+**Como o app sincroniza**
+- Cada edição local grava a alteração na tabela `outbox` (mesma transação). Várias edições do mesmo registro viram um envio só.
+- O sync roda ao abrir o app, ao entrar na conta, 3 s depois de cada edição, a cada minuto com o app aberto e ao sair dele. Sem internet, a fila espera.
+- Envio em lotes de 500, sempre prancha → página → botões (o servidor reordena dentro de um lote, mas não entre lotes).
+- Recusa do servidor (leitor, item já excluído): a prancha é baixada de novo inteira (`GET /boards/{id}`), porque o pull incremental não reenviaria o estado dela.
+- Registro com edição local pendente não é sobrescrito pelo pull: a edição vai no próximo envio.
+- Fotos da câmera/galeria: o sync faz o upload e troca o caminho local por `image:<id>`. Imagens de outras contas são baixadas para `user_images/` e funcionam offline.
+- Leitor: sem modo edição, sem renomear/excluir; "Sair da prancha" no lugar de "Excluir" para quem não é dono.
+- Logout apaga as pranchas do tablet (avisa se há alterações não enviadas). Outra conta entrando no mesmo tablet nunca herda os dados da anterior.
+- Primeiro login após atualizar o app: as pranchas que já estavam no tablet passam a ser da conta (migration v4 coloca tudo na fila).
+
+**Testes do app**
+
+```bash
+cd app
+flutter test                                              # unidade (integração é pulada)
+PIPA_TEST_API=http://localhost:8088 flutter test test/features/sync   # + integração com o Docker no ar
+```
+
+A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, troca de conta, 1200 botões em várias páginas de pull.
+
 ## API — o que existe hoje (F1 + F2)
 
 | Método | Rota | Quem usa |
@@ -71,7 +108,7 @@ cd backend && mvn test      # precisa do Docker rodando (Testcontainers sobe um 
 | GET | `/api/v1/sync/changes?cursor=N&limit=500` | Sync — o que mudou desde o cursor |
 | POST | `/api/v1/sync/push` | Sync — alterações locais do app |
 
-## Sync (F2) — contrato para o app (F3)
+## Sync (F2) — contrato da API
 
 Ciclo: **push** das alterações pendentes → **pull** a partir do cursor salvo, repetindo enquanto `hasMore`.
 

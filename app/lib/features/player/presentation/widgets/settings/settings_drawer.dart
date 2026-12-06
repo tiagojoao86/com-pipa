@@ -172,11 +172,16 @@ Future<String?> showRenameDialog(
   );
 }
 
-Future<bool> confirmDelete(BuildContext context, String message) async {
+Future<bool> confirmDelete(
+  BuildContext context,
+  String message, {
+  String title = 'Confirmar exclusão',
+  String confirmLabel = 'Excluir',
+}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Confirmar exclusão'),
+      title: Text(title),
       content: Text(message),
       actions: [
         TextButton(
@@ -186,7 +191,7 @@ Future<bool> confirmDelete(BuildContext context, String message) async {
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
           style: TextButton.styleFrom(foregroundColor: Colors.red),
-          child: const Text('Excluir'),
+          child: Text(confirmLabel),
         ),
       ],
     ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../features/auth/providers/auth_providers.dart';
+import '../../../../../core/network/network_providers.dart';
+import '../../../providers/player_providers.dart';
 import '../../../../../features/sync/domain/entities/sync_status.dart';
 import '../../../../../features/sync/providers/sync_providers.dart';
 import 'settings_drawer.dart' show sectionHeader;
@@ -11,13 +12,12 @@ class SyncSettingsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final configured = ref.watch(supabaseConfiguredProvider);
-    if (!configured) {
+    if (!ref.watch(apiConfiguredProvider)) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Sincronização não configurada.\nDefina SUPABASE_URL e SUPABASE_ANON_KEY ao compilar.',
+            'Sincronização não configurada.\nDefina PIPA_API_URL ao compilar.',
             textAlign: TextAlign.center,
           ),
         ),
@@ -25,7 +25,7 @@ class SyncSettingsTab extends ConsumerWidget {
     }
 
     final sync = ref.watch(syncNotifierProvider);
-    final remoteBoards = ref.watch(remoteBoardsProvider);
+    final boards = ref.watch(playerNotifierProvider.select((s) => s.allBoards));
 
     return ListView(
       children: [
@@ -33,41 +33,51 @@ class SyncSettingsTab extends ConsumerWidget {
         _StatusCard(sync: sync),
         sectionHeader('Ações'),
         _SyncButton(sync: sync),
-        sectionHeader('Pranchas na nuvem'),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
-            'Pranchas salvas na sua conta. '
-            'As que ainda não estão neste dispositivo podem ser baixadas aqui.',
+            'O tablet sincroniza sozinho: ao abrir o app, poucos segundos depois '
+            'de cada alteração e a cada minuto. Sem internet, as alterações '
+            'ficam guardadas e são enviadas depois.',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
         ),
-        remoteBoards.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+        sectionHeader('Pranchas neste tablet'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          child: Text(
+            'Todas as pranchas da sua conta e as compartilhadas com você. '
+            'Para compartilhar, use o portal PIPA.',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
-          error: (e, _) => Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'Erro ao buscar pranchas: $e',
-              style: TextStyle(color: Colors.red.shade400),
-            ),
-          ),
-          data: (boards) => boards.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Text(
-                    'Nenhuma prancha encontrada na nuvem.',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                )
-              : Column(
-                  children: boards
-                      .map((b) => _RemoteBoardTile(board: b, isSyncing: sync.isSyncing))
-                      .toList(),
-                ),
         ),
+        if (boards.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Text('Nenhuma prancha.', style: TextStyle(color: Colors.grey)),
+          )
+        else
+          ...boards.map((b) => ListTile(
+                dense: true,
+                leading: Icon(
+                  b.isOwner ? Icons.dashboard_outlined : Icons.people_outline,
+                  size: 20,
+                ),
+                title: Text(b.title),
+                subtitle: Text(
+                  b.isOwner ? 'Sua' : 'Compartilhada com você',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                trailing: Chip(
+                  label: Text(b.role.label),
+                  labelStyle: const TextStyle(fontSize: 11),
+                  visualDensity: VisualDensity.compact,
+                  side: BorderSide.none,
+                  backgroundColor: b.canEdit
+                      ? Theme.of(context).colorScheme.primaryContainer
+                      : Colors.grey.shade200,
+                ),
+              )),
         const SizedBox(height: 24),
       ],
     );
@@ -113,6 +123,19 @@ class _StatusCard extends StatelessWidget {
                     Text(
                       'Última sync: ${_fmt(sync.lastSyncAt!)}',
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  if (sync.pending > 0)
+                    Text(
+                      sync.pending == 1
+                          ? '1 alteração aguardando envio'
+                          : '${sync.pending} alterações aguardando envio',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  if (sync.rejected > 0)
+                    Text(
+                      '${sync.rejected} alteração(ões) recusada(s) pelo servidor '
+                      '(sem permissão ou já excluída). A versão do servidor foi mantida.',
+                      style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
                     ),
                   if (sync.error != null)
                     Text(
@@ -160,54 +183,4 @@ class _SyncButton extends ConsumerWidget {
       ),
     );
   }
-}
-
-// ── Item de prancha remota ────────────────────────────────────
-
-class _RemoteBoardTile extends ConsumerWidget {
-  final RemoteBoardEntry board;
-  final bool isSyncing;
-  const _RemoteBoardTile({required this.board, required this.isSyncing});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ListTile(
-      leading: Icon(
-        board.isLocal ? Icons.dashboard : Icons.cloud_download_outlined,
-        color: board.isLocal
-            ? Theme.of(context).colorScheme.primary
-            : Colors.grey,
-      ),
-      title: Text(board.title),
-      subtitle: Text(
-        'Atualizado: ${_fmtDate(board.updatedAt)}',
-        style: const TextStyle(fontSize: 12),
-      ),
-      trailing: board.isLocal
-          ? Chip(
-              label: const Text('No dispositivo'),
-              labelStyle: const TextStyle(fontSize: 11),
-              visualDensity: VisualDensity.compact,
-              side: BorderSide.none,
-              backgroundColor:
-                  Theme.of(context).colorScheme.primaryContainer,
-            )
-          : FilledButton.tonal(
-              onPressed: isSyncing
-                  ? null
-                  : () => ref.read(syncNotifierProvider.notifier).pull(),
-              child: const Text('Baixar'),
-            ),
-    );
-  }
-}
-
-String _fmtDate(DateTime dt) {
-  final l = dt.toLocal();
-  final d  = l.day.toString().padLeft(2, '0');
-  final mo = l.month.toString().padLeft(2, '0');
-  final yr = l.year.toString().substring(2);
-  final h  = l.hour.toString().padLeft(2, '0');
-  final mi = l.minute.toString().padLeft(2, '0');
-  return '$d/$mo/$yr $h:$mi';
 }

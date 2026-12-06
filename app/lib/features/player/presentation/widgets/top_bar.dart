@@ -42,6 +42,8 @@ class _TopBarState extends ConsumerState<TopBar> {
 
     final isEditMode =
         ref.watch(playerNotifierProvider.select((s) => s.isEditMode));
+    final canEdit = ref.watch(
+        playerNotifierProvider.select((s) => s.board?.canEdit ?? true));
     final notifier = ref.read(playerNotifierProvider.notifier);
 
     final barColor = isEditMode
@@ -94,15 +96,28 @@ class _TopBarState extends ConsumerState<TopBar> {
                   ),
           ),
 
-          // Botão de edição
-          IconButton(
-            icon: Icon(
-              isEditMode ? Icons.edit_off : Icons.edit_outlined,
-              color: onColor,
+          // Botão de edição (prancha de leitor: só leitura)
+          if (canEdit)
+            IconButton(
+              icon: Icon(
+                isEditMode ? Icons.edit_off : Icons.edit_outlined,
+                color: onColor,
+              ),
+              onPressed: () => _onEditPressed(isEditMode, notifier),
+              tooltip: isEditMode ? 'Sair do modo edição' : 'Modo edição',
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.visibility_outlined, color: onColor),
+              tooltip: 'Somente leitura',
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Prancha compartilhada com você como leitor: não pode ser editada.',
+                  ),
+                ),
+              ),
             ),
-            onPressed: () => _onEditPressed(isEditMode, notifier),
-            tooltip: isEditMode ? 'Sair do modo edição' : 'Modo edição',
-          ),
 
           // Configurações
           IconButton(

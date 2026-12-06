@@ -24,6 +24,7 @@ mixin _$Board {
   bool get showActivityBar => throw _privateConstructorUsedError;
   bool get showSidebar => throw _privateConstructorUsedError;
   int get sidebarRows => throw _privateConstructorUsedError;
+  BoardRole get role => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
 
@@ -46,6 +47,7 @@ abstract class $BoardCopyWith<$Res> {
     bool showActivityBar,
     bool showSidebar,
     int sidebarRows,
+    BoardRole role,
     DateTime createdAt,
     DateTime updatedAt,
   });
@@ -73,6 +75,7 @@ class _$BoardCopyWithImpl<$Res, $Val extends Board>
     Object? showActivityBar = null,
     Object? showSidebar = null,
     Object? sidebarRows = null,
+    Object? role = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -106,6 +109,10 @@ class _$BoardCopyWithImpl<$Res, $Val extends Board>
                 ? _value.sidebarRows
                 : sidebarRows // ignore: cast_nullable_to_non_nullable
                       as int,
+            role: null == role
+                ? _value.role
+                : role // ignore: cast_nullable_to_non_nullable
+                      as BoardRole,
             createdAt: null == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -136,6 +143,7 @@ abstract class _$$BoardImplCopyWith<$Res> implements $BoardCopyWith<$Res> {
     bool showActivityBar,
     bool showSidebar,
     int sidebarRows,
+    BoardRole role,
     DateTime createdAt,
     DateTime updatedAt,
   });
@@ -162,6 +170,7 @@ class __$$BoardImplCopyWithImpl<$Res>
     Object? showActivityBar = null,
     Object? showSidebar = null,
     Object? sidebarRows = null,
+    Object? role = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -195,6 +204,10 @@ class __$$BoardImplCopyWithImpl<$Res>
             ? _value.sidebarRows
             : sidebarRows // ignore: cast_nullable_to_non_nullable
                   as int,
+        role: null == role
+            ? _value.role
+            : role // ignore: cast_nullable_to_non_nullable
+                  as BoardRole,
         createdAt: null == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -210,7 +223,7 @@ class __$$BoardImplCopyWithImpl<$Res>
 
 /// @nodoc
 
-class _$BoardImpl implements _Board {
+class _$BoardImpl extends _Board {
   const _$BoardImpl({
     required this.id,
     required this.title,
@@ -219,9 +232,10 @@ class _$BoardImpl implements _Board {
     required this.showActivityBar,
     required this.showSidebar,
     this.sidebarRows = 4,
+    this.role = BoardRole.owner,
     required this.createdAt,
     required this.updatedAt,
-  });
+  }) : super._();
 
   @override
   final String id;
@@ -239,13 +253,16 @@ class _$BoardImpl implements _Board {
   @JsonKey()
   final int sidebarRows;
   @override
+  @JsonKey()
+  final BoardRole role;
+  @override
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
 
   @override
   String toString() {
-    return 'Board(id: $id, title: $title, defaultLayoutRows: $defaultLayoutRows, defaultLayoutCols: $defaultLayoutCols, showActivityBar: $showActivityBar, showSidebar: $showSidebar, sidebarRows: $sidebarRows, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Board(id: $id, title: $title, defaultLayoutRows: $defaultLayoutRows, defaultLayoutCols: $defaultLayoutCols, showActivityBar: $showActivityBar, showSidebar: $showSidebar, sidebarRows: $sidebarRows, role: $role, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -265,6 +282,7 @@ class _$BoardImpl implements _Board {
                 other.showSidebar == showSidebar) &&
             (identical(other.sidebarRows, sidebarRows) ||
                 other.sidebarRows == sidebarRows) &&
+            (identical(other.role, role) || other.role == role) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -281,6 +299,7 @@ class _$BoardImpl implements _Board {
     showActivityBar,
     showSidebar,
     sidebarRows,
+    role,
     createdAt,
     updatedAt,
   );
@@ -294,7 +313,7 @@ class _$BoardImpl implements _Board {
       __$$BoardImplCopyWithImpl<_$BoardImpl>(this, _$identity);
 }
 
-abstract class _Board implements Board {
+abstract class _Board extends Board {
   const factory _Board({
     required final String id,
     required final String title,
@@ -303,9 +322,11 @@ abstract class _Board implements Board {
     required final bool showActivityBar,
     required final bool showSidebar,
     final int sidebarRows,
+    final BoardRole role,
     required final DateTime createdAt,
     required final DateTime updatedAt,
   }) = _$BoardImpl;
+  const _Board._() : super._();
 
   @override
   String get id;
@@ -321,6 +342,8 @@ abstract class _Board implements Board {
   bool get showSidebar;
   @override
   int get sidebarRows;
+  @override
+  BoardRole get role;
   @override
   DateTime get createdAt;
   @override

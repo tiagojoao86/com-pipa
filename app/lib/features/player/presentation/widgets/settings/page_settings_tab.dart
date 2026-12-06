@@ -52,6 +52,7 @@ class _PageSettingsTabState extends ConsumerState<PageSettingsTab> {
     final state = ref.watch(playerNotifierProvider);
     final notifier = ref.read(playerNotifierProvider.notifier);
     final page = notifier.currentPage;
+    final canEdit = state.board?.canEdit ?? true;
 
     if (page == null) {
       return Center(
@@ -76,6 +77,7 @@ class _PageSettingsTabState extends ConsumerState<PageSettingsTab> {
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
+              if (canEdit)
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () async {
@@ -93,6 +95,7 @@ class _PageSettingsTabState extends ConsumerState<PageSettingsTab> {
           ),
         ),
 
+        if (canEdit) ...[
         // ─── Cor de fundo
         sectionHeader('Cor de fundo'),
         Padding(
@@ -184,6 +187,7 @@ class _PageSettingsTabState extends ConsumerState<PageSettingsTab> {
             ],
           ),
         ),
+        ],
         // ─── Exportar página
         sectionHeader('Compartilhar'),
         Padding(

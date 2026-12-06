@@ -73,16 +73,21 @@ cd ~/Documentos/projetos/git/com-pipa/app
 
 ### Configurações de ambiente (fazer uma vez)
 
-- [ ] **Supabase**: criar projeto em [supabase.com](https://supabase.com), copiar `URL` e `anon key`
+- [x] ~~**Supabase**~~: substituído pelo backend próprio (`backend/`, ver `docs/PORTAL_DESENVOLVIMENTO.md`)
 - [ ] **fal.ai**: criar conta e API key em [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys)
 - [ ] **Variáveis de API**: criar arquivo `app/.env` (não versionado) ou configurar via `--dart-define`
 
-Exemplo de uso com `--dart-define`:
-```bash
-flutter run \
-  --dart-define=SUPABASE_URL=https://xxx.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=eyJ...
+Variáveis em `app/.dart_defines.json` (não versionado):
+```json
+{
+  "PIPA_API_URL": "http://10.0.2.2:8088",
+  "PIPA_EXPORT_KEY": "<base64 de 32 bytes>"
+}
 ```
+```bash
+flutter run --dart-define-from-file=.dart_defines.json
+```
+Sem `PIPA_API_URL`, o app roda offline (sem login/sync) com prancha de exemplo.
 
 - [ ] **Ícone do app**: substituir ícone padrão Flutter (usar `flutter_launcher_icons`)
 - [ ] **Splash screen**: configurar tela de carregamento (usar `flutter_native_splash`)
@@ -90,7 +95,6 @@ flutter run \
 
 ### Configurações de código (durante o desenvolvimento)
 
-- [ ] Inicializar Supabase no `main.dart`
 - [ ] Configurar banco de dados local com Drift (schema das pranchas)
 - [ ] Configurar flutter_tts
 - [ ] Criar `AppRouter` com guards de autenticação

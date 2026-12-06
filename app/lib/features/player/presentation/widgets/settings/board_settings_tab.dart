@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../features/board/board_providers.dart';
 import '../../../../../features/sharing/data/import_service.dart';
 import '../../../../../features/sharing/providers/sharing_providers.dart';
+import '../../../../../features/sync/providers/sync_providers.dart';
 import '../../../providers/player_providers.dart';
 import '../../../providers/player_state.dart';
 import 'settings_drawer.dart';
@@ -18,13 +19,17 @@ class BoardSettingsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(playerNotifierProvider);
     final notifier = ref.read(playerNotifierProvider.notifier);
+    final canEdit = state.board?.canEdit ?? true;
 
     return ListView(
       children: [
         _BoardHeader(state: state, notifier: notifier),
-        _VisibilitySection(state: state, notifier: notifier),
-        _DefaultLayoutSection(state: state, notifier: notifier),
-        _PagesSection(state: state, notifier: notifier),
+        if (!canEdit) const _ReadOnlyBanner(),
+        if (canEdit) ...[
+          _VisibilitySection(state: state, notifier: notifier),
+          _DefaultLayoutSection(state: state, notifier: notifier),
+          _PagesSection(state: state, notifier: notifier),
+        ],
         _SharingSection(state: state, notifier: notifier),
         _BoardSwitcherSection(state: state, notifier: notifier),
         const SizedBox(height: 24),
@@ -33,16 +38,39 @@ class BoardSettingsTab extends ConsumerWidget {
   }
 }
 
+// ─── Somente leitura ─────────────────────────────────────────────────────────
+
+class _ReadOnlyBanner extends StatelessWidget {
+  const _ReadOnlyBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: const ListTile(
+        leading: Icon(Icons.visibility_outlined),
+        title: Text('Somente leitura'),
+        subtitle: Text(
+          'Esta prancha foi compartilhada com você como leitor. '
+          'Para modificá-la, faça uma cópia no portal ou peça ao dono '
+          'permissão de editor.',
+        ),
+      ),
+    );
+  }
+}
+
 // ─── Header: nome da prancha + excluir ──────────────────────────────────────
 
-class _BoardHeader extends StatelessWidget {
+class _BoardHeader extends ConsumerWidget {
   final PlayerState state;
   final PlayerNotifier notifier;
 
   const _BoardHeader({required this.state, required this.notifier});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final board = state.board;
     if (board == null) {
       return Padding(
@@ -65,6 +93,15 @@ class _BoardHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (!board.isOwner)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Chip(
+                label: Text(board.role.label),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          if (board.canEdit)
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Renomear',
@@ -79,6 +116,13 @@ class _BoardHeader extends StatelessWidget {
               }
             },
           ),
+          if (!board.isOwner)
+            IconButton(
+              icon: const Icon(Icons.logout, color: Colors.red),
+              tooltip: 'Sair da prancha',
+              onPressed: () => _leave(context, ref),
+            ),
+          if (board.isOwner)
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             tooltip: 'Excluir prancha',
@@ -97,6 +141,28 @@ class _BoardHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    final board = state.board!;
+    final ok = await confirmDelete(
+      context,
+      'Sair de "${board.title}"? Ela será removida deste tablet e você perde '
+      'o acesso. O dono pode compartilhar de novo.',
+      title: 'Sair da prancha',
+      confirmLabel: 'Sair',
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(syncNotifierProvider.notifier).leaveBoard(board.id);
+      if (context.mounted) Navigator.pop(context);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Não foi possível sair da prancha: $e')),
+        );
+      }
+    }
   }
 }
 
@@ -448,7 +514,10 @@ class _SharingSectionState extends ConsumerState<_SharingSection> {
       final service = ref.read(importServiceProvider);
       final imported = await service.importFromBytes(
         bytes,
-        currentBoardId: widget.state.board?.id,
+        // Página importada entra na prancha atual — não numa de leitor
+        currentBoardId: (widget.state.board?.canEdit ?? false)
+            ? widget.state.board?.id
+            : null,
       );
 
       await widget.notifier.reloadBoards();
@@ -523,6 +592,9 @@ class _BoardSwitcherSection extends StatelessWidget {
               size: 20,
             ),
             title: Text(board.title),
+            subtitle: board.isOwner
+                ? null
+                : Text('Compartilhada · ${board.role.label}'),
             onTap: isActive
                 ? null
                 : () async {

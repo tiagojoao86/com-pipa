@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../auth/providers/auth_providers.dart';
+import '../../../../sync/providers/sync_providers.dart';
 import '../../../../../core/services/lock_service.dart';
 import 'pin_pad.dart';
 import 'settings_drawer.dart' show sectionHeader;
@@ -73,12 +74,19 @@ class _UserCard extends ConsumerWidget {
               minimumSize: const Size(200, 44),
             ),
             onPressed: () async {
+              // Tenta enviar o que falta antes de sair
+              await ref.read(syncNotifierProvider.notifier).sync();
+              if (!context.mounted) return;
+              final pending = ref.read(syncNotifierProvider).pending;
               final confirmed = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text('Sair da conta?'),
-                  content: const Text(
-                      'Você precisará fazer login novamente para usar o app.'),
+                  content: Text(pending > 0
+                      ? 'Há $pending alteração(ões) que ainda não foram enviadas '
+                          '(sem conexão). Se sair agora, elas serão perdidas.'
+                      : 'As pranchas serão removidas deste tablet e voltam '
+                          'quando você entrar de novo.'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),

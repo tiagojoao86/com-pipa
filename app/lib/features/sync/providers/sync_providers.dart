@@ -1,18 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../core/images/image_providers.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/network_providers.dart';
 import '../../../features/auth/providers/auth_providers.dart';
+import '../../../features/auth/providers/auth_state.dart';
 import '../../../features/player/providers/player_providers.dart';
 import '../data/sync_service.dart';
 import '../domain/entities/sync_status.dart';
 
 const _kLastSyncKey = 'last_sync_at';
 
+/// Espera após uma edição local antes de enviar (agrupa edições seguidas).
+const _kPushDelay = Duration(seconds: 3);
+
 final syncServiceProvider = Provider<SyncService>((ref) {
   return SyncService(
-    Supabase.instance.client,
     ref.watch(appDatabaseProvider),
+    ref.watch(apiClientProvider),
+    ref.watch(userImageStoreProvider),
   );
 });
 
@@ -21,87 +30,83 @@ final syncNotifierProvider = NotifierProvider<SyncNotifier, SyncStatus>(
 );
 
 class SyncNotifier extends Notifier<SyncStatus> {
+  Timer? _debounce;
+  bool _runAgain = false;
+
   @override
   SyncStatus build() {
+    ref.onDispose(() => _debounce?.cancel());
     final prefs = ref.watch(sharedPreferencesProvider);
     final raw = prefs.getString(_kLastSyncKey);
     final lastSync = raw != null ? DateTime.tryParse(raw) : null;
+    Future.microtask(_refreshPending);
     return SyncStatus(lastSyncAt: lastSync);
   }
 
-  Future<void> sync() => _run(() async {
-        final userId = _userId;
-        if (userId == null) throw Exception('Usuário não autenticado');
-        await ref.read(syncServiceProvider).sync(userId);
-      });
+  bool get _enabled =>
+      ref.read(apiConfiguredProvider) &&
+      ref.read(authStateProvider) is AuthAuthenticated;
 
-  Future<void> push() => _run(() async {
-        final userId = _userId;
-        if (userId == null) throw Exception('Usuário não autenticado');
-        await ref.read(syncServiceProvider).push(userId);
-      });
+  /// Chamado a cada edição local: envia alguns segundos depois.
+  void scheduleSync() {
+    _refreshPending();
+    if (!_enabled) return;
+    _debounce?.cancel();
+    _debounce = Timer(_kPushDelay, sync);
+  }
 
-  Future<void> pull() => _run(() async {
-        final userId = _userId;
-        if (userId == null) throw Exception('Usuário não autenticado');
-        await ref.read(syncServiceProvider).pull(userId);
-      });
+  /// Push + pull. Se já houver um sync rodando, roda de novo ao terminar.
+  Future<void> sync() async {
+    if (!_enabled) return;
+    _debounce?.cancel();
+    if (state.isSyncing) {
+      _runAgain = true;
+      return;
+    }
+    final userId = ref.read(tokenStoreProvider).session?.userId;
+    if (userId == null) return;
 
-  // ── internos ────────────────────────────────────────────────
-
-  String? get _userId => Supabase.instance.client.auth.currentUser?.id;
-
-  Future<void> _run(Future<void> Function() action) async {
-    if (state.isSyncing) return;
     state = state.copyWith(phase: SyncPhase.syncing, error: null);
     try {
-      await action();
+      final report = await ref.read(syncServiceProvider).sync(userId);
       final now = DateTime.now();
-      await ref.read(sharedPreferencesProvider).setString(_kLastSyncKey, now.toIso8601String());
-      state = SyncStatus(phase: SyncPhase.success, lastSyncAt: now);
-
-      // Atualiza lista de pranchas remotas e recarrega o player
-      ref.invalidate(remoteBoardsProvider);
-      ref.read(playerNotifierProvider.notifier).reloadBoards();
+      await ref
+          .read(sharedPreferencesProvider)
+          .setString(_kLastSyncKey, now.toIso8601String());
+      state = SyncStatus(
+        phase: SyncPhase.success,
+        lastSyncAt: now,
+        pending: await ref.read(syncServiceProvider).pendingCount(),
+        rejected: report.rejected,
+      );
+      if (report.received > 0 || report.rejected > 0) {
+        await ref.read(playerNotifierProvider.notifier).reloadBoards();
+      }
+    } on ApiException catch (e) {
+      state = state.copyWith(
+        phase: SyncPhase.error,
+        error: e.isNetwork
+            ? '${e.message} As alterações ficam guardadas no tablet e serão enviadas depois.'
+            : e.message,
+      );
     } catch (e) {
-      state = state.copyWith(phase: SyncPhase.error, error: e.toString());
+      state = state.copyWith(phase: SyncPhase.error, error: 'Erro no sync: $e');
+    }
+
+    if (_runAgain) {
+      _runAgain = false;
+      await sync();
     }
   }
+
+  /// Sai de uma prancha compartilhada (precisa de conexão).
+  Future<void> leaveBoard(String boardId) async {
+    await ref.read(syncServiceProvider).leaveBoard(boardId);
+    await ref.read(playerNotifierProvider.notifier).reloadBoards();
+  }
+
+  Future<void> _refreshPending() async {
+    final pending = await ref.read(syncServiceProvider).pendingCount();
+    if (pending != state.pending) state = state.copyWith(pending: pending);
+  }
 }
-
-// ── Pranchas remotas com flag isLocal ────────────────────────
-
-typedef RemoteBoardEntry = ({
-  String id,
-  String title,
-  DateTime updatedAt,
-  bool isLocal,
-});
-
-final remoteBoardsProvider =
-    FutureProvider<List<RemoteBoardEntry>>((ref) async {
-  final configured = ref.watch(supabaseConfiguredProvider);
-  if (!configured) return [];
-  final userId = Supabase.instance.client.auth.currentUser?.id;
-  if (userId == null) return [];
-
-  // IDs que existem localmente
-  final db = ref.watch(appDatabaseProvider);
-  final localRows = await db.select(db.boards).get();
-  final localIds = localRows.map((r) => r.id).toSet();
-
-  final rows = await Supabase.instance.client
-      .from('boards')
-      .select('id, title, updated_at')
-      .order('updated_at', ascending: false) as List<dynamic>;
-
-  return rows.cast<Map<String, dynamic>>().map((m) {
-    final id = m['id'] as String;
-    return (
-      id: id,
-      title: m['title'] as String,
-      updatedAt: DateTime.parse(m['updated_at'] as String),
-      isLocal: localIds.contains(id),
-    );
-  }).toList();
-});

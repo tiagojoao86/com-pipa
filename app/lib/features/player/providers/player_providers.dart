@@ -56,11 +56,11 @@ final ttsServiceProvider = Provider<TtsService>((ref) {
 
 final playerNotifierProvider =
     StateNotifierProvider<PlayerNotifier, PlayerState>((ref) {
-  return PlayerNotifier(
-    ref.watch(boardRepositoryProvider),
-    ref.watch(ttsServiceProvider),
-  );
-});
+      return PlayerNotifier(
+        ref.watch(boardRepositoryProvider),
+        ref.watch(ttsServiceProvider),
+      );
+    });
 
 class PlayerNotifier extends StateNotifier<PlayerState> {
   final BoardRepository _repository;
@@ -165,8 +165,9 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 
   Future<void> vocalizeSequence() async {
     if (state.activityBarItems.isEmpty) return;
-    final words =
-        state.activityBarItems.map((b) => b.textTts ?? b.textDisplay).toList();
+    final words = state.activityBarItems
+        .map((b) => b.textTts ?? b.textDisplay)
+        .toList();
     await _tts.speakSequence(words);
   }
 
@@ -215,6 +216,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> renameCurrentBoard(String newTitle) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null || newTitle.trim().isEmpty) return;
     final updated = board.copyWith(
@@ -226,9 +228,10 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     state = state.copyWith(board: updated, allBoards: boards);
   }
 
+  /// Só o dono exclui; quem recebeu a prancha usa "Sair da prancha".
   Future<void> deleteCurrentBoard() async {
     final board = state.board;
-    if (board == null) return;
+    if (board == null || !board.isOwner) return;
     await _repository.deleteBoard(board.id);
     final remaining = await _repository.getAllBoards();
     state = state.copyWith(allBoards: remaining);
@@ -253,6 +256,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     int? defaultLayoutCols,
     int? sidebarRows,
   }) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null) return;
     final updated = board.copyWith(
@@ -276,6 +280,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     int? layoutRows,
     int? layoutCols,
   }) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null) return;
     final page = BoardPage(
@@ -296,6 +301,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> copyPage(String pageId) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null) return;
     final original = await _repository.getPageById(pageId);
@@ -312,12 +318,14 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
 
     final buttons = await _repository.getButtonsForPage(pageId);
     for (final btn in buttons) {
-      await _repository.saveButton(btn.copyWith(
-        id: _uuid.v4(),
-        pageId: newPage.id,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      ));
+      await _repository.saveButton(
+        btn.copyWith(
+          id: _uuid.v4(),
+          pageId: newPage.id,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
     }
 
     final pages = await _repository.getPagesForBoard(board.id);
@@ -325,6 +333,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> reorderPages(List<String> orderedIds) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null) return;
     await _repository.reorderPages(board.id, orderedIds);
@@ -333,6 +342,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> deletePage(String pageId) async {
+    if (!_canEdit) return;
     final board = state.board;
     if (board == null) return;
     await _repository.deletePage(pageId);
@@ -366,6 +376,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     int? layoutCols,
     bool clearLayoutOverride = false,
   }) async {
+    if (!_canEdit) return;
     final pageId = state.currentPageId;
     if (pageId == null) return;
     final page = state.pages.where((p) => p.id == pageId).firstOrNull;
@@ -391,6 +402,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   // ─── Edit mode ───────────────────────────────────────────────────────────
 
   void toggleEditMode() {
+    if (!state.isEditMode && !_canEdit) return;
     state = state.copyWith(
       isEditMode: !state.isEditMode,
       selectedButtonIds: const [],
@@ -412,6 +424,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> saveButton(BoardButton button) async {
+    if (!_canEdit) return;
     await _repository.saveButton(button);
     if (button.pageId == state.currentPageId) {
       final buttons = await _repository.getButtonsForPage(button.pageId);
@@ -420,6 +433,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> deleteButton(String buttonId) async {
+    if (!_canEdit) return;
     await _repository.deleteButton(buttonId);
     final pageId = state.currentPageId;
     if (pageId == null) return;
@@ -428,6 +442,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> saveSidebarButton(SidebarButton button) async {
+    if (!_canEdit) return;
     await _repository.saveSidebarButton(button);
     final boardId = state.board?.id;
     if (boardId == null) return;
@@ -436,6 +451,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> deleteSidebarButton(String id) async {
+    if (!_canEdit) return;
     await _repository.deleteSidebarButton(id);
     final boardId = state.board?.id;
     if (boardId == null) return;
@@ -444,6 +460,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> reorderSidebarButtons(List<String> orderedIds) async {
+    if (!_canEdit) return;
     final boardId = state.board?.id;
     if (boardId == null) return;
     await _repository.reorderSidebarButtons(boardId, orderedIds);
@@ -452,12 +469,14 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   Future<void> applyBatchEdit(BatchEdit edit) async {
+    if (!_canEdit) return;
     final pageId = state.currentPageId;
     if (pageId == null) return;
 
     for (final buttonId in state.selectedButtonIds) {
-      final btn =
-          state.currentPageButtons.where((b) => b.id == buttonId).firstOrNull;
+      final btn = state.currentPageButtons
+          .where((b) => b.id == buttonId)
+          .firstOrNull;
       if (btn == null) continue;
 
       final updated = BoardButton(
@@ -469,7 +488,9 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
         textDisplay: edit.textDisplay ?? btn.textDisplay,
         textTts: edit.changeTextTts ? edit.textTts : btn.textTts,
         bgColor: edit.changeBgColor ? edit.bgColor : btn.bgColor,
-        borderColor: edit.changeBorderColor ? edit.borderColor : btn.borderColor,
+        borderColor: edit.changeBorderColor
+            ? edit.borderColor
+            : btn.borderColor,
         actionVocalize: edit.changeActionVocalize
             ? (edit.actionVocalize ?? btn.actionVocalize)
             : btn.actionVocalize,
@@ -489,24 +510,47 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     );
   }
 
-  /// Recarrega pranchas do banco local após sync.
-  /// Mantém a prancha atual aberta; só troca para a primeira se a atual sumiu.
+  /// Recarrega do banco local após sync/importação, sem tirar o usuário de
+  /// onde está: mantém prancha, página e tela atuais se ainda existirem.
   Future<void> reloadBoards() async {
     final boards = await _repository.getAllBoards();
-    final currentId = state.board?.id;
-    final stillExists = boards.any((b) => b.id == currentId);
-
-    if (currentId != null && stillExists) {
-      // Recarrega a prancha atual sem trocar de board
-      final board = boards.firstWhere((b) => b.id == currentId);
-      await _loadBoard(board);
-    } else {
-      // Prancha sumiu (deletada remotamente) — vai para a primeira disponível
+    final board = boards.where((b) => b.id == state.board?.id).firstOrNull;
+    if (board == null) {
+      // Prancha atual sumiu (excluída ou acesso removido) — abre a primeira
+      state = state.copyWith(isEditMode: false, selectedButtonIds: const []);
       await _init();
+      return;
     }
+
+    final pages = await _repository.getPagesForBoard(board.id);
+    final sidebar = await _repository.getSidebarButtonsForBoard(board.id);
+    final samePage = pages.any((p) => p.id == state.currentPageId);
+    final pageId = samePage ? state.currentPageId : pages.firstOrNull?.id;
+    final buttons = pageId == null
+        ? <BoardButton>[]
+        : await _repository.getButtonsForPage(pageId);
+    final buttonIds = buttons.map((b) => b.id).toSet();
+
+    state = state.copyWith(
+      board: board,
+      allBoards: boards,
+      pages: pages,
+      currentPageId: pageId,
+      currentSubPageIndex: samePage ? state.currentSubPageIndex : 0,
+      currentPageButtons: buttons,
+      sidebarButtons: sidebar,
+      // Virou leitor enquanto editava: sai do modo edição
+      isEditMode: board.canEdit && state.isEditMode,
+      selectedButtonIds: state.selectedButtonIds
+          .where(buttonIds.contains)
+          .toList(),
+    );
   }
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
+
+  /// Leitor não edita (o servidor também recusaria a alteração).
+  bool get _canEdit => state.board?.canEdit ?? true;
 
   int get subPageCount {
     if (state.currentPageButtons.isEmpty) return 1;
@@ -516,8 +560,9 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   (int rows, int cols) get currentLayout {
     final board = state.board;
     if (board == null) return (4, 4);
-    final page =
-        state.pages.where((p) => p.id == state.currentPageId).firstOrNull;
+    final page = state.pages
+        .where((p) => p.id == state.currentPageId)
+        .firstOrNull;
     return (
       page?.layoutRows ?? board.defaultLayoutRows,
       page?.layoutCols ?? board.defaultLayoutCols,

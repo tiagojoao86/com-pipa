@@ -102,7 +102,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Informe a senha';
-                        if (v.length < 6) return 'Mínimo 6 caracteres';
+                        if (v.length < 8) return 'Mínimo 8 caracteres';
                         return null;
                       },
                     ),

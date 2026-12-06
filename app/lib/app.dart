@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_providers.dart';
-import 'features/sync/domain/entities/sync_status.dart';
+import 'features/auth/providers/auth_state.dart';
 import 'features/sync/providers/sync_providers.dart';
 
 class PipaApp extends ConsumerWidget {
@@ -22,7 +24,8 @@ class PipaApp extends ConsumerWidget {
   }
 }
 
-/// Dispara pull ao abrir e push ao fechar, se Supabase estiver configurado.
+/// Sync automático: ao abrir, ao entrar na conta, ao voltar para o app,
+/// a cada minuto com o app aberto e ao sair dele (envia o que ficou pendente).
 class _SyncLifecycle extends ConsumerStatefulWidget {
   final Widget child;
   const _SyncLifecycle({required this.child});
@@ -33,43 +36,50 @@ class _SyncLifecycle extends ConsumerStatefulWidget {
 
 class _SyncLifecycleState extends ConsumerState<_SyncLifecycle>
     with WidgetsBindingObserver {
+  static const _interval = Duration(minutes: 1);
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Pull inicial ao abrir o app
-    WidgetsBinding.instance.addPostFrameCallback((_) => _pullIfReady());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    _startTimer();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _timer?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      _pushIfReady();
-    } else if (state == AppLifecycleState.resumed) {
-      _pullIfReady();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _sync();
+        _startTimer();
+      case AppLifecycleState.paused:
+        _timer?.cancel();
+        _sync();
+      default:
+        break;
     }
   }
 
-  bool get _ready {
-    if (!ref.read(supabaseConfiguredProvider)) return false;
-    return ref.read(syncNotifierProvider).phase != SyncPhase.syncing;
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_interval, (_) => _sync());
   }
 
-  void _pullIfReady() {
-    if (_ready) ref.read(syncNotifierProvider.notifier).pull();
-  }
-
-  void _pushIfReady() {
-    if (_ready) ref.read(syncNotifierProvider.notifier).push();
-  }
+  void _sync() => ref.read(syncNotifierProvider.notifier).sync();
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.listen(authStateProvider, (prev, next) {
+      if (next is AuthAuthenticated && prev is! AuthAuthenticated) _sync();
+    });
+    return widget.child;
+  }
 }
