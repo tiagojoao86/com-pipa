@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-import { BoardSummary, Member, MemberRole } from './models';
+import { BoardContent, BoardSummary, Member, MemberRole } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class BoardsApi {
@@ -45,7 +45,7 @@ export class BoardsApi {
 
   /** Conteúdo completo (usado pela página da prancha). */
   content(boardId: string) {
-    return this.http.get<{ board: { id: string; title: string } }>(`/api/v1/boards/${boardId}`);
+    return this.http.get<BoardContent>(`/api/v1/boards/${boardId}`);
   }
 
   leave(boardId: string) {

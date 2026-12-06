@@ -1,0 +1,79 @@
+.back {
+  margin-bottom: 20px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+
+  .va-page-title {
+    margin: 0;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.page-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 8px 0 18px;
+  border: 1.5px solid var(--va-borda-forte);
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-sizing: border-box;
+  max-width: 100%;
+  font: 600 15px var(--va-font-texto);
+  color: var(--va-texto-2);
+
+  &:focus-within {
+    outline: 2px solid var(--va-mare);
+    outline-offset: 2px;
+  }
+
+  select {
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: 500 15px var(--va-font-texto);
+    color: var(--va-marinho);
+    cursor: pointer;
+  }
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--va-texto-2);
+}
+
+.va-notice {
+  margin: 0 0 16px;
+}
+
+app-board-player {
+  // Em telas largas, a prancha inteira cabe na tela junto com o título (16:10)
+  max-width: max(640px, calc((100dvh - 340px) * 1.6));
+  margin: 0 auto;
+}
+
+.footnote {
+  margin: 16px 0 0;
+  color: var(--va-texto-2);
+  font-size: 14px;
+  text-align: center;
+}

@@ -26,7 +26,9 @@ Portal em http://localhost:8088. Com o perfil `dev`:
 | `ana@pipa.dev` | `senha1234` | dona de 3 pranchas, uma compartilhada com o Bruno; leitora de uma prancha do Bruno |
 | `bruno@pipa.dev` | `senha1234` | dono de 1 prancha; editor de uma prancha da Ana |
 
-As pranchas de exemplo do perfil `dev` não têm páginas. O backend já recebe pranchas pelo sync (F2), mas o app só passa a enviá-las na F3.
+As pranchas de exemplo do perfil `dev` não têm páginas. Para ver a visualização no portal (F4), entre no app com uma dessas contas e sincronize uma prancha.
+
+Os pictogramas do banco (`app/assets/image-bank/`, os mesmos do APK) entram na imagem do nginx no build: o `docker-compose.yml` passa a pasta como contexto extra (`imagebank`) e o `Dockerfile` do portal converte cada PNG de 1024 px para WebP de 384 px (26 MB → menos de 400 kB). O nginx serve em `/image-bank/<nome>.webp`, e o portal troca `assets/image-bank/<nome>.png` por esse endereço. Ao mudar o banco de imagens, refaça o build do `web`.
 
 ## Desenvolvimento com recarga automática
 
@@ -39,6 +41,7 @@ docker run -d --name pipa-dev-db -p 5432:5432 \
 cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 # 3. Portal — o proxy.conf.json repassa /api para localhost:8080 (mesma origem, sem CORS)
+#    e /image-bank para o nginx do Docker (localhost:8088), que tem os pictogramas convertidos
 cd portal && npm start      # http://localhost:4200
 ```
 

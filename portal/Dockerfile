@@ -5,7 +5,16 @@ RUN npm ci
 COPY . .
 RUN npx ng build --configuration production
 
+# Banco de imagens do app: 1024px PNG -> 384px WebP (bem menor para a web)
+FROM alpine:3.22 AS pictos
+RUN apk add --no-cache libwebp-tools
+COPY --from=imagebank . /in/
+RUN mkdir /out && for f in /in/*.png; do \
+      cwebp -quiet -q 80 -resize 384 0 "$f" -o "/out/$(basename "${f%.png}").webp"; \
+    done
+
 FROM nginx:1.28-alpine
 COPY nginx/ /etc/nginx/
 COPY --from=build /src/dist/portal/browser /usr/share/nginx/html
+COPY --from=pictos /out/ /usr/share/nginx/html/image-bank/
 EXPOSE 80

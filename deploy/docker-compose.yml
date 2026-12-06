@@ -39,7 +39,11 @@ services:
     restart: unless-stopped
 
   web:
-    build: ../portal
+    build:
+      context: ../portal
+      # Pictogramas do banco (os mesmos do APK), convertidos para WebP no build
+      additional_contexts:
+        imagebank: ../app/assets/image-bank
     ports:
       - "${PIPA_HTTP_PORT:-8088}:80"
     depends_on:

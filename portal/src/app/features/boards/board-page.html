@@ -1,0 +1,76 @@
+<a class="va-btn outline back" routerLink="/pranchas">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  Voltar
+</a>
+
+@if (error(); as message) {
+  <div class="va-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ message }}</p>
+  </div>
+} @else if (content(); as c) {
+  <header class="head">
+    <h1 class="va-page-title">{{ c.board.title }}</h1>
+    @switch (c.board.role) {
+      @case ('OWNER') {
+        <span class="va-chip owner"><mat-icon aria-hidden="true">person</mat-icon>Sua prancha</span>
+      }
+      @case ('EDITOR') {
+        <span class="va-chip editor"><mat-icon aria-hidden="true">edit</mat-icon>Você é editor</span>
+      }
+      @case ('VIEWER') {
+        <span class="va-chip viewer"><mat-icon aria-hidden="true">visibility</mat-icon>Você é leitor</span>
+      }
+    }
+  </header>
+
+  @if (pages().length === 0) {
+    <div class="va-state dashed">
+      <mat-icon aria-hidden="true">dashboard</mat-icon>
+      <p>
+        Esta prancha ainda não tem páginas.
+        @if (c.board.role !== 'VIEWER') {
+          Crie a primeira no app.
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="toolbar">
+      <label class="page-select">
+        <span>Página</span>
+        <select [value]="pageId()" (change)="selectPage($event)">
+          @for (p of pages(); track p.id) {
+            <option [value]="p.id" [selected]="p.id === pageId()">{{ p.title }}</option>
+          }
+        </select>
+      </label>
+      <p class="hint">
+        <mat-icon aria-hidden="true">touch_app</mat-icon>
+        Toque nos botões para ouvir, como no tablet.
+      </p>
+    </div>
+
+    @if (!speech.available) {
+      <p class="va-notice">
+        <mat-icon aria-hidden="true">volume_off</mat-icon>
+        Este navegador não fala o texto dos botões. A prancha funciona, mas sem som.
+      </p>
+    }
+
+    <app-board-player [content]="c" [(pageId)]="pageId" />
+
+    <p class="footnote">
+      Esta é uma prévia.
+      @if (c.board.role === 'VIEWER') {
+        Você pode usar e copiar esta prancha, mas não alterá-la.
+      } @else {
+        Para editar a prancha, use o app no tablet; a edição pelo navegador vem em breve.
+      }
+    </p>
+  }
+} @else {
+  <div class="va-state" aria-live="polite">
+    <mat-spinner diameter="40" />
+    <p>Abrindo a prancha…</p>
+  </div>
+}

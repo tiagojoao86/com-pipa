@@ -1,0 +1,114 @@
+<div class="frame">
+  <div class="main">
+    @if (board().showActivityBar) {
+      <div class="phrase" role="group" aria-label="Frase">
+        <ol class="phrase-items">
+          @for (item of phrase(); track $index) {
+            <li class="phrase-item">
+              @if (image(item); as src) {
+                <img [src]="src" alt="" (error)="imageFailed(item)" />
+              }
+              <span>{{ item.textDisplay }}</span>
+            </li>
+          } @empty {
+            <li class="phrase-hint">Toque nos botões para montar uma frase</li>
+          }
+        </ol>
+        <button
+          type="button"
+          class="phrase-action speak"
+          [disabled]="phrase().length === 0"
+          (click)="speakPhrase()"
+        >
+          <mat-icon aria-hidden="true">volume_up</mat-icon>
+          Falar
+        </button>
+        <button
+          type="button"
+          class="phrase-action clear"
+          [disabled]="phrase().length === 0"
+          (click)="clearPhrase()"
+        >
+          <mat-icon aria-hidden="true">clear</mat-icon>
+          Limpar
+        </button>
+      </div>
+    }
+
+    <div class="grid-wrap" [style.background]="pageBg()">
+      <div
+        class="grid"
+        [style.grid-template-rows]="'repeat(' + rows() + ', minmax(0, 1fr))'"
+        [style.grid-template-columns]="'repeat(' + cols() + ', minmax(0, 1fr))'"
+      >
+        @for (b of gridButtons(); track b.id) {
+          <ng-container
+            *ngTemplateOutlet="face; context: { $implicit: b, inGrid: true, row: b.gridRow + 1, col: b.gridCol + 1 }"
+          />
+        }
+      </div>
+
+      @if (subPageCount() > 1) {
+        <div class="subpages" role="group" aria-label="Sub-páginas">
+          <button
+            type="button"
+            class="sub-move"
+            aria-label="Sub-página anterior"
+            [disabled]="subPage() === 0"
+            (click)="moveSubPage(-1)"
+          >
+            <mat-icon aria-hidden="true">keyboard_arrow_up</mat-icon>
+          </button>
+          @for (i of range(subPageCount()); track i) {
+            <span class="dot" [class.active]="i === subPage()"></span>
+          }
+          <span class="sr-only">Sub-página {{ subPage() + 1 }} de {{ subPageCount() }}</span>
+          <button
+            type="button"
+            class="sub-move"
+            aria-label="Próxima sub-página"
+            [disabled]="subPage() === subPageCount() - 1"
+            (click)="moveSubPage(1)"
+          >
+            <mat-icon aria-hidden="true">keyboard_arrow_down</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (board().showSidebar) {
+    <div class="sidebar" [style.width.%]="100 / (cols() + 1)">
+      @for (b of sidebarButtons(); track b.id) {
+        <div class="sidebar-slot" [style.height.%]="100 / board().sidebarRows">
+          <ng-container *ngTemplateOutlet="face; context: { $implicit: b, inGrid: false }" />
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #face let-b let-inGrid="inGrid" let-row="row" let-col="col">
+  <button
+    type="button"
+    class="key"
+    [class.navigates]="b.actionNavigateToPageId"
+    [style.grid-row]="row"
+    [style.grid-column]="col"
+    [style.background]="bg(b)"
+    [style.border-color]="border(b)"
+    [attr.aria-label]="label(b)"
+    (click)="press(b, inGrid)"
+  >
+    @if (b.imageRef) {
+      <span class="key-image">
+        @if (image(b); as src) {
+          <img [src]="src" alt="" loading="lazy" (error)="imageFailed(b)" />
+        } @else {
+          <mat-icon aria-hidden="true" title="Imagem indisponível">image_not_supported</mat-icon>
+        }
+      </span>
+    }
+    <span class="key-text" [class.alone]="!b.imageRef">{{ b.textDisplay }}</span>
+  </button>
+</ng-template>
