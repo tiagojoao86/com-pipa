@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.pipa.backend.board.BoardQueries;
 import br.com.pipa.backend.board.BoardRole;
+import br.com.pipa.backend.board.BoardTags;
 import br.com.pipa.backend.board.dto.BoardSummary;
 import br.com.pipa.backend.common.ApiException;
 import br.com.pipa.backend.common.SyncLock;
@@ -28,14 +29,16 @@ public class BoardContentService {
     private final ImageService images;
     private final PipaExporter exporter;
     private final SyncLock syncLock;
+    private final BoardTags boardTags;
 
     public BoardContentService(ContentRepository content, BoardQueries boardQueries, ImageService images,
-            PipaExporter exporter, SyncLock syncLock) {
+            PipaExporter exporter, SyncLock syncLock, BoardTags boardTags) {
         this.content = content;
         this.boardQueries = boardQueries;
         this.images = images;
         this.exporter = exporter;
         this.syncLock = syncLock;
+        this.boardTags = boardTags;
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +87,7 @@ public class BoardContentService {
                     pageIds.get(s.actionNavigateToPageId()), null, null, null, null), userId);
         }
         images.copyLinks(boardId, newBoardId);
+        boardTags.copy(userId, boardId, newBoardId);
 
         return boardQueries.listAccessible(userId).stream()
                 .filter(s -> s.id().equals(newBoardId)).findFirst().orElseThrow();

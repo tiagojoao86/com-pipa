@@ -347,3 +347,37 @@ h3 {
 .va-dialog {
   --mat-dialog-container-max-width: calc(100vw - 32px);
 }
+
+// Tags pessoais (filtro e cartões)
+.va-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--va-borda-forte);
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-lowest);
+  color: var(--va-marinho);
+  font: 500 14px var(--va-font-texto);
+  cursor: pointer;
+
+  .count {
+    opacity: 0.7;
+  }
+  // Rótulo no cartão (não clicável)
+  &.small {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+    cursor: default;
+  }
+  &:is(button):hover {
+    border-color: var(--va-mare);
+  }
+  &.active {
+    border-color: var(--va-mare);
+    background: var(--va-mare);
+    color: #fff;
+  }
+}

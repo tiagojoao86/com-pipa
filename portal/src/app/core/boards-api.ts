@@ -34,6 +34,11 @@ export class BoardsApi {
     );
   }
 
+  /** Substitui as tags pessoais; devolve a lista normalizada pelo servidor. */
+  updateTags(boardId: string, tags: string[]) {
+    return this.http.put<string[]>(`/api/v1/boards/${boardId}/tags`, { tags });
+  }
+
   delete(boardId: string) {
     return this.http.delete<void>(`/api/v1/boards/${boardId}`);
   }

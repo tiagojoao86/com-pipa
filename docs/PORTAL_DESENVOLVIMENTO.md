@@ -48,7 +48,7 @@ cd portal && npm start      # http://localhost:4200
 cd backend && mvn test      # precisa do Docker rodando (Testcontainers sobe um Postgres)
 ```
 
-28 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta).
+32 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta) e as tags pessoais (normalização, cada conta vê só as suas, limites, cópia herda as tags de quem duplicou).
 
 ## App Flutter com o backend (F3)
 

@@ -1,6 +1,7 @@
 package br.com.pipa.backend.board;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,13 +15,16 @@ import br.com.pipa.backend.board.dto.BoardSummary;
 public class BoardQueries {
 
     private final JdbcClient jdbc;
+    private final BoardTags tags;
 
-    public BoardQueries(JdbcClient jdbc) {
+    public BoardQueries(JdbcClient jdbc, BoardTags tags) {
         this.jdbc = jdbc;
+        this.tags = tags;
     }
 
     /** Pranchas da conta + compartilhadas com ela, das mais recentes para as mais antigas. */
     public List<BoardSummary> listAccessible(UUID userId) {
+        Map<UUID, List<String>> tagsByBoard = tags.byBoard(userId);
         return jdbc.sql("""
                 select b.id, b.title, b.created_at, b.updated_at, 'OWNER' as role,
                        exists (select 1 from board_members m where m.board_id = b.id and m.deleted_at is null) as shared,
@@ -47,7 +51,8 @@ public class BoardQueries {
                         BoardRole.valueOf(rs.getString("role")),
                         rs.getBoolean("shared"),
                         rs.getString("owner_name"),
-                        rs.getString("owner_email")))
+                        rs.getString("owner_email"),
+                        tagsByBoard.getOrDefault(rs.getObject("id", UUID.class), List.of())))
                 .list();
     }
 

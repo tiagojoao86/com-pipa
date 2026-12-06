@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -20,6 +21,7 @@ import br.com.pipa.backend.board.dto.AddMemberRequest;
 import br.com.pipa.backend.board.dto.BoardSummary;
 import br.com.pipa.backend.board.dto.MemberResponse;
 import br.com.pipa.backend.board.dto.UpdateMemberRequest;
+import br.com.pipa.backend.board.dto.UpdateTagsRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -35,6 +37,13 @@ public class BoardController {
     @GetMapping
     public List<BoardSummary> list(Authentication auth) {
         return sharing.listBoards(CurrentUser.id(auth));
+    }
+
+    /** Tags pessoais: só a conta logada vê. Devolve a lista final, normalizada. */
+    @PutMapping("/{boardId}/tags")
+    public List<String> updateTags(Authentication auth, @PathVariable UUID boardId,
+            @Valid @RequestBody UpdateTagsRequest req) {
+        return sharing.updateTags(boardId, CurrentUser.id(auth), req.tags());
     }
 
     @GetMapping("/{boardId}/members")

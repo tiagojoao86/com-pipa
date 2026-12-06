@@ -1,6 +1,10 @@
 package br.com.pipa.backend.board;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -23,15 +27,20 @@ import br.com.pipa.backend.user.UserRepository;
 @Service
 public class BoardSharingService {
 
+    static final int MAX_TAGS = 10;
+    static final int MAX_TAG_LENGTH = 30;
+
     private final BoardQueries queries;
     private final BoardMembers members;
+    private final BoardTags tags;
     private final UserRepository users;
     private final SyncLock syncLock;
 
-    public BoardSharingService(BoardQueries queries, BoardMembers members, UserRepository users,
+    public BoardSharingService(BoardQueries queries, BoardMembers members, BoardTags tags, UserRepository users,
             SyncLock syncLock) {
         this.queries = queries;
         this.members = members;
+        this.tags = tags;
         this.users = users;
         this.syncLock = syncLock;
     }
@@ -39,6 +48,33 @@ public class BoardSharingService {
     @Transactional(readOnly = true)
     public List<BoardSummary> listBoards(UUID userId) {
         return queries.listAccessible(userId);
+    }
+
+    /** Substitui as tags pessoais da conta nesta prancha (qualquer papel). */
+    @Transactional
+    public List<String> updateTags(UUID boardId, UUID userId, List<String> raw) {
+        requireAccess(boardId, userId);
+        List<String> clean = normalizeTags(raw);
+        tags.replace(userId, boardId, clean);
+        return clean.stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
+
+    /** Tira espaços sobrando e repetidas (sem diferenciar maiúsculas). */
+    static List<String> normalizeTags(List<String> raw) {
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String t : raw) {
+            if (t == null) continue;
+            String tag = t.trim().replaceAll("\\s+", " ");
+            if (tag.isEmpty()) continue;
+            if (tag.length() > MAX_TAG_LENGTH) {
+                throw ApiException.badRequest("Cada tag pode ter no máximo " + MAX_TAG_LENGTH + " caracteres.");
+            }
+            unique.putIfAbsent(tag.toLowerCase(Locale.ROOT), tag);
+        }
+        if (unique.size() > MAX_TAGS) {
+            throw ApiException.badRequest("Use no máximo " + MAX_TAGS + " tags por prancha.");
+        }
+        return new ArrayList<>(unique.values());
     }
 
     @Transactional(readOnly = true)

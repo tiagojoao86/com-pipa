@@ -37,6 +37,17 @@
       }
     </div>
 
+    <div class="toolbar-end">
+    <label class="sort">
+      <mat-icon aria-hidden="true">sort</mat-icon>
+      <span class="sr-only">Ordenar por</span>
+      <select [value]="sort()" (change)="setSort($any($event.target).value)">
+        @for (s of sorts; track s.value) {
+          <option [value]="s.value" [selected]="sort() === s.value">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+
     <label class="search">
       <mat-icon aria-hidden="true">search</mat-icon>
       <span class="sr-only">Buscar pelo nome</span>
@@ -47,7 +58,25 @@
         (input)="search.set($any($event.target).value)"
       />
     </label>
+    </div>
   </div>
+
+  @if (allTags().length > 0) {
+    <div class="tag-filter" role="group" aria-label="Filtrar por tag">
+      <span class="tag-filter-label">Tags</span>
+      @for (t of allTags(); track t.tag) {
+        <button
+          type="button"
+          class="va-tag"
+          [class.active]="isTagActive(t.tag)"
+          [attr.aria-pressed]="isTagActive(t.tag)"
+          (click)="toggleTag(t.tag)"
+        >
+          {{ t.tag }} <span class="count">{{ t.count }}</span>
+        </button>
+      }
+    </div>
+  }
 }
 
 @if (loading()) {
@@ -66,8 +95,14 @@
   </div>
 } @else if (visible().length === 0) {
   <div class="va-state dashed">
-    <h2>Nenhuma prancha com esse nome</h2>
-    <p>Confira a grafia ou limpe a busca.</p>
+    @if (tag() || filter() !== 'all') {
+      <h2>Nenhuma prancha com esses filtros</h2>
+      <p>Tente outra tag ou mostre todas as pranchas.</p>
+    } @else {
+      <h2>Nenhuma prancha com esse nome</h2>
+      <p>Confira a grafia ou limpe a busca.</p>
+    }
+    <button type="button" class="va-btn outline" (click)="clearFilters()">Limpar filtros</button>
   </div>
 } @else {
   <ul class="grid" aria-label="Pranchas">
@@ -90,6 +125,10 @@
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #menu="matMenu" xPosition="before" class="va-board-menu">
+              <button mat-menu-item (click)="editTags(board)">
+                <mat-icon>sell</mat-icon>
+                <span>Editar tags</span>
+              </button>
               <button mat-menu-item (click)="duplicate(board)">
                 <mat-icon>content_copy</mat-icon>
                 <span>Duplicar</span>
@@ -132,6 +171,14 @@
               <span class="updated">Atualizada {{ board.updatedAt | date: "dd/MM 'às' HH:mm" }}</span>
             </div>
 
+            @if (board.tags.length > 0) {
+              <ul class="card-tags" aria-label="Tags">
+                @for (t of board.tags; track t) {
+                  <li class="va-tag small" [class.active]="isTagActive(t)">{{ t }}</li>
+                }
+              </ul>
+            }
+
             <div class="actions">
               <a class="va-btn primary open" [routerLink]="['/pranchas', board.id]">Abrir prancha</a>
               @if (board.role === 'OWNER') {
@@ -157,8 +204,8 @@
     <div>
       <h2>Mais ações no menu de cada prancha</h2>
       <p>
-        Duplicar para a sua conta, baixar o arquivo .pipa para backup, excluir ou sair de uma
-        prancha compartilhada.
+        Organizar com tags (só você vê), duplicar para a sua conta, baixar o arquivo .pipa para
+        backup, excluir ou sair de uma prancha compartilhada.
       </p>
     </div>
   </aside>

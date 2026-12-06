@@ -186,6 +186,7 @@ O sync atual (envia tudo e apaga do servidor o que o tablet não tem) **não fun
 | POST | `/boards/{id}/duplicate` | Duplicar |
 | GET/POST/PATCH/DELETE | `/boards/{id}/members` | Compartilhar por e-mail, mudar papel, remover |
 | DELETE | `/boards/{id}/members/me` | Sair da prancha |
+| PUT | `/boards/{id}/tags` | Tags **pessoais** da conta nesta prancha (qualquer papel; ninguém mais vê; até 10 tags de até 30 letras). Vêm em `tags` na lista `/boards`. Só o portal usa: não entram no sync |
 | CRUD | `/boards/{id}/pages` · `/pages/{id}/buttons` · `/boards/{id}/sidebar-buttons` | Editor web |
 | POST | `/images` · GET `/images/{id}` | Upload (deduplicado por hash) e download com checagem de acesso |
 | GET | `/boards/{id}/export.pipa` | Download do `.pipa` no mesmo formato do app |

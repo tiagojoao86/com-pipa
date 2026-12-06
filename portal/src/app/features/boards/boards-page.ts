@@ -16,9 +16,13 @@ import { BoardsApi } from '../../core/boards-api';
 import { BoardSummary } from '../../core/models';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog';
 import { ShareDialog, ShareDialogData } from './share-dialog';
+import { TagsDialog, TagsDialogData } from './tags-dialog';
 
 type Filter = 'all' | 'mine' | 'shared';
 type Chip = 'private' | 'shared' | 'editor' | 'viewer';
+type Sort = 'updated' | 'name' | 'newest' | 'oldest';
+
+const SORT_KEY = 'caa.pranchas.ordem';
 
 @Component({
   selector: 'app-boards-page',
@@ -46,20 +50,48 @@ export class BoardsPage implements OnInit {
     { value: 'mine', label: 'Minhas' },
     { value: 'shared', label: 'Compartilhadas comigo' },
   ];
+  protected readonly sorts: { value: Sort; label: string }[] = [
+    { value: 'updated', label: 'Atualizadas recentemente' },
+    { value: 'name', label: 'Nome (A–Z)' },
+    { value: 'newest', label: 'Criadas recentemente' },
+    { value: 'oldest', label: 'Mais antigas' },
+  ];
   protected readonly boards = signal<BoardSummary[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly filter = signal<Filter>('all');
   protected readonly search = signal('');
+  protected readonly tag = signal<string | null>(null);
+  protected readonly sort = signal<Sort>(loadSort());
+
+  /** Tags da conta (todas as pranchas), com quantas pranchas usam cada uma. */
+  protected readonly allTags = computed(() => {
+    const counts = new Map<string, { tag: string; count: number }>();
+    for (const b of this.boards()) {
+      for (const t of b.tags) {
+        const entry = counts.get(normalize(t)) ?? { tag: t, count: 0 };
+        entry.count++;
+        counts.set(normalize(t), entry);
+      }
+    }
+    return [...counts.values()].sort((a, b) => a.tag.localeCompare(b.tag, 'pt-BR'));
+  });
 
   protected readonly visible = computed(() => {
     const term = normalize(this.search());
-    return this.boards().filter((b) => {
+    const tag = this.tag() && normalize(this.tag()!);
+    const list = this.boards().filter((b) => {
       if (this.filter() === 'mine' && b.role !== 'OWNER') return false;
       if (this.filter() === 'shared' && b.role === 'OWNER') return false;
+      if (tag && !b.tags.some((t) => normalize(t) === tag)) return false;
       return !term || normalize(b.title).includes(term);
     });
+    return list.sort(comparator(this.sort()));
   });
+
+  protected readonly filtering = computed(
+    () => this.filter() !== 'all' || this.tag() !== null || this.search().trim() !== '',
+  );
 
   protected readonly mineCount = computed(
     () => this.boards().filter((b) => b.role === 'OWNER').length,
@@ -76,6 +108,50 @@ export class BoardsPage implements OnInit {
     if (board.role === 'EDITOR') return 'editor';
     if (board.role === 'VIEWER') return 'viewer';
     return board.shared ? 'shared' : 'private';
+  }
+
+  protected setSort(value: Sort): void {
+    this.sort.set(value);
+    try {
+      localStorage.setItem(SORT_KEY, value);
+    } catch {
+      // sem armazenamento (aba anônima etc.): vale só nesta visita
+    }
+  }
+
+  protected toggleTag(tag: string): void {
+    this.tag.set(this.tag() && normalize(this.tag()!) === normalize(tag) ? null : tag);
+  }
+
+  protected isTagActive(tag: string): boolean {
+    return this.tag() !== null && normalize(this.tag()!) === normalize(tag);
+  }
+
+  protected clearFilters(): void {
+    this.filter.set('all');
+    this.tag.set(null);
+    this.search.set('');
+  }
+
+  editTags(board: BoardSummary): void {
+    this.dialog
+      .open<TagsDialog, TagsDialogData, string[]>(TagsDialog, {
+        data: { board, allTags: this.allTags().map((t) => t.tag) },
+        width: '600px',
+        maxWidth: 'calc(100vw - 32px)',
+        panelClass: 'va-dialog',
+        autoFocus: '#tag-input',
+      })
+      .afterClosed()
+      .subscribe((tags) => {
+        if (!tags) return;
+        this.boards.update((list) => list.map((b) => (b.id === board.id ? { ...b, tags } : b)));
+        // Filtro por uma tag que deixou de existir
+        const active = this.tag();
+        if (active && !this.allTags().some((t) => normalize(t.tag) === normalize(active))) {
+          this.tag.set(null);
+        }
+      });
   }
 
   ngOnInit(): void {
@@ -163,6 +239,29 @@ export class BoardsPage implements OnInit {
           this.snackBar.open(errorMessage(err), 'OK', { duration: 6000 });
         }
       });
+  }
+}
+
+function loadSort(): Sort {
+  try {
+    const saved = localStorage.getItem(SORT_KEY);
+    if (saved === 'name' || saved === 'newest' || saved === 'oldest') return saved;
+  } catch {
+    // sem armazenamento
+  }
+  return 'updated';
+}
+
+function comparator(sort: Sort): (a: BoardSummary, b: BoardSummary) => number {
+  switch (sort) {
+    case 'name':
+      return (a, b) => a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' });
+    case 'newest':
+      return (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+    case 'oldest':
+      return (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt);
+    default:
+      return (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
   }
 }
 

@@ -20,6 +20,8 @@ export interface BoardSummary {
   shared: boolean;
   ownerName: string | null;
   ownerEmail: string;
+  /** Tags pessoais da conta logada (ninguém mais vê). */
+  tags: string[];
 }
 
 export interface Member {
