@@ -719,6 +719,8 @@ class SyncService {
 
   /// Baixa as imagens que ainda não estão no tablet, para funcionar offline.
   Future<void> _prefetchImages() async {
+    // Na web não há arquivos locais: o navegador baixa e guarda em cache
+    if (kIsWeb) return;
     final rows = await _db.customSelect('''
       select image_ref as ref from buttons where image_ref like 'image:%'
       union select image_ref from sidebar_buttons where image_ref like 'image:%'

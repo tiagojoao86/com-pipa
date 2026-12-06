@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +24,7 @@ class PictogramImage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb) return _web();
     if (imageRef.startsWith('assets/')) {
       return Image.asset(
         imageRef,
@@ -47,6 +49,25 @@ class PictogramImage extends ConsumerWidget {
           );
     }
     return _file(File(imageRef));
+  }
+
+  /// Na web (dentro do portal): pictogramas do banco em WebP servidos pelo
+  /// nginx, e imagens enviadas direto da API (o cookie da sessão autentica).
+  Widget _web() {
+    final bank = RegExp(r'^assets/image-bank/([\w-]+)\.png$').firstMatch(imageRef);
+    final String url;
+    if (bank != null) {
+      url = '/image-bank/${bank.group(1)}.webp';
+    } else if (UserImageStore.isRemote(imageRef)) {
+      url = '/api/v1/images/${imageRef.substring(UserImageStore.prefix.length)}';
+    } else {
+      return _placeholder(); // foto que só existe no tablet
+    }
+    return Image.network(
+      url,
+      fit: fit,
+      errorBuilder: (_, _, _) => _placeholder(),
+    );
   }
 
   Widget _file(File file) =>

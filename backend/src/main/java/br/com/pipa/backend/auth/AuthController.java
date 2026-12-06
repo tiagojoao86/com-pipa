@@ -1,6 +1,7 @@
 package br.com.pipa.backend.auth;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -17,7 +18,9 @@ import br.com.pipa.backend.auth.dto.LoginRequest;
 import br.com.pipa.backend.auth.dto.RefreshRequest;
 import br.com.pipa.backend.auth.dto.RegisterRequest;
 import br.com.pipa.backend.auth.dto.TokenResponse;
+import br.com.pipa.backend.common.ApiException;
 import br.com.pipa.backend.user.User;
+import br.com.pipa.backend.user.UserRepository;
 import br.com.pipa.backend.user.dto.MeResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,12 +41,14 @@ public class AuthController {
     private final AuthService authService;
     private final TokenService tokenService;
     private final SecurityContextRepository securityContextRepository;
+    private final UserRepository users;
 
     public AuthController(AuthService authService, TokenService tokenService,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository, UserRepository users) {
         this.authService = authService;
         this.tokenService = tokenService;
         this.securityContextRepository = securityContextRepository;
+        this.users = users;
     }
 
     /** Força a emissão do cookie XSRF-TOKEN; o portal chama ao iniciar. */
@@ -78,6 +83,21 @@ public class AuthController {
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
         return MeResponse.from(user);
+    }
+
+    /**
+     * Troca a sessão do portal por tokens do app, para o app compilado para web
+     * rodar dentro do portal sem pedir a senha de novo. Exige sessão (não JWT) e
+     * CSRF: fica fora de /auth/token*, que dispensa CSRF.
+     */
+    @PostMapping("/session/token")
+    public TokenResponse tokenFromSession(Authentication auth) {
+        if (!CurrentUser.isSession(auth)) {
+            throw ApiException.forbidden("Use a sessão do portal.");
+        }
+        User user = users.findActiveById(CurrentUser.id(auth))
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Sessão expirada."));
+        return tokenService.issue(user, "Portal (navegador)");
     }
 
     @DeleteMapping("/session")

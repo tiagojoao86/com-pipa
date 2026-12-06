@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1005,27 +1006,30 @@ class _ImagePicker extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        // Câmera e galeria
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.camera_alt, size: 18),
-                label: const Text('Câmera'),
-                onPressed: onPickFromCamera,
+        // Câmera e galeria. Na web (portal) ainda não: o envio usa arquivo
+        // local (dart:io); falta a versão por bytes
+        if (!kIsWeb) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.camera_alt, size: 18),
+                  label: const Text('Câmera'),
+                  onPressed: onPickFromCamera,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.photo_library, size: 18),
-                label: const Text('Galeria'),
-                onPressed: onPickFromGallery,
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.photo_library, size: 18),
+                  label: const Text('Galeria'),
+                  onPressed: onPickFromGallery,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

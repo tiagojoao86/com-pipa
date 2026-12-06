@@ -146,6 +146,41 @@ class AuthApiTest extends ApiTestBase {
     }
 
     @Test
+    void sessaoDoPortalViraTokenDoAppWeb() throws Exception {
+        String email = uniqueEmail("appweb");
+        register(email);
+        Cookie xsrf = mvc.perform(get("/api/v1/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+        MvcResult login = mvc.perform(post("/api/v1/auth/session")
+                .cookie(xsrf).header("X-XSRF-TOKEN", xsrf.getValue())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"%s\", \"password\": \"%s\"}".formatted(email, PASSWORD)))
+                .andExpect(status().isOk()).andReturn();
+        String setCookie = login.getResponse().getHeaders("Set-Cookie").stream()
+                .filter(h -> h.startsWith("PIPA_SESSION=")).findFirst().orElseThrow();
+        Cookie session = new Cookie("PIPA_SESSION", setCookie.substring("PIPA_SESSION=".length(), setCookie.indexOf(';')));
+
+        // Sem sessão: 401; com sessão mas sem CSRF: 403
+        mvc.perform(post("/api/v1/auth/session/token").cookie(xsrf).header("X-XSRF-TOKEN", xsrf.getValue()))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/session/token").cookie(session))
+                .andExpect(status().isForbidden());
+
+        String body = mvc.perform(post("/api/v1/auth/session/token")
+                .cookie(session, xsrf).header("X-XSRF-TOKEN", xsrf.getValue()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+        String access = com.jayway.jsonpath.JsonPath.read(body, "$.accessToken");
+        mvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + access))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email));
+
+        // Um token não gera outro token por aqui (só a sessão do portal)
+        mvc.perform(post("/api/v1/auth/session/token").header("Authorization", "Bearer " + access))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void trocarSenhaRevogaTokensDoApp() throws Exception {
         String email = uniqueEmail("senha");
         register(email);

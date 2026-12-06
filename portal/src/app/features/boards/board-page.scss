@@ -114,3 +114,18 @@ app-board-player {
   font-size: 14px;
   text-align: center;
 }
+
+.app-hint {
+  margin: 0 0 16px;
+}
+
+.app-frame {
+  display: block;
+  width: 100%;
+  max-width: max(640px, calc((100dvh - 340px) * 1.6));
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+  border: 1px solid var(--va-borda-forte);
+  border-radius: 16px;
+  background: #fff;
+}

@@ -89,6 +89,13 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static QueryExecutor _openConnection() {
-    return driftDatabase(name: 'pipa_db');
+    return driftDatabase(
+      name: 'pipa_db',
+      // Versão web: SQLite em WebAssembly, num worker (arquivos em app/web/)
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    );
   }
 }

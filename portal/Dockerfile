@@ -17,4 +17,7 @@ FROM nginx:1.28-alpine
 COPY nginx/ /etc/nginx/
 COPY --from=build /src/dist/portal/browser /usr/share/nginx/html
 COPY --from=pictos /out/ /usr/share/nginx/html/image-bank/
+# App web em /app/ (sem os PNGs do banco: na web ele usa os WebP de /image-bank/)
+COPY --from=appweb . /usr/share/nginx/html/app/
+RUN rm -rf /usr/share/nginx/html/app/assets/assets/image-bank
 EXPOSE 80

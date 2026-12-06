@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/services/tts_service.dart';
@@ -96,7 +97,11 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
         state = state.copyWith(isLoading: false);
         return;
       }
-      await _loadBoard(boards.first);
+      // Na web, o portal abre o app numa prancha específica (?prancha=<id>)
+      final wanted = kIsWeb ? Uri.base.queryParameters['prancha'] : null;
+      await _loadBoard(
+        boards.where((b) => b.id == wanted).firstOrNull ?? boards.first,
+      );
     } catch (_) {
       state = state.copyWith(isLoading: false);
     }

@@ -22,21 +22,31 @@
         <span class="va-chip viewer"><mat-icon aria-hidden="true">visibility</mat-icon>Você é leitor</span>
       }
     }
-    @if (canEdit()) {
-      <div class="mode" role="group" aria-label="Modo">
-        <button type="button" [class.active]="!editing()" [attr.aria-pressed]="!editing()" (click)="editing.set(false)">
-          <mat-icon aria-hidden="true">touch_app</mat-icon>
-          Usar
-        </button>
-        <button type="button" [class.active]="editing()" [attr.aria-pressed]="editing()" (click)="editing.set(true)">
+    <div class="mode" role="group" aria-label="Modo">
+      <button type="button" [class.active]="!editing() && !appMode()" [attr.aria-pressed]="!editing() && !appMode()" (click)="setMode('usar')">
+        <mat-icon aria-hidden="true">touch_app</mat-icon>
+        Usar
+      </button>
+      @if (canEdit()) {
+        <button type="button" [class.active]="editing()" [attr.aria-pressed]="editing()" (click)="setMode('editar')">
           <mat-icon aria-hidden="true">edit</mat-icon>
           Editar
         </button>
-      </div>
-    }
+      }
+      <button type="button" [class.active]="appMode()" [attr.aria-pressed]="appMode()" (click)="setMode('app')">
+        <mat-icon aria-hidden="true">science</mat-icon>
+        App (teste)
+      </button>
+    </div>
   </header>
 
-  @if (pages().length === 0) {
+  @if (appMode()) {
+    <p class="hint app-hint">
+      <mat-icon aria-hidden="true">science</mat-icon>
+      Prova de conceito: este é o próprio app do tablet rodando no navegador, com a sua conta.
+    </p>
+    <iframe class="app-frame" [src]="appUrl()" title="App CAA (versão web)"></iframe>
+  } @else if (pages().length === 0) {
     <div class="va-state dashed">
       <mat-icon aria-hidden="true">dashboard</mat-icon>
       <p>
@@ -46,7 +56,7 @@
         }
       </p>
       @if (canEdit()) {
-        <button type="button" class="va-btn primary" (click)="editing.set(true); addPage()">
+        <button type="button" class="va-btn primary" (click)="setMode('editar'); addPage()">
           <mat-icon aria-hidden="true">add</mat-icon>
           Criar a primeira página
         </button>

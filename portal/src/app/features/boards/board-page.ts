@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Title } from '@angular/platform-browser';
+import { DomSanitizer, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
@@ -32,6 +32,7 @@ export class BoardPage implements OnInit {
   protected readonly store = inject(BoardStore);
   private readonly dialog = inject(MatDialog);
   private readonly titleService = inject(Title);
+  private readonly sanitizer = inject(DomSanitizer);
   protected readonly speech = inject(Speech);
 
   readonly id = input.required<string>();
@@ -39,6 +40,11 @@ export class BoardPage implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly pageId = signal('');
   protected readonly editing = signal(false);
+  /** Prova de conceito: o próprio app (Flutter web) numa moldura. */
+  protected readonly appMode = signal(false);
+  protected readonly appUrl = computed(() =>
+    this.sanitizer.bypassSecurityTrustResourceUrl(`/app/?prancha=${encodeURIComponent(this.id())}`),
+  );
 
   protected readonly pages = computed(() =>
     [...(this.content()?.pages ?? [])].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -65,6 +71,15 @@ export class BoardPage implements OnInit {
     await this.store.refresh();
     if (!this.pages().some((p) => p.id === this.pageId())) {
       this.pageId.set(this.pages()[0]?.id ?? '');
+    }
+  }
+
+  protected setMode(mode: 'usar' | 'editar' | 'app'): void {
+    this.editing.set(mode === 'editar');
+    this.appMode.set(mode === 'app');
+    if (mode !== 'app') {
+      // O app pode ter editado a prancha
+      void this.store.refresh();
     }
   }
 
