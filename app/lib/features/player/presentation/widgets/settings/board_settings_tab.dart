@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/platform.dart';
 import '../../../../../features/board/board_providers.dart';
 import '../../../../../features/sharing/data/import_service.dart';
 import '../../../../../features/sharing/providers/sharing_providers.dart';
@@ -30,8 +31,11 @@ class BoardSettingsTab extends ConsumerWidget {
           _DefaultLayoutSection(state: state, notifier: notifier),
           _PagesSection(state: state, notifier: notifier),
         ],
-        _SharingSection(state: state, notifier: notifier),
-        _BoardSwitcherSection(state: state, notifier: notifier),
+        // No portal: .pipa e troca de prancha ficam na lista do portal
+        if (!kInPortal) ...[
+          _SharingSection(state: state, notifier: notifier),
+          _BoardSwitcherSection(state: state, notifier: notifier),
+        ],
         const SizedBox(height: 24),
       ],
     );
@@ -116,13 +120,13 @@ class _BoardHeader extends ConsumerWidget {
               }
             },
           ),
-          if (!board.isOwner)
+          if (!board.isOwner && !kInPortal)
             IconButton(
               icon: const Icon(Icons.logout, color: Colors.red),
               tooltip: 'Sair da prancha',
               onPressed: () => _leave(context, ref),
             ),
-          if (board.isOwner)
+          if (board.isOwner && !kInPortal)
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
             tooltip: 'Excluir prancha',

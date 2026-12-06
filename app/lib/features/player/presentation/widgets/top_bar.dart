@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/platform.dart';
 import '../../../../core/services/lock_service.dart';
 import '../../providers/player_providers.dart';
 import 'settings/pin_pad.dart';
@@ -137,8 +138,9 @@ class _TopBarState extends ConsumerState<TopBar> {
       return;
     }
 
+    // No portal não há PIN: quem entra já é o profissional logado
     final lock = ref.read(lockConfigProvider);
-    if (!lock.hasPin) {
+    if (kInPortal || !lock.hasPin) {
       notifier.toggleEditMode();
       return;
     }

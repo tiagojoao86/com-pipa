@@ -91,6 +91,12 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
                 onButtonLongPress: (button) {
                   if (isEditMode) notifier.toggleButtonSelection(button.id);
                 },
+                onButtonDrop: (button, row, col) => notifier.moveButton(
+                  button,
+                  subPageIndex: subPageIndex,
+                  row: row,
+                  col: col,
+                ),
                 onEmptySlotTap: (row, col, subIdx) {
                   if (isEditMode && selectedIds.isEmpty) {
                     showSingleButtonEditor(
@@ -136,6 +142,7 @@ class _SubPage extends StatelessWidget {
   final void Function(BoardButton) onButtonTap;
   final void Function(BoardButton) onButtonLongPress;
   final void Function(int row, int col, int subPageIndex) onEmptySlotTap;
+  final void Function(BoardButton button, int row, int col) onButtonDrop;
 
   const _SubPage({
     required this.rows,
@@ -147,6 +154,7 @@ class _SubPage extends StatelessWidget {
     required this.onButtonTap,
     required this.onButtonLongPress,
     required this.onEmptySlotTap,
+    required this.onButtonDrop,
   });
 
   @override
@@ -167,20 +175,84 @@ class _SubPage extends StatelessWidget {
   }
 
   Widget _buildSlot(BoardButton? button, int row, int col) {
+    final Widget slot;
     if (button == null) {
       if (!isEditMode) return const SizedBox.expand();
-      return _EmptySlot(onTap: () => onEmptySlotTap(row, col, subPageIndex));
+      slot = _EmptySlot(onTap: () => onEmptySlotTap(row, col, subPageIndex));
+    } else {
+      final editable = _EditableButton(
+        button: button,
+        isEditMode: isEditMode,
+        isSelected: selectedIds.contains(button.id),
+        inSelectionMode: selectedIds.isNotEmpty,
+        onTap: () => onButtonTap(button),
+        onLongPress: () => onButtonLongPress(button),
+      );
+      // Arrastar só no modo edição e sem seleção múltipla em andamento
+      if (!isEditMode || selectedIds.isNotEmpty) return editable;
+      slot = _DraggableButton(button: button, child: editable);
     }
 
-    final isSelected = selectedIds.contains(button.id);
+    // Toda posição aceita um botão arrastado (vazia: move; ocupada: troca)
+    return DragTarget<BoardButton>(
+      onWillAcceptWithDetails: (details) =>
+          details.data.row != row ||
+          details.data.col != col ||
+          details.data.subPageIndex != subPageIndex,
+      onAcceptWithDetails: (details) => onButtonDrop(details.data, row, col),
+      builder: (context, candidates, _) => Stack(
+        children: [
+          Positioned.fill(child: slot),
+          if (candidates.isNotEmpty)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  margin: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withAlpha(30),
+                    border: Border.all(color: Colors.blue.shade600, width: 3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
-    return _EditableButton(
-      button: button,
-      isEditMode: isEditMode,
-      isSelected: isSelected,
-      inSelectionMode: selectedIds.isNotEmpty,
-      onTap: () => onButtonTap(button),
-      onLongPress: () => onButtonLongPress(button),
+// ─── Botão arrastável no modo edição ─────────────────────────────────────────
+
+/// Mouse: arrasta logo ao mover. Toque: também, ao deslizar o dedo; tocar
+/// parado continua abrindo a edição e o toque longo continua selecionando.
+class _DraggableButton extends StatelessWidget {
+  final BoardButton button;
+  final Widget child;
+
+  const _DraggableButton({required this.button, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => Draggable<BoardButton>(
+        data: button,
+        feedback: Opacity(
+          opacity: 0.85,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            height: constraints.maxHeight,
+            child: Material(
+              color: Colors.transparent,
+              elevation: 6,
+              borderRadius: BorderRadius.circular(8),
+              child: BoardButtonWidget(button: button, onTap: () {}),
+            ),
+          ),
+        ),
+        childWhenDragging: Opacity(opacity: 0.3, child: child),
+        child: child,
+      ),
     );
   }
 }

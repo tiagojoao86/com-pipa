@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/services/tts_service.dart';
@@ -14,6 +13,7 @@ import '../../auth/providers/auth_providers.dart';
 import '../../auth/providers/auth_state.dart';
 import '../../sync/providers/sync_providers.dart';
 import 'player_state.dart';
+import '../../../core/platform.dart';
 
 const _uuid = Uuid();
 
@@ -97,8 +97,8 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
         state = state.copyWith(isLoading: false);
         return;
       }
-      // Na web, o portal abre o app numa prancha específica (?prancha=<id>)
-      final wanted = kIsWeb ? Uri.base.queryParameters['prancha'] : null;
+      // O portal abre o app numa prancha específica (?prancha=<id>)
+      final wanted = kInPortal ? Uri.base.queryParameters['prancha'] : null;
       await _loadBoard(
         boards.where((b) => b.id == wanted).firstOrNull ?? boards.first,
       );
@@ -451,6 +451,52 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       final buttons = await _repository.getButtonsForPage(button.pageId);
       state = state.copyWith(currentPageButtons: buttons);
     }
+  }
+
+  /// Move o botão para a posição (arrastar e soltar no modo edição). Se já
+  /// houver um botão lá, os dois trocam de lugar.
+  Future<void> moveButton(
+    BoardButton button, {
+    required int subPageIndex,
+    required int row,
+    required int col,
+  }) async {
+    if (!_canEdit) return;
+    if (button.subPageIndex == subPageIndex &&
+        button.row == row &&
+        button.col == col) {
+      return;
+    }
+    final now = DateTime.now();
+    final other = state.currentPageButtons
+        .where(
+          (b) =>
+              b.id != button.id &&
+              b.subPageIndex == subPageIndex &&
+              b.row == row &&
+              b.col == col,
+        )
+        .firstOrNull;
+    await _repository.saveButton(
+      button.copyWith(
+        subPageIndex: subPageIndex,
+        row: row,
+        col: col,
+        updatedAt: now,
+      ),
+    );
+    if (other != null) {
+      await _repository.saveButton(
+        other.copyWith(
+          subPageIndex: button.subPageIndex,
+          row: button.row,
+          col: button.col,
+          updatedAt: now,
+        ),
+      );
+    }
+    final buttons = await _repository.getButtonsForPage(button.pageId);
+    state = state.copyWith(currentPageButtons: buttons);
   }
 
   Future<void> deleteButton(String buttonId) async {

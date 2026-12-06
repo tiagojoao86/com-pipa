@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/platform.dart';
+
 import '../../../../../features/sharing/providers/sharing_providers.dart';
 import '../../../providers/player_providers.dart';
 import 'settings_drawer.dart';
@@ -188,21 +190,23 @@ class _PageSettingsTabState extends ConsumerState<PageSettingsTab> {
           ),
         ),
         ],
-        // ─── Exportar página
-        sectionHeader('Compartilhar'),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: FilledButton.icon(
-            icon: const Icon(Icons.upload, size: 18),
-            label: const Text('Exportar esta página'),
-            onPressed: _exporting ? null : _exportPage,
+        // ─── Exportar página (no portal, o .pipa sai pela lista de pranchas)
+        if (!kInPortal) ...[
+          sectionHeader('Compartilhar'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: FilledButton.icon(
+              icon: const Icon(Icons.upload, size: 18),
+              label: const Text('Exportar esta página'),
+              onPressed: _exporting ? null : _exportPage,
+            ),
           ),
-        ),
-        if (_exporting)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: LinearProgressIndicator(),
-          ),
+          if (_exporting)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: LinearProgressIndicator(),
+            ),
+        ],
         const SizedBox(height: 24),
       ],
     );

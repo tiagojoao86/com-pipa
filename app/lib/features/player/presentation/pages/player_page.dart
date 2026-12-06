@@ -148,7 +148,7 @@ class _EditModeBar extends StatelessWidget {
             child: Text(
               hasSelection
                   ? '$selectedCount ${selectedCount == 1 ? 'botão selecionado' : 'botões selecionados'}'
-                  : 'Toque para editar • Pressione longo para selecionar múltiplos',
+                  : 'Toque para editar • Arraste para mudar de lugar • Pressione longo para selecionar vários',
               style: TextStyle(
                 fontSize: 12,
                 color: hasSelection

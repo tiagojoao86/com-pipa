@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/services/lock_service.dart';
+import '../../../../../core/platform.dart';
 import 'board_settings_tab.dart';
 import 'page_settings_tab.dart';
 import 'pin_pad.dart';
@@ -98,37 +99,33 @@ class _SettingsDrawerState extends ConsumerState<_SettingsDrawer> {
   }
 
   Widget _buildTabs(BuildContext context) {
+    // No portal, conta, PIN e sync ficam com o próprio portal
+    final tabs = [
+      ('PRANCHA', const BoardSettingsTab()),
+      ('PÁGINA', const PageSettingsTab()),
+      ('VOZ', const TtsSettingsTab()),
+      if (!kInPortal) ...[
+        ('SYNC', const SyncSettingsTab()),
+        ('USUÁRIO', const UserSettingsTab()),
+      ],
+    ];
     return DefaultTabController(
-      length: 5,
+      length: tabs.length,
       child: Column(
         children: [
           _handle,
           TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.center,
-            tabs: const [
-              Tab(text: 'PRANCHA'),
-              Tab(text: 'PÁGINA'),
-              Tab(text: 'VOZ'),
-              Tab(text: 'SYNC'),
-              Tab(text: 'USUÁRIO'),
-            ],
+            tabs: [for (final (label, _) in tabs) Tab(text: label)],
             labelColor: Theme.of(context).colorScheme.primary,
             unselectedLabelColor: Colors.grey.shade600,
             indicatorColor: Theme.of(context).colorScheme.primary,
             dividerColor: Colors.transparent,
           ),
           const Divider(height: 1),
-          const Expanded(
-            child: TabBarView(
-              children: [
-                BoardSettingsTab(),
-                PageSettingsTab(),
-                TtsSettingsTab(),
-                SyncSettingsTab(),
-                UserSettingsTab(),
-              ],
-            ),
+          Expanded(
+            child: TabBarView(children: [for (final (_, tab) in tabs) tab]),
           ),
         ],
       ),

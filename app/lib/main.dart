@@ -13,6 +13,7 @@ import 'core/images/image_providers.dart';
 import 'core/images/user_image_store.dart';
 import 'core/network/network_providers.dart';
 import 'core/network/token_store.dart';
+import 'core/platform.dart';
 import 'core/web/portal_session.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/board/board_providers.dart';
@@ -24,16 +25,17 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   final tokens = TokenStore();
-  if (kIsWeb) {
+  if (kInPortal) {
     // Dentro do portal: entra com a sessão de quem está logado nele
     final portal = await sessionFromPortal(kApiUrl);
-    if (portal != null) {
-      await tokens.save(portal.session);
-      await prefs.setString('device_nickname', portal.nickname);
-      await prefs.remove('guest_mode');
-    } else {
-      await tokens.clear();
+    if (portal == null) {
+      runApp(const PortalSessionMissing());
+      return;
     }
+    await tokens.save(portal.session);
+    await prefs.setString('device_nickname', portal.nickname);
+    await prefs.remove('guest_mode');
+    portalAccountId = portal.session.userId;
   } else {
     await tokens.load();
   }
@@ -82,4 +84,29 @@ void main() async {
   runApp(
     UncontrolledProviderScope(container: container, child: const PipaApp()),
   );
+}
+
+/// Portal sem sessão (expirou ou saiu em outra aba): o login é pelo portal.
+class PortalSessionMissing extends StatelessWidget {
+  const PortalSessionMissing({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Sua sessão no portal terminou. Entre de novo no portal e '
+              'abra a prancha outra vez.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

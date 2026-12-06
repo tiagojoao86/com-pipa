@@ -8,6 +8,7 @@ import 'tables/pages_table.dart';
 import 'tables/pictograms_table.dart';
 import 'tables/sidebar_buttons_table.dart';
 import 'tables/sync_tables.dart';
+import '../platform.dart';
 
 part 'app_database.g.dart';
 
@@ -90,7 +91,8 @@ class AppDatabase extends _$AppDatabase {
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
-      name: 'pipa_db',
+      // No portal, um banco por conta (ver portalAccountId)
+      name: portalAccountId == null ? 'pipa_db' : 'pipa_db_$portalAccountId',
       // Versão web: SQLite em WebAssembly, num worker (arquivos em app/web/)
       web: DriftWebOptions(
         sqlite3Wasm: Uri.parse('sqlite3.wasm'),

@@ -9,4 +9,5 @@ dart compile js -O4 -o web/drift_worker.js tool/drift_worker.dart
 rm -f web/drift_worker.js.deps web/drift_worker.js.map
 
 # --no-web-resources-cdn: CanvasKit servido pelo nginx (sem gstatic.com, CSP restrita)
-flutter build web --release --base-href /app/ --no-web-resources-cdn --no-wasm-dry-run
+flutter build web --release --base-href /app/ --no-web-resources-cdn --no-wasm-dry-run \
+  --dart-define=PIPA_PORTAL=true
