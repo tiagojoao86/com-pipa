@@ -1,46 +1,38 @@
 :host {
   display: block;
-  max-width: 560px;
+  max-width: 600px;
 }
 
 h1 {
-  margin: 0 0 4px;
-  font: var(--mat-sys-headline-medium);
+  margin-bottom: 8px;
 }
 
 .hint {
   margin: 0 0 24px;
-  color: var(--mat-sys-on-surface-variant);
+  font-size: 17px;
+  color: var(--va-texto-2);
 }
 
 form {
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 16px;
-  background: var(--mat-sys-surface);
+  gap: 4px;
 }
 
 .readonly-email {
   margin-bottom: 20px;
 }
 
-.error {
+.va-notice {
   margin: 0 0 16px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 8px;
+  margin-top: 12px;
 
-  button {
-    min-width: 120px;
-    height: 44px;
+  .va-btn {
+    min-width: 140px;
   }
 }

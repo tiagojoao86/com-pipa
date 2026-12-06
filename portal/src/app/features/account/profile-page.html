@@ -1,9 +1,9 @@
-<h1>Meus dados</h1>
+<h1 class="va-page-title">Meus dados</h1>
 <p class="hint">Conta criada em {{ auth.user()?.createdAt | date: 'dd/MM/yyyy' }}.</p>
 
-<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+<form class="va-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
   @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    <p class="va-notice error" role="alert">{{ message }}</p>
   }
 
   <mat-form-field subscriptSizing="dynamic" class="readonly-email">
@@ -30,7 +30,7 @@
   </mat-form-field>
 
   <div class="actions">
-    <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">
+    <button class="va-btn primary" type="submit" [disabled]="saving() || form.pristine">
       @if (saving()) {
         <mat-spinner diameter="20" />
       } @else {

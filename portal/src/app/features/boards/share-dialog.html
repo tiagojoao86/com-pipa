@@ -1,79 +1,113 @@
-<h2 mat-dialog-title>Compartilhar "{{ data.board.title }}"</h2>
+<div class="head">
+  <div class="head-text">
+    <p class="eyebrow">Compartilhar</p>
+    <h2 mat-dialog-title>{{ data.board.title }}</h2>
+  </div>
+  <button type="button" class="va-round filled" aria-label="Fechar" (click)="close()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
 <mat-dialog-content>
   <form class="add" [formGroup]="form" #formDir="ngForm" (ngSubmit)="add(formDir)" novalidate>
-    <mat-form-field class="email">
-      <mat-label>E-mail da pessoa</mat-label>
-      <input matInput type="email" formControlName="email" autocomplete="off" />
-      @if (form.controls.email.hasError('email')) {
-        <mat-error>E-mail inválido.</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field class="role">
-      <mat-label>Permissão</mat-label>
-      <mat-select formControlName="role">
-        @for (role of roles; track role.value) {
-          <mat-option [value]="role.value">{{ role.label }}</mat-option>
+    <label class="add-label" for="share-email">Adicionar pessoa pelo e-mail</label>
+    <div class="add-row">
+      <mat-form-field class="email" subscriptSizing="dynamic">
+        <mat-label>E-mail</mat-label>
+        <input id="share-email" matInput type="email" formControlName="email" autocomplete="off" />
+        @if (form.controls.email.hasError('email')) {
+          <mat-error>E-mail inválido.</mat-error>
         }
-      </mat-select>
-    </mat-form-field>
+      </mat-form-field>
 
-    <button mat-flat-button type="submit" class="add-button" [disabled]="saving()">
-      @if (saving()) {
-        <mat-spinner diameter="20" />
-      } @else {
-        Adicionar
-      }
-    </button>
+      <mat-form-field class="role" subscriptSizing="dynamic">
+        <mat-label>Permissão</mat-label>
+        <mat-select formControlName="role">
+          @for (role of roles; track role.value) {
+            <mat-option [value]="role.value">{{ role.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button type="submit" class="va-btn primary" [disabled]="saving()">
+        @if (saving()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Adicionar
+        }
+      </button>
+    </div>
+    <p class="hint">
+      Se a pessoa ainda não tiver conta, ela recebe a prancha assim que se cadastrar com esse
+      e-mail.
+    </p>
   </form>
 
-  <p class="hint">
-    <strong>Editor</strong> usa e edita a prancha. <strong>Leitor</strong> só usa e visualiza.
-    Se a pessoa ainda não tiver conta, a prancha aparece para ela assim que se cadastrar com este
-    e-mail.
-  </p>
-
   @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    <p class="va-notice error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      {{ message }}
+    </p>
   }
 
-  <h3>Pessoas com acesso</h3>
-  @if (loading()) {
-    <mat-spinner diameter="28" />
-  } @else if (members().length === 0) {
-    <p class="empty">Ainda não compartilhada com ninguém.</p>
-  } @else {
-    <ul class="members">
-      @for (member of members(); track member.id) {
-        <li>
-          <mat-icon class="person">account_circle</mat-icon>
-          <span class="member-email">{{ member.email }}</span>
-          <mat-form-field class="member-role" subscriptSizing="dynamic">
-            <mat-select
-              [value]="member.role"
-              (selectionChange)="changeRole(member, $event.value)"
-              [attr.aria-label]="'Permissão de ' + member.email"
-            >
-              @for (role of roles; track role.value) {
-                <mat-option [value]="role.value">{{ role.label }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <button
-            mat-icon-button
-            (click)="remove(member)"
-            matTooltip="Remover acesso"
-            [attr.aria-label]="'Remover acesso de ' + member.email"
+  <h3>Quem tem acesso</h3>
+  <ul class="people">
+    <li>
+      <span class="va-avatar avatar" aria-hidden="true">{{ ownerInitial() }}</span>
+      <div class="who">
+        <strong>{{ ownerName() }} (você)</strong>
+        <span>{{ auth.user()?.email }}</span>
+      </div>
+      <span class="va-chip owner">Dono</span>
+    </li>
+
+    @if (loading()) {
+      <li><mat-spinner diameter="28" /></li>
+    }
+    @for (member of members(); track member.id) {
+      <li>
+        <span
+          class="va-avatar avatar"
+          [style.background]="avatarColor(member.email)"
+          aria-hidden="true"
+          >{{ member.email.charAt(0).toUpperCase() }}</span
+        >
+        <div class="who">
+          <strong>{{ member.email }}</strong>
+        </div>
+        <mat-form-field class="member-role" subscriptSizing="dynamic">
+          <mat-select
+            [value]="member.role"
+            (selectionChange)="changeRole(member, $event.value)"
+            [attr.aria-label]="'Permissão de ' + member.email"
           >
-            <mat-icon>person_remove</mat-icon>
-          </button>
-        </li>
-      }
-    </ul>
-  }
+            @for (role of roles; track role.value) {
+              <mat-option [value]="role.value">{{ role.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button
+          type="button"
+          class="va-round remove"
+          (click)="remove(member)"
+          matTooltip="Remover acesso"
+          [attr.aria-label]="'Remover acesso de ' + member.email"
+        >
+          <mat-icon>person_remove</mat-icon>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <p class="va-notice help">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    <span>
+      <strong>Pode editar:</strong> muda páginas e botões. <strong>Só visualizar:</strong> usa no
+      tablet e pode fazer uma cópia, mas não altera a sua.
+    </span>
+  </p>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button (click)="close()">Concluir</button>
+  <button type="button" class="va-btn dark" (click)="close()">Concluído</button>
 </mat-dialog-actions>

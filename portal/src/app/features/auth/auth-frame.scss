@@ -1,0 +1,158 @@
+.va-auth {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: var(--va-creme);
+}
+
+.va-auth-panel {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 520px;
+  min-height: 100vh;
+  padding: 40px;
+  box-sizing: border-box;
+  background: var(--va-nevoa) url('/brand/pattern-nevoa.jpg') center / 900px auto;
+}
+
+.va-auth-pitch {
+  max-width: 520px;
+  padding: 36px;
+  border-radius: 28px;
+  background: var(--va-creme);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 17px;
+  }
+
+  .mat-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--va-mare);
+    color: var(--mat-sys-on-primary);
+    font-size: 18px;
+    line-height: 26px;
+    text-align: center;
+  }
+}
+
+.va-auth-eyebrow {
+  margin: 0;
+  font: 700 28px/1 var(--va-font-mao);
+  color: var(--va-terracota-texto);
+}
+
+.va-auth-claim {
+  margin: 8px 0 0;
+  font: 700 40px/1.1 var(--va-font-titulo);
+}
+
+.va-auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 520px;
+  padding: 48px 24px;
+  box-sizing: border-box;
+}
+
+.va-auth-column {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 440px;
+
+  h1 {
+    margin: 0;
+    font: 700 40px/1.1 var(--va-font-titulo);
+  }
+
+  .va-auth-lead {
+    margin: 8px 0 0;
+    font-size: 17px;
+    color: var(--va-texto-2);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    --mat-form-field-container-height: 52px;
+  }
+
+  .va-btn {
+    width: 100%;
+  }
+
+  .va-auth-submit {
+    min-height: 54px;
+    margin-top: 8px;
+  }
+
+  .va-auth-switch {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--va-borda);
+    text-align: center;
+    color: var(--va-texto-2);
+
+    .va-btn {
+      min-height: 50px;
+    }
+  }
+}
+
+.va-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  img {
+    display: block;
+    height: 72px;
+    width: auto;
+  }
+}
+
+.va-auth-divider {
+  width: 1px;
+  height: 44px;
+  background: var(--va-borda-forte);
+}
+
+.va-auth-name {
+  font: 700 28px/1 var(--va-font-titulo);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1080px) {
+  .va-auth-panel {
+    min-height: 240px;
+    padding: 24px;
+  }
+
+  .va-auth-pitch {
+    padding: 24px;
+  }
+
+  .va-auth-claim {
+    font-size: 28px;
+  }
+}

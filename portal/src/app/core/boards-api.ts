@@ -27,6 +27,22 @@ export class BoardsApi {
     return this.http.delete<void>(`/api/v1/boards/${boardId}/members/${memberId}`);
   }
 
+  duplicate(boardId: string, title?: string) {
+    return this.http.post<BoardSummary>(
+      `/api/v1/boards/${boardId}/duplicate`,
+      title ? { title } : null,
+    );
+  }
+
+  delete(boardId: string) {
+    return this.http.delete<void>(`/api/v1/boards/${boardId}`);
+  }
+
+  /** Conteúdo completo (usado pela página da prancha). */
+  content(boardId: string) {
+    return this.http.get<{ board: { id: string; title: string } }>(`/api/v1/boards/${boardId}`);
+  }
+
   leave(boardId: string) {
     return this.http.delete<void>(`/api/v1/boards/${boardId}/members/me`);
   }

@@ -8,12 +8,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 
 import { errorMessage } from '../../core/api-error';
+import { AuthFrame } from './auth-frame';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login-page',
   imports: [
     ReactiveFormsModule,
+    AuthFrame,
     RouterLink,
     MatFormFieldModule,
     MatInputModule,
@@ -22,7 +24,6 @@ import { AuthService } from '../../core/auth.service';
     MatProgressSpinnerModule,
   ],
   templateUrl: './login-page.html',
-  styleUrl: './auth-card.scss',
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);

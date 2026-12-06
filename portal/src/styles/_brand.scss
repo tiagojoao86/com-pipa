@@ -1,0 +1,36 @@
+// Tokens da marca Vila Azul (docs/PORTAL_REDESIGN.md). Componentes usam estas
+// variáveis em vez de hex soltos.
+:root {
+  // Paleta do manual
+  --va-marinho: #1a3346; // texto principal, chips escuros
+  --va-mare: #235d80; // ação principal (botões, links)
+  --va-terracota: #cb7042; // detalhes e ilustrações (NÃO usar como texto nem como fundo de texto branco)
+  --va-nevoa: #96b7c6;
+  --va-argila: #d2af99;
+  --va-oliva: #7d8537;
+  --va-creme: #f7f0dc; // fundo da página
+
+  // Derivadas (contraste conferido sobre creme)
+  --va-terracota-texto: #a4532b; // texto terracota (eyebrows, Caveat)
+  --va-terracota-escuro: #8a4421; // "Sair", remover, chip de leitor
+  --va-texto-2: #4a5b68; // texto secundário
+  --va-superficie: #fbf7ec; // cartões, header, diálogos, menus
+  --va-superficie-topo: #f1e8d0; // topo dos cartões de prancha
+  --va-trilho: #efe5cb; // fundo do filtro segmentado, chip "Só você"
+  --va-borda: #e6dbc0; // bordas suaves
+  --va-borda-forte: #d9cba8; // borda da busca, botões redondos
+  --va-borda-campo: #b9ac8c; // borda de campos de formulário
+  --va-nevoa-claro: #e3edf1; // avisos, item ativo do menu, chip "Compartilhada"
+  --va-nevoa-texto: #1b4a66; // texto sobre névoa claro
+  --va-argila-claro: #f3e2d6; // chip "Você é leitor"
+  --va-oliva-claro: #e8ead3; // chip "Você é editor"
+  --va-oliva-texto: #545a1f;
+  --va-chip-texto: #3b4a55; // chip "Só você"
+
+  --va-font-titulo: 'Zilla Slab', Georgia, serif;
+  --va-font-texto: 'Barlow', system-ui, sans-serif;
+  --va-font-mao: 'Caveat', cursive;
+
+  --va-raio-cartao: 20px;
+  --va-raio-campo: 14px;
+}

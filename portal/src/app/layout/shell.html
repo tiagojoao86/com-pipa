@@ -1,27 +1,36 @@
-<mat-toolbar class="topbar">
-  <a routerLink="/pranchas" class="brand" aria-label="PIPA — início">PIPA</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/pranchas" class="brand" aria-label="Portal CAA — início">
+      <img src="brand/vila-azul-logo.png" alt="Vila Azul" height="44" />
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-name">CAA</span>
+    </a>
 
-  <nav class="nav">
-    <a mat-button routerLink="/pranchas" routerLinkActive="active">Pranchas</a>
-  </nav>
+    <nav class="nav" aria-label="Principal">
+      <a routerLink="/pranchas" routerLinkActive="active" ariaCurrentWhenActive="page">Pranchas</a>
+    </nav>
 
-  <span class="spacer"></span>
+    <span class="spacer"></span>
 
-  <button
-    mat-button
-    class="user-button"
-    [matMenuTriggerFor]="userMenu"
-    aria-label="Menu da conta"
-  >
-    <span class="avatar" aria-hidden="true">{{ initial() }}</span>
-    <span class="user-name">{{ auth.displayName() }}</span>
-    <mat-icon iconPositionEnd>expand_more</mat-icon>
-  </button>
+    <button
+      type="button"
+      class="account-button"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Menu da conta"
+    >
+      <span class="va-avatar" aria-hidden="true">{{ initial() }}</span>
+      <span class="user-name">{{ auth.displayName() }}</span>
+      <mat-icon class="chevron" aria-hidden="true">expand_more</mat-icon>
+    </button>
+  </div>
 
-  <mat-menu #userMenu="matMenu" xPosition="before">
+  <mat-menu #userMenu="matMenu" xPosition="before" class="va-account-menu">
     <div class="menu-header" (click)="$event.stopPropagation()">
-      <strong>{{ auth.user()?.name || auth.displayName() }}</strong>
-      <span>{{ auth.user()?.email }}</span>
+      <span class="va-avatar va-avatar-lg" aria-hidden="true">{{ initial() }}</span>
+      <div class="menu-who">
+        <strong>{{ auth.user()?.name || auth.displayName() }}</strong>
+        <span>{{ auth.user()?.email }}</span>
+      </div>
     </div>
     <mat-divider />
     <a mat-menu-item routerLink="/conta">
@@ -33,12 +42,12 @@
       <span>Trocar senha</span>
     </a>
     <mat-divider />
-    <button mat-menu-item (click)="logout()">
+    <button mat-menu-item class="menu-danger" (click)="logout()">
       <mat-icon>logout</mat-icon>
       <span>Sair</span>
     </button>
   </mat-menu>
-</mat-toolbar>
+</header>
 
 <main class="content">
   <router-outlet />

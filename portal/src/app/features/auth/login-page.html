@@ -1,13 +1,20 @@
-<section class="card">
-  <p class="brand">PIPA</p>
-  <h1>Entrar</h1>
-  <p class="hint">Use o mesmo e-mail e senha do app PIPA.</p>
+<app-auth-frame eyebrow="que bom te ver por aqui">
+  <div>
+    <h1>Entrar</h1>
+    <p class="va-auth-lead">Use o mesmo e-mail e senha do app CAA.</p>
+  </div>
 
   @if (expirou()) {
-    <p class="info" role="status">Sua sessão expirou. Entre novamente.</p>
+    <p class="va-notice" role="status">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      Sua sessão expirou. Entre de novo para continuar.
+    </p>
   }
   @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    <p class="va-notice error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      {{ message }}
+    </p>
   }
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -43,7 +50,9 @@
       }
     </mat-form-field>
 
-    <button mat-flat-button type="submit" [disabled]="loading()">
+    <!-- "Esqueci a senha" entra aqui na F6 (a rota ainda não existe) -->
+
+    <button class="va-btn primary va-auth-submit" type="submit" [disabled]="loading()">
       @if (loading()) {
         <mat-spinner diameter="20" />
       } @else {
@@ -52,5 +61,8 @@
     </button>
   </form>
 
-  <p class="switch">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
-</section>
+  <div class="va-auth-switch">
+    <span>Ainda não tem conta?</span>
+    <a class="va-btn outline" routerLink="/cadastro">Criar conta</a>
+  </div>
+</app-auth-frame>

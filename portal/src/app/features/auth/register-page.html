@@ -1,10 +1,14 @@
-<section class="card">
-  <p class="brand">PIPA</p>
-  <h1>Criar conta</h1>
-  <p class="hint">A mesma conta serve para o app e para o portal.</p>
+<app-auth-frame eyebrow="boas-vindas!">
+  <div>
+    <h1>Criar conta</h1>
+    <p class="va-auth-lead">A mesma conta serve para o app e para o portal.</p>
+  </div>
 
   @if (error(); as message) {
-    <p class="error" role="alert">{{ message }}</p>
+    <p class="va-notice error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      {{ message }}
+    </p>
   }
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -42,10 +46,10 @@
       }
     </mat-form-field>
     @if (form.hasError('mismatch') && form.controls.confirm.touched) {
-      <p class="error" role="alert">As senhas não conferem.</p>
+      <p class="va-notice error" role="alert">As senhas não conferem.</p>
     }
 
-    <button mat-flat-button type="submit" [disabled]="loading()">
+    <button class="va-btn primary va-auth-submit" type="submit" [disabled]="loading()">
       @if (loading()) {
         <mat-spinner diameter="20" />
       } @else {
@@ -54,5 +58,8 @@
     </button>
   </form>
 
-  <p class="switch">Já tem conta? <a routerLink="/entrar">Entrar</a></p>
-</section>
+  <div class="va-auth-switch">
+    <span>Já tem conta?</span>
+    <a class="va-btn outline" routerLink="/entrar">Entrar</a>
+  </div>
+</app-auth-frame>

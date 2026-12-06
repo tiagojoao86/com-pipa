@@ -1,6 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { firstValueFrom } from 'rxjs';
 
 import { errorMessage } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import { BoardsApi } from '../../core/boards-api';
 import { BoardSummary, Member, MemberRole } from '../../core/models';
 
@@ -24,7 +24,6 @@ export interface ShareDialogData {
   imports: [
     ReactiveFormsModule,
     MatDialogModule,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -40,10 +39,19 @@ export class ShareDialog implements OnInit {
   private readonly api = inject(BoardsApi);
   private readonly dialogRef = inject<MatDialogRef<ShareDialog, boolean>>(MatDialogRef);
 
-  protected readonly roles: { value: MemberRole; label: string; hint: string }[] = [
-    { value: 'EDITOR', label: 'Editor', hint: 'Usa e edita a prancha' },
-    { value: 'VIEWER', label: 'Leitor', hint: 'Só usa e visualiza' },
+  protected readonly auth = inject(AuthService);
+
+  /** Rótulos só deste diálogo; a lista continua com editor/leitor. */
+  protected readonly roles: { value: MemberRole; label: string }[] = [
+    { value: 'EDITOR', label: 'Pode editar' },
+    { value: 'VIEWER', label: 'Só visualizar' },
   ];
+
+  /** Só o dono abre este diálogo: a primeira linha é a conta logada. */
+  protected readonly ownerName = computed(
+    () => this.auth.user()?.name || this.auth.displayName(),
+  );
+  protected readonly ownerInitial = computed(() => this.ownerName().charAt(0).toUpperCase());
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -54,6 +62,23 @@ export class ShareDialog implements OnInit {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   private changed = false;
+
+  constructor() {
+    // Esc e clique fora fecham como "Concluído" (avisando se algo mudou)
+    this.dialogRef.disableClose = true;
+    this.dialogRef.backdropClick().subscribe(() => this.close());
+    this.dialogRef.keydownEvents().subscribe((event) => {
+      if (event.key === 'Escape') this.close();
+    });
+  }
+
+  /** Cor do avatar por hash do e-mail; todas com contraste ≥ 4.5:1 para branco. */
+  protected avatarColor(email: string): string {
+    const colors = ['var(--va-mare)', 'var(--va-oliva-texto)', 'var(--va-terracota-texto)'];
+    let hash = 0;
+    for (const ch of email) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+    return colors[Math.abs(hash) % colors.length];
+  }
 
   async ngOnInit(): Promise<void> {
     try {

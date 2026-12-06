@@ -30,6 +30,13 @@
               }
             ],
             "styles": [
+              "@fontsource/zilla-slab/latin-500.css",
+              "@fontsource/zilla-slab/latin-600.css",
+              "@fontsource/zilla-slab/latin-700.css",
+              "@fontsource/barlow/latin-400.css",
+              "@fontsource/barlow/latin-500.css",
+              "@fontsource/barlow/latin-600.css",
+              "@fontsource/caveat/latin-700.css",
               "src/styles.scss"
             ]
           },

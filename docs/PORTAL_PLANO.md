@@ -316,7 +316,7 @@ Em todos os casos:
 | **F2** ✅ | Domínio de pranchas no backend: CRUD, membros, convites, duplicar, imagens, sync `changes`/`push`, `.pipa` | Feito em 2026-11-30 — `.pipa` gerado no servidor validado com a biblioteca de criptografia do app (Dart). Contrato do sync em `PORTAL_DESENVOLVIMENTO.md` |
 | **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
 | **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
-| **F4** | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal |
+| **F4** | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. **Adiantado no redesenho (2026-12-06, `PORTAL_REDESIGN.md`):** marca Vila Azul/CAA, duplicar, baixar `.pipa`, excluir e rota `pranchas/:id` provisória. Falta a visualização |
 | **F5** | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa |
 | **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |
 | **F7** | Migrar dados do Supabase e desligá-lo | — |

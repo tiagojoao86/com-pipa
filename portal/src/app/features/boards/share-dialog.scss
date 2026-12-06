@@ -1,72 +1,150 @@
-.add {
+.head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
   align-items: flex-start;
-  padding-top: 8px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
+.head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font: 600 14px/1.2 var(--va-font-texto);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--va-terracota-texto);
+}
+
+h2[mat-dialog-title] {
+  margin: 0;
+  font: 700 32px/1.15 var(--va-font-titulo);
+  color: var(--va-marinho);
+  overflow-wrap: anywhere;
+
+  &::before {
+    display: none;
+  }
+}
+
+.add-label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--va-marinho);
+}
+
+.add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+// O e-mail fica com todo o espaço que sobra; permissão e botão têm largura fixa
 .email {
-  flex: 1 1 220px;
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 .role {
-  flex: 0 0 130px;
+  flex: 0 0 170px;
 }
 
-.add-button {
-  height: 56px;
-  min-width: 112px;
+.add-row .va-btn {
+  flex: none;
 }
 
 .hint {
-  margin: 0 0 16px;
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
-}
-
-.error {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
+  margin: 10px 0 20px;
+  font-size: 14px;
+  color: var(--va-texto-2);
 }
 
 h3 {
-  margin: 8px 0;
-  font: var(--mat-sys-title-small);
+  margin: 8px 0 4px;
+  font: 600 20px/1.3 var(--va-font-titulo);
+  color: var(--va-marinho);
 }
 
-.empty {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.members {
-  margin: 0;
+.people {
+  margin: 0 0 20px;
   padding: 0;
   list-style: none;
 
   li {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    border-top: 1px solid var(--mat-sys-outline-variant);
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--va-borda);
   }
 }
 
-.person {
-  color: var(--mat-sys-on-surface-variant);
+.avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
 }
 
-.member-email {
+.who {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--va-marinho);
+
+  strong,
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  strong {
+    font-weight: 600;
+  }
+  span {
+    font-size: 14px;
+    color: var(--va-texto-2);
+  }
 }
 
 .member-role {
-  width: 120px;
+  width: 170px;
+  --mat-form-field-container-height: 44px;
+  --mat-form-field-container-vertical-padding: 10px;
+}
+
+.remove {
+  border-color: transparent;
+  color: var(--va-terracota-escuro);
+}
+
+.help {
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  h2[mat-dialog-title] {
+    font-size: 26px;
+  }
+
+  .people li {
+    flex-wrap: wrap;
+  }
+
+  .member-role {
+    flex: 1 1 140px;
+  }
+
+  // E-mail na linha inteira; permissão e botão embaixo
+  .email {
+    flex-basis: 100%;
+  }
+
+  .role {
+    flex: 1 1 150px;
+  }
 }

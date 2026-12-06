@@ -1,38 +1,349 @@
-
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Tema do portal: marca Vila Azul sobre Angular Material (M3).
+// Tokens em styles/_brand.scss; plano em docs/PORTAL_REDESIGN.md.
+// Fontes self-hosted (@fontsource) entram pelo angular.json.
 @use '@angular/material' as mat;
+@use 'styles/brand';
 
 html {
   height: 100%;
-  @include mat.theme((
-    color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
-    density: 0,
-  ));
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: var(--va-font-texto),
+        brand-family: var(--va-font-titulo),
+      ),
+      density: 0,
+    )
+  );
+
+  // Cores de sistema da marca (error continua o do Material)
+  @include mat.theme-overrides(
+    (
+      primary: #235d80,
+      on-primary: #fff,
+      primary-container: #e3edf1,
+      on-primary-container: #1b4a66,
+      secondary-container: #e3edf1,
+      on-secondary-container: #1a3346,
+      surface: #f7f0dc,
+      on-surface: #1a3346,
+      on-surface-variant: #4a5b68,
+      surface-container-lowest: #fff,
+      surface-container-low: #fbf7ec,
+      surface-container: #fbf7ec,
+      surface-container-high: #efe5cb,
+      outline: #b9ac8c,
+      outline-variant: #e6dbc0,
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-height: 48px,
+      filled-container-shape: 999px,
+      outlined-container-height: 48px,
+      outlined-container-shape: 999px,
+      text-container-shape: 999px,
+      protected-container-shape: 999px,
+      tonal-container-shape: 999px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--va-raio-campo),
+      outlined-outline-color: var(--va-borda-campo),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: 28px,
+      container-color: var(--va-superficie),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: 20px,
+      container-color: var(--va-superficie),
+    )
+  );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
+  background-color: var(--va-creme);
+  color: var(--va-marinho);
+  font: 400 16px/1.5 var(--va-font-texto);
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
+
+h1,
+h2,
+h3 {
+  font-family: var(--va-font-titulo);
+}
+
+// Foco visível em tudo que recebe teclado
+:focus-visible {
+  outline: 2px solid var(--va-mare);
+  outline-offset: 2px;
+}
+
+// Só para leitores de tela
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// ── Peças compartilhadas entre telas (fora dos componentes por causa do
+// budget de 6 kB por componente) ────────────────────────────────────────
+
+// Avatar redondo com inicial (header, menu da conta, compartilhar).
+// Terracota de texto: a terracota pura não dá contraste com letra branca.
+.va-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--va-terracota-texto);
+  color: #fff;
+  font: 700 16px/1 var(--va-font-titulo);
+}
+
+.va-avatar-lg {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+
+// Menu da conta
+.mat-mdc-menu-panel.va-account-menu {
+  width: 300px;
+  max-width: 300px;
+}
+
+.va-account-menu .mat-mdc-menu-item,
+.va-board-menu .mat-mdc-menu-item {
+  min-height: 48px;
+  margin: 0 8px;
+  border-radius: 12px;
+}
+
+.va-account-menu .menu-danger,
+.va-board-menu .menu-danger {
+  --mat-menu-item-label-text-color: var(--va-terracota-escuro);
+  --mat-menu-item-icon-color: var(--va-terracota-escuro);
+}
+
+// Botão destrutivo (diálogo de confirmação)
+.mat-mdc-unelevated-button.va-danger {
+  --mat-button-filled-container-color: var(--va-terracota-escuro);
+  --mat-button-filled-label-text-color: #fff;
+}
+
+// Chips de papel/compartilhamento
+.va-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 600 14px/1.4 var(--va-font-texto);
+  white-space: nowrap;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &.private {
+    background: var(--va-trilho);
+    color: var(--va-chip-texto);
+  }
+  &.shared {
+    background: var(--va-nevoa-claro);
+    color: var(--va-nevoa-texto);
+  }
+  &.editor {
+    background: var(--va-oliva-claro);
+    color: var(--va-oliva-texto);
+  }
+  &.viewer {
+    background: var(--va-argila-claro);
+    color: var(--va-terracota-escuro);
+  }
+  &.owner {
+    background: var(--va-marinho);
+    color: #fff;
+  }
+}
+
+// Botões em pílula da marca (sem mat-button, para controlar altura e cor)
+.va-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: 600 16px/1 var(--va-font-texto);
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &.primary {
+    background: var(--va-mare);
+    color: #fff;
+  }
+  &.dark {
+    background: var(--va-marinho);
+    color: #fff;
+  }
+  &.outline {
+    background: transparent;
+    border-color: var(--va-mare);
+    color: var(--va-mare);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+// Botão redondo só com ícone
+.va-round {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--va-borda-forte);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--va-marinho);
+  cursor: pointer;
+
+  &.lg {
+    width: 48px;
+    height: 48px;
+  }
+  &.mare {
+    border-color: var(--va-mare);
+    color: var(--va-mare);
+  }
+  &.filled {
+    border-color: transparent;
+    background: var(--va-trilho);
+  }
+}
+
+// Caixas de estado (carregando, erro, vazio, sem resultado)
+.va-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  border-radius: 24px;
+  background: var(--va-superficie);
+  border: 1px solid var(--va-borda);
+  text-align: center;
+  color: var(--va-texto-2);
+
+  h2 {
+    margin: 0;
+    font: 700 26px/1.2 var(--va-font-titulo);
+    color: var(--va-marinho);
+  }
+  p {
+    margin: 0;
+    max-width: 480px;
+  }
+  &.dashed {
+    border: 2px dashed var(--va-borda-forte);
+  }
+  .mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+}
+
+// Avisos (sessão expirada, erros de formulário, ajuda)
+.va-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--va-raio-campo);
+  background: var(--va-nevoa-claro);
+  color: var(--va-nevoa-texto);
+  font-size: 15px;
+
+  &.error {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+  .mat-icon {
+    flex: none;
+  }
+}
+
+// Título de página e cartão de formulário (Meus dados, Trocar senha)
+.va-page-title {
+  margin: 0 0 24px;
+  font: 700 40px/1.15 var(--va-font-titulo);
+}
+
+.va-card {
+  background: var(--va-superficie);
+  border: 1px solid var(--va-borda);
+  border-radius: var(--va-raio-cartao);
+  padding: 28px;
+}
+
+// Spinner dentro de botão preenchido
+.va-btn.primary .mat-mdc-progress-spinner,
+.va-btn.dark .mat-mdc-progress-spinner {
+  --mat-progress-spinner-active-indicator-color: #fff;
+}
+
+// Diálogos da marca (compartilhar): o espaçamento fica na superfície
+.va-dialog {
+  --mat-dialog-headline-padding: 0;
+  --mat-dialog-content-padding: 0;
+  --mat-dialog-with-actions-content-padding: 0;
+  --mat-dialog-actions-padding: 24px 0 0;
+
+  .mat-mdc-dialog-surface {
+    padding: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .va-dialog .mat-mdc-dialog-surface {
+    padding: 24px;
+  }
+}
+
+// Largura vem das opções do diálogo (o padrão do Material limita a 560px)
+.va-dialog {
+  --mat-dialog-container-max-width: calc(100vw - 32px);
+}

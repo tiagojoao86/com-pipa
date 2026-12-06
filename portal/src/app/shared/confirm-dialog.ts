@@ -6,6 +6,8 @@ export interface ConfirmDialogData {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Ação destrutiva (excluir, sair): botão em terracota escuro. */
+  danger?: boolean;
 }
 
 @Component({
@@ -16,7 +18,13 @@ export interface ConfirmDialogData {
     <mat-dialog-content>{{ data.message }}</mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button [mat-dialog-close]="false">Cancelar</button>
-      <button mat-flat-button [mat-dialog-close]="true">{{ data.confirmLabel }}</button>
+      <button
+        mat-flat-button
+        [class.va-danger]="data.danger"
+        [mat-dialog-close]="true"
+      >
+        {{ data.confirmLabel }}
+      </button>
     </mat-dialog-actions>
   `,
 })

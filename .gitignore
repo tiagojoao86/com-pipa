@@ -1,3 +1,6 @@
 test-output/
 *.png
 *.jpg
+# Marca do portal (versionada)
+!portal/public/brand/*.png
+!portal/public/brand/*.jpg
