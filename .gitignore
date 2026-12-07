@@ -4,6 +4,7 @@ test-output/
 # Marca do portal (versionada)
 !portal/public/brand/*.png
 !portal/public/brand/*.jpg
+!app/assets/brand/*.png
 # App web: ícones do Flutter versionados; worker do Drift é gerado por app/tool/build_web.sh
 !app/web/favicon.png
 !app/web/icons/*.png

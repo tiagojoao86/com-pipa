@@ -6,6 +6,7 @@ import '../../../../core/services/lock_service.dart';
 import '../../providers/player_providers.dart';
 import 'settings/pin_pad.dart';
 import 'settings/settings_drawer.dart';
+import '../../../../core/theme/brand.dart';
 
 class TopBar extends ConsumerStatefulWidget {
   const TopBar({super.key});
@@ -48,7 +49,7 @@ class _TopBarState extends ConsumerState<TopBar> {
     final notifier = ref.read(playerNotifierProvider.notifier);
 
     final barColor = isEditMode
-        ? Colors.orange.shade800
+        ? VilaAzul.terracotaTexto
         : Theme.of(context).colorScheme.primary;
     const onColor = Colors.white;
 

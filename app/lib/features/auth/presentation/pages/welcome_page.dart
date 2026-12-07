@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/brand.dart';
 import '../../providers/auth_providers.dart';
 
 class WelcomePage extends ConsumerWidget {
@@ -25,7 +26,7 @@ class WelcomePage extends ConsumerWidget {
                   Text(
                     'Comunicação que liberta',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.grey.shade600,
+                          color: VilaAzul.texto2,
                         ),
                     textAlign: TextAlign.center,
                   ),
@@ -72,27 +73,25 @@ class WelcomePage extends ConsumerWidget {
   }
 }
 
+/// Logo Vila Azul na versão colorida (para fundos claros, manual da marca)
+/// e o nome do produto, como no cabeçalho do portal.
 class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 96,
-          height: 96,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: const Icon(Icons.spatial_audio_off, color: Colors.white, size: 56),
+        Image.asset(
+          'assets/brand/vila-azul-logo.png',
+          width: 200,
+          semanticLabel: 'Vila Azul',
         ),
         const SizedBox(height: 20),
         Text(
-          'PIPA',
+          'CAA',
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 4,
-                color: Theme.of(context).colorScheme.primary,
+                color: VilaAzul.marinho,
               ),
         ),
       ],

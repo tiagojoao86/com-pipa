@@ -1,6 +1,6 @@
 # Plano — App Flutter dentro do portal (um só editor)
 
-**Versão:** 0.3 (W1, W2, W3 e W5 feitas em 2026-12-06; W4 aguarda o especialista)
+**Versão:** 0.4 (W1–W3 e W5 feitas; W4: tema feito, paleta dos botões aguarda o especialista)
 **Data:** 2026-12-06
 **Prova de conceito:** branches `poc/app-web` e `poc/app-web-portal`
 
@@ -73,14 +73,14 @@ Tudo no próprio app, então vale para o tablet também.
 4. ✅ **Atalhos no modo edição**: `Esc` cancela a seleção e, sem seleção, sai do modo edição; `Delete`/`Backspace` exclui os botões selecionados (com confirmação). O `Esc` também fecha a edição de um botão.
 
 ### W4 — Melhorias do app que valem para tablet e portal
-1. **Tema Vila Azul** no app (hoje é o azul padrão do Material).
-2. **Paleta de cores revista** com o especialista: hoje só tons claros, igual para fundo e borda. Bordas fortes ajudam a separar categorias (ex.: chave de cores por classe de palavra, comum em CAA).
-3. Voz: a escolha de voz no portal fica coberta pela aba Voz do app (guardada no navegador). Sai a pendência anotada na F4.
+1. ✅ **Tema Vila Azul no app** (2026-12-06), versão **"fundo claro · colorida"** do manual (`Manual_Vila_Azul.pdf`): fundo creme, ação em azul maré, texto em marinho; modo edição em terracota; seleção e arrastar em maré; aviso de edição em argila/terracota escuro. Fontes do manual empacotadas no app (licença OFL): **Barlow** nos textos e **Zilla Slab** nos títulos. Tela de boas-vindas com o **logo colorido original** e "CAA", como no portal. Paleta em `lib/core/theme/brand.dart` (as mesmas cores `--va-*` do portal). As cores das pranchas (páginas e botões) são conteúdo e não mudam.
+2. **Paleta de cores dos botões revista** com o especialista: hoje só tons claros, igual para fundo e borda. Bordas fortes ajudam a separar categorias (ex.: chave de cores por classe de palavra, comum em CAA). **Aguardando o especialista.**
+3. Voz: a escolha de voz no portal fica coberta pela aba Voz do app (guardada no navegador).
 
 ### W5 — Fechamento ✅ (2026-12-06)
 - ✅ Documentação: `PORTAL_PLANO.md` (F5 e API), `PORTAL_DESENVOLVIMENTO.md` (seção "App web dentro do portal": build, regras `kIsWeb`/`kInPortal`, cabeçalhos, teste de navegador) e este plano.
 - ✅ Testes: controlador do editor (`test/features/player/player_notifier_test.dart`: mover, trocar, entre sub-páginas, excluir vários) e teste de navegador versionado em `e2e/` (`npm run app-web`).
-- ✅ CSP de `/app/` revisada: `wasm-unsafe-eval` e estilos inline (exigências do Flutter), `blob:` só para ler a imagem escolhida, moldura só na mesma origem. **Pendência de privacidade:** o único acesso externo é `fonts.gstatic.com` (Roboto e fontes de reserva do Flutter). Empacotar a Roboto tira a maior parte; as fontes de reserva (caracteres que a Roboto não tem) continuariam vindo de lá. Avaliar antes da produção (F6).
+- ✅ CSP de `/app/` revisada: `wasm-unsafe-eval` e estilos inline (exigências do Flutter), `blob:` só para ler a imagem escolhida, moldura só na mesma origem. **Pendência de privacidade:** o único acesso externo é `fonts.gstatic.com`. Com o tema (W4) o app usa Barlow/Zilla Slab empacotadas, mas o motor do Flutter web ainda baixa a Roboto e a fonte de ícones de lá como reserva. Dá para hospedar essas fontes no nginx (opção `fontFallbackBaseUrl` do carregador do Flutter); fontes de reserva para emoji e outras escritas pesam mais. Decidir antes da produção (F6).
 
 ---
 

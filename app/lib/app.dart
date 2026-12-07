@@ -19,7 +19,7 @@ class PipaApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'PIPA',
+      title: 'CAA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: router,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../board/domain/entities/board_button.dart';
 import '../../providers/player_providers.dart';
 import '../../../../core/widgets/pictogram_image.dart';
+import '../../../../core/theme/brand.dart';
 
 class ActivityBar extends ConsumerWidget {
   const ActivityBar({super.key});
@@ -17,9 +18,9 @@ class ActivityBar extends ConsumerWidget {
     return Container(
       height: 80,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: VilaAzul.superficie,
         border: Border(
-          bottom: BorderSide(color: Colors.grey.shade300),
+          bottom: BorderSide(color: VilaAzul.borda),
         ),
       ),
       child: Row(
@@ -30,7 +31,7 @@ class ActivityBar extends ConsumerWidget {
                     child: Text(
                       'Toque nos botões para montar uma frase',
                       style: TextStyle(
-                        color: Colors.grey.shade400,
+                        color: VilaAzul.texto2,
                         fontSize: 13,
                       ),
                     ),
@@ -57,7 +58,7 @@ class ActivityBar extends ConsumerWidget {
           _ActionButton(
             icon: Icons.clear,
             label: 'Limpar',
-            color: Colors.red.shade400,
+            color: VilaAzul.terracotaEscuro,
             onTap: items.isEmpty ? null : notifier.clearActivityBar,
           ),
           const SizedBox(width: 4),
@@ -79,7 +80,7 @@ class _ActivityItem extends StatelessWidget {
       margin: const EdgeInsets.only(right: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: VilaAzul.borda),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Column(

@@ -43,7 +43,7 @@
   margin: 0 auto;
   border: 1px solid var(--va-borda-forte);
   border-radius: 16px;
-  background: #f8f9ff;
+  background: var(--va-creme);
 
   // Celular em pé: a moldura deitada ficaria baixa demais; usa a altura da tela
   @media (max-width: 600px) {

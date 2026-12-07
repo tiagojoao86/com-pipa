@@ -8,6 +8,7 @@ import '../../../board/domain/entities/board_button.dart';
 import 'board_button_widget.dart';
 import 'button_editor_sheet.dart';
 import 'sub_page_indicator.dart';
+import '../../../../core/theme/brand.dart';
 
 class BoardGrid extends ConsumerStatefulWidget {
   final int rows;
@@ -361,8 +362,8 @@ class _SubPage extends StatelessWidget {
                 child: Container(
                   margin: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withAlpha(30),
-                    border: Border.all(color: Colors.blue.shade600, width: 3),
+                    color: VilaAzul.mare.withAlpha(30),
+                    border: Border.all(color: VilaAzul.mare, width: 3),
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
@@ -470,15 +471,15 @@ class _EditableButton extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: Colors.blue.withAlpha(40),
-                  border: Border.all(color: Colors.blue.shade600, width: 2.5),
+                  color: VilaAzul.mare.withAlpha(40),
+                  border: Border.all(color: VilaAzul.mare, width: 2.5),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Align(
                   alignment: Alignment.topRight,
                   child: Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.check_circle, color: Colors.blue, size: 18),
+                    child: Icon(Icons.check_circle, color: VilaAzul.mare, size: 18),
                   ),
                 ),
               ),

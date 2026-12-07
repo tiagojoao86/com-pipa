@@ -9,6 +9,7 @@ import '../widgets/button_editor_sheet.dart';
 import '../widgets/sidebar_widget.dart';
 import '../widgets/settings/settings_drawer.dart' show confirmDelete;
 import '../widgets/top_bar.dart';
+import '../../../../core/theme/brand.dart';
 
 class PlayerPage extends ConsumerWidget {
   const PlayerPage({super.key});
@@ -173,13 +174,13 @@ class _EditModeBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: hasSelection
-            ? Colors.blue.shade50
-            : Colors.orange.shade50,
+            ? VilaAzul.nevoaClaro
+            : VilaAzul.argilaClaro,
         border: Border(
           bottom: BorderSide(
             color: hasSelection
-                ? Colors.blue.shade200
-                : Colors.orange.shade200,
+                ? VilaAzul.nevoa
+                : VilaAzul.argila,
           ),
         ),
       ),
@@ -189,8 +190,8 @@ class _EditModeBar extends StatelessWidget {
             hasSelection ? Icons.checklist : Icons.info_outline,
             size: 18,
             color: hasSelection
-                ? Colors.blue.shade700
-                : Colors.orange.shade800,
+                ? VilaAzul.mare
+                : VilaAzul.terracotaEscuro,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -201,8 +202,8 @@ class _EditModeBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 color: hasSelection
-                    ? Colors.blue.shade700
-                    : Colors.orange.shade900,
+                    ? VilaAzul.mare
+                    : VilaAzul.terracotaEscuro,
               ),
             ),
           ),
@@ -212,7 +213,7 @@ class _EditModeBar extends StatelessWidget {
               label: const Text('Editar lote'),
               onPressed: onBatchEdit,
               style: TextButton.styleFrom(
-                foregroundColor: Colors.blue.shade700,
+                foregroundColor: VilaAzul.mare,
                 visualDensity: VisualDensity.compact,
               ),
             ),
