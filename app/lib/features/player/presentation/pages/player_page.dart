@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/player_state.dart';
@@ -6,6 +7,7 @@ import '../widgets/activity_bar.dart';
 import '../widgets/board_grid.dart';
 import '../widgets/button_editor_sheet.dart';
 import '../widgets/sidebar_widget.dart';
+import '../widgets/settings/settings_drawer.dart' show confirmDelete;
 import '../widgets/top_bar.dart';
 
 class PlayerPage extends ConsumerWidget {
@@ -34,13 +36,60 @@ class PlayerPage extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            const TopBar(),
-            Expanded(child: _PlayerContent(playerState: playerState)),
-          ],
+        child: _EditShortcuts(
+          child: Column(
+            children: [
+              const TopBar(),
+              Expanded(child: _PlayerContent(playerState: playerState)),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+// ─── Atalhos de teclado no modo edição (computador, teclado no tablet) ──────
+
+/// Esc: cancela a seleção ou, sem seleção, sai do modo edição.
+/// Delete/Backspace: exclui os botões selecionados (com confirmação).
+class _EditShortcuts extends ConsumerWidget {
+  final Widget child;
+  const _EditShortcuts({required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(playerNotifierProvider.notifier);
+
+    Future<void> deleteSelected() async {
+      final ids = ref.read(playerNotifierProvider).selectedButtonIds;
+      if (ids.isEmpty) return;
+      final ok = await confirmDelete(
+        context,
+        ids.length == 1
+            ? 'Excluir o botão selecionado?'
+            : 'Excluir os ${ids.length} botões selecionados?',
+      );
+      if (ok) await notifier.deleteButtons(ids);
+    }
+
+    void escape() {
+      final state = ref.read(playerNotifierProvider);
+      if (state.selectedButtonIds.isNotEmpty) {
+        notifier.clearSelection();
+      } else if (state.isEditMode) {
+        notifier.toggleEditMode();
+      }
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): escape,
+        const SingleActivator(LogicalKeyboardKey.delete): deleteSelected,
+        const SingleActivator(LogicalKeyboardKey.backspace): deleteSelected,
+      },
+      // autofocus: recebe as teclas sem precisar clicar antes
+      child: Focus(autofocus: true, child: child),
     );
   }
 }

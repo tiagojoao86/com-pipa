@@ -146,6 +146,36 @@ class BoardLocalDatasource {
         )..where((t) => t.entity.equals('button') & t.entityId.isIn(buttonIds)))
         .go();
     await _enqueue('page', id, 'delete', boardId);
+
+    // Quem levava à página excluída deixa de navegar (sem isso o toque não
+    // faria nada). Os botões da própria página já saíram junto com ela.
+    final now = DateTime.now();
+    final linkedButtons = await (_db.select(
+      _db.buttons,
+    )..where((t) => t.actionNavigateToPageId.equals(id))).get();
+    for (final b in linkedButtons) {
+      await (_db.update(_db.buttons)..where((t) => t.id.equals(b.id))).write(
+        ButtonsCompanion(
+          actionNavigateToPageId: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+      await _enqueue('button', b.id, 'upsert', boardId);
+    }
+    final linkedSidebar = await (_db.select(
+      _db.sidebarButtons,
+    )..where((t) => t.actionNavigateToPageId.equals(id))).get();
+    for (final b in linkedSidebar) {
+      await (_db.update(
+        _db.sidebarButtons,
+      )..where((t) => t.id.equals(b.id))).write(
+        SidebarButtonsCompanion(
+          actionNavigateToPageId: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+      await _enqueue('sidebarButton', b.id, 'upsert', boardId);
+    }
   });
 
   Future<void> reorderPages(String boardId, List<String> orderedPageIds) =>

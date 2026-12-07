@@ -324,5 +324,53 @@ void main() {
 
       expect(await repo.getSidebarButtonsForBoard(board.id), isEmpty);
     });
+
+    test('excluir página tira a navegação de quem levava a ela', () async {
+      final home = makePage(board.id, title: 'Início');
+      final food = makePage(board.id, title: 'Comida', sortOrder: 1);
+      await repo.savePage(home);
+      await repo.savePage(food);
+      final goFood = makeButton(home.id, text: 'comida', navPageId: food.id);
+      final stays = makeButton(home.id, col: 1, text: 'casa', navPageId: home.id);
+      await repo.saveButton(goFood);
+      await repo.saveButton(stays);
+      final side = SidebarButton(
+        id: uuid.v4(),
+        boardId: board.id,
+        sortOrder: 0,
+        textDisplay: 'comida',
+        actionVocalize: false,
+        actionNavigateToPageId: food.id,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await repo.saveSidebarButton(side);
+      await db.delete(db.outbox).go();
+
+      await repo.deletePage(food.id);
+
+      final buttons = await repo.getButtonsForPage(home.id);
+      expect(
+        buttons.firstWhere((b) => b.id == goFood.id).actionNavigateToPageId,
+        isNull,
+      );
+      expect(
+        buttons.firstWhere((b) => b.id == stays.id).actionNavigateToPageId,
+        home.id,
+      );
+      final sidebar = await repo.getSidebarButtonsForBoard(board.id);
+      expect(sidebar.single.actionNavigateToPageId, isNull);
+
+      // As mudanças vão para o servidor no próximo sync
+      final queued = await db.select(db.outbox).get();
+      expect(
+        queued.map((o) => '${o.entity}:${o.op}:${o.entityId}'),
+        containsAll([
+          'page:delete:${food.id}',
+          'button:upsert:${goFood.id}',
+          'sidebarButton:upsert:${side.id}',
+        ]),
+      );
+    });
   });
 }

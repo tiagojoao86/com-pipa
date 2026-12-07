@@ -499,6 +499,21 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     state = state.copyWith(currentPageButtons: buttons);
   }
 
+  /// Exclui vários botões da página atual (atalho Delete no modo edição).
+  Future<void> deleteButtons(List<String> buttonIds) async {
+    if (!_canEdit) return;
+    for (final id in buttonIds) {
+      await _repository.deleteButton(id);
+    }
+    final pageId = state.currentPageId;
+    state = state.copyWith(
+      selectedButtonIds: const [],
+      currentPageButtons: pageId == null
+          ? const []
+          : await _repository.getButtonsForPage(pageId),
+    );
+  }
+
   Future<void> deleteButton(String buttonId) async {
     if (!_canEdit) return;
     await _repository.deleteButton(buttonId);

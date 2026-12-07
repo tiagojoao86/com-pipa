@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/player_providers.dart';
@@ -19,6 +22,10 @@ class BoardGrid extends ConsumerStatefulWidget {
 class _BoardGridState extends ConsumerState<BoardGrid> {
   late PageController _pageController;
 
+  /// Sub-páginas que o editor mostra além das que têm botões: a criada pelo
+  /// "+" fica na tela, vazia, até receber o primeiro botão.
+  int _minSubPages = 1;
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +38,15 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
     super.dispose();
   }
 
+  void _goToSubPage(int index) {
+    if (!_pageController.hasClients) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final notifier = ref.read(playerNotifierProvider.notifier);
@@ -38,23 +54,36 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
     ref.listen<String?>(
       playerNotifierProvider.select((s) => s.currentPageId),
       (prev, next) {
-        if (prev != next && _pageController.hasClients) {
-          _pageController.jumpToPage(0);
+        if (prev != next) {
+          setState(() => _minSubPages = 1);
+          if (_pageController.hasClients) _pageController.jumpToPage(0);
         }
       },
     );
+    ref.listen<bool>(playerNotifierProvider.select((s) => s.isEditMode), (
+      _,
+      editing,
+    ) {
+      // Ao sair da edição, a sub-página vazia que sobrou some
+      if (!editing) setState(() => _minSubPages = 1);
+    });
 
     final playerState = ref.watch(playerNotifierProvider);
-    final subPageCount = notifier.subPageCount;
-    final bgColor = notifier.currentPage?.bgColor;
     final isEditMode = playerState.isEditMode;
+    final subPageCount = isEditMode
+        ? max(notifier.subPageCount, _minSubPages)
+        : notifier.subPageCount;
+    final bgColor = notifier.currentPage?.bgColor;
     final selectedIds = playerState.selectedButtonIds;
 
     return Container(
       color: bgColor != null ? Color(bgColor) : null,
       child: Stack(
         children: [
-          PageView.builder(
+          Padding(
+            // Margem própria para os controles de sub-página do editor
+            padding: EdgeInsets.only(right: isEditMode ? 44 : 0),
+            child: PageView.builder(
             controller: _pageController,
             scrollDirection: Axis.vertical,
             // desabilita swipe no modo edição para não conflitar com drag
@@ -112,6 +141,26 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
               );
             },
           ),
+          ),
+          if (isEditMode)
+            Positioned(
+              right: 2,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _SubPageControls(
+                  count: subPageCount,
+                  current: playerState.currentSubPageIndex,
+                  onGoTo: _goToSubPage,
+                  onAdd: () {
+                    setState(() => _minSubPages = subPageCount + 1);
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _goToSubPage(subPageCount),
+                    );
+                  },
+                ),
+              ),
+            ),
           if (subPageCount > 1 && !isEditMode)
             Positioned(
               right: 8,
@@ -125,6 +174,109 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Controles de sub-página no editor ───────────────────────────────────────
+
+/// Setas, posição e "+" (nova sub-página). No tablet a sub-página muda
+/// deslizando; no modo edição o deslizar fica desligado (conflita com o
+/// arrastar), então a navegação é por aqui. Arrastando um botão, parar sobre
+/// uma seta passa para a sub-página vizinha.
+class _SubPageControls extends StatelessWidget {
+  final int count;
+  final int current;
+  final void Function(int index) onGoTo;
+  final VoidCallback onAdd;
+
+  const _SubPageControls({
+    required this.count,
+    required this.current,
+    required this.onGoTo,
+    required this.onAdd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _DragFlipArrow(
+          icon: Icons.keyboard_arrow_up,
+          tooltip: 'Sub-página anterior',
+          onFlip: current > 0 ? () => onGoTo(current - 1) : null,
+        ),
+        SubPageIndicator(count: count, current: current),
+        _DragFlipArrow(
+          icon: Icons.keyboard_arrow_down,
+          tooltip: 'Próxima sub-página',
+          onFlip: current < count - 1 ? () => onGoTo(current + 1) : null,
+        ),
+        IconButton(
+          icon: Icon(Icons.add, color: color),
+          tooltip: 'Nova sub-página',
+          onPressed: onAdd,
+        ),
+      ],
+    );
+  }
+}
+
+/// Seta que também aceita um botão arrastado por cima: depois de um instante
+/// parado sobre ela, troca de sub-página (e segue trocando se continuar ali).
+class _DragFlipArrow extends StatefulWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onFlip;
+
+  const _DragFlipArrow({
+    required this.icon,
+    required this.tooltip,
+    required this.onFlip,
+  });
+
+  @override
+  State<_DragFlipArrow> createState() => _DragFlipArrowState();
+}
+
+class _DragFlipArrowState extends State<_DragFlipArrow> {
+  Timer? _timer;
+
+  void _start() {
+    _timer?.cancel();
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 600),
+      (_) => widget.onFlip?.call(),
+    );
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DragTarget<BoardButton>(
+      onWillAcceptWithDetails: (_) {
+        if (widget.onFlip != null) _start();
+        return false; // não recebe o botão: só troca de sub-página
+      },
+      onLeave: (_) => _stop(),
+      builder: (context, _, _) => IconButton(
+        icon: Icon(widget.icon),
+        tooltip: widget.tooltip,
+        color: Theme.of(context).colorScheme.primary,
+        onPressed: widget.onFlip,
       ),
     );
   }

@@ -65,11 +65,12 @@ portal (Angular)                      app (Flutter web, /app/)
 3. ✅ **Removidos** o player e o editor Angular (`board-player`, `board-store`, diálogos de botão/página/prancha, `color-swatches`, `speech.ts`, `pictograms.ts`, `scripts/pictogramas_portal.py`) e os estilos que só eles usavam. A página da prancha caiu de 16 kB para 4 kB.
 4. ✅ Moldura: proporção de tablet deitado em telas largas; no celular em pé usa a altura da tela e mostra "A edição fica melhor num computador ou tablet" (só para quem edita).
 
-### W3 — Lacunas do app que o editor Angular cobria
-1. **Criar sub-página** (o app não tem; o Angular tinha um "+").
-2. **Arrastar entre sub-páginas** (hoje só dentro da sub-página visível).
-3. Excluir página limpando os botões que navegavam para ela: hoje o app apaga a página e os botões dela, mas os botões de outras páginas e da barra lateral continuam apontando para a página excluída (o toque não faz nada). O editor Angular já limpava.
-4. Atalhos de computador no editor: `Esc` fecha, `Delete` exclui o selecionado.
+### W3 — Lacunas do app que o editor Angular cobria ✅ (2026-12-06)
+Tudo no próprio app, então vale para o tablet também.
+1. ✅ **Sub-páginas no modo edição**: coluna de controles à direita da grade (setas, posição e **"+" nova sub-página**). Antes o modo edição desligava o deslizar e escondia o indicador, então nem dava para navegar entre sub-páginas editando. A sub-página nova fica na tela, vazia, até receber um botão; se sair da edição sem usar, ela some.
+2. ✅ **Arrastar entre sub-páginas**: arrastando um botão, parar sobre uma seta troca de sub-página (e segue trocando enquanto ficar ali); é só soltar no lugar.
+3. ✅ **Excluir página limpa os links**: botões de outras páginas e da barra lateral que levavam a ela deixam de navegar, e a mudança entra na fila do sync (teste em `board_repository_test.dart`).
+4. ✅ **Atalhos no modo edição**: `Esc` cancela a seleção e, sem seleção, sai do modo edição; `Delete`/`Backspace` exclui os botões selecionados (com confirmação). O `Esc` também fecha a edição de um botão.
 
 ### W4 — Melhorias do app que valem para tablet e portal
 1. **Tema Vila Azul** no app (hoje é o azul padrão do Material).
