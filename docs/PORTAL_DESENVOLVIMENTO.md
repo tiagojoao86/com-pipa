@@ -30,9 +30,7 @@ As pranchas de exemplo do perfil `dev` não têm páginas. Para ver a visualiza�
 
 O **app Flutter compilado para web** (aberto dentro do portal em `/app/`, ver `APP_WEB_PLANO.md`) também é compilado pelo `docker compose build`: o `portal/Dockerfile` baixa o Flutter na versão do projeto e roda `app/tool/build_web.sh` (o primeiro build leva alguns minutos; depois fica em cache). Para compilar fora do Docker: `cd app && ./tool/build_web.sh` (saída em `app/build/web`).
 
-O catálogo de pictogramas do editor (nome, categoria e sinônimos para a busca) é gerado do mesmo arquivo do app: `python3 scripts/pictogramas_portal.py` lê `app/lib/core/database/seeders/pictogram_seeds.dart` e escreve `portal/src/app/core/pictograms.ts`. Rode de novo quando o banco de imagens mudar.
-
-Os pictogramas do banco (`app/assets/image-bank/`, os mesmos do APK) entram na imagem do nginx no build: o `docker-compose.yml` passa a pasta como contexto extra (`imagebank`) e o `Dockerfile` do portal converte cada PNG de 1024 px para WebP de 384 px (26 MB → menos de 400 kB). O nginx serve em `/image-bank/<nome>.webp`, e o portal troca `assets/image-bank/<nome>.png` por esse endereço. Ao mudar o banco de imagens, refaça o build do `web`.
+Os pictogramas do banco (`app/assets/image-bank/`, os mesmos do APK) entram na imagem do nginx no build (o app web usa estes, mais leves que os PNG do APK): o `docker-compose.yml` passa a pasta como contexto extra (`imagebank`) e o `Dockerfile` do portal converte cada PNG de 1024 px para WebP de 384 px (26 MB → menos de 400 kB). O nginx serve em `/image-bank/<nome>.webp`, e o app web troca `assets/image-bank/<nome>.png` por esse endereço. Ao mudar o banco de imagens, refaça o build do `web`.
 
 ## Desenvolvimento com recarga automática
 

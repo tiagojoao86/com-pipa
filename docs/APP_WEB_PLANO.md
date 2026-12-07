@@ -59,11 +59,11 @@ portal (Angular)                      app (Flutter web, /app/)
 4. ✅ **Enviar imagem do computador**: na web a imagem escolhida é enviada na hora (`UserImageStore.uploadBytes`) e o botão já grava `image:<id>`. O editor mostra "Enviar imagem do computador" no lugar de Câmera/Galeria. A CSP de `/app/` libera `blob:` no `connect-src` (o navegador entrega o arquivo escolhido como `blob:`).
 5. ✅ **Primeira abertura**: `web/index.html` mostra "Abrindo a prancha…" até o primeiro quadro do Flutter. `web/flutter_bootstrap.js` próprio, **sem service worker** (decisão 2).
 
-### W2 — Portal usando o app
-1. Página da prancha: mostra só o app embutido (sem "Usar"/"Editar"/"App (teste)"); editar é pelo lápis do próprio app, que não aparece para leitor.
-2. Comunicação portal ↔ app (`postMessage`, mesma origem): o app avisa quando o nome da prancha mudou, para o portal atualizar o título; o portal pode pedir para abrir já em modo edição.
-3. **Remover o player e o editor Angular**: `board-player`, `board-store`, diálogos de botão/página/prancha, `speech.ts`, catálogo de pictogramas gerado (`scripts/pictogramas_portal.py`). O endpoint de sync continua o mesmo.
-4. Tamanho da moldura: ocupar a altura útil da tela; no celular, avisar que a edição é melhor no computador ou tablet.
+### W2 — Portal usando o app ✅ (2026-12-06)
+1. ✅ Página da prancha: só o app embutido, com título, papel e uma dica ("Para editar, toque no lápis" ou, para leitor, "pode usar, mas não editar"). Editar é pelo lápis do próprio app, que não aparece para leitor.
+2. ✅ App → portal (`postMessage`, mesma origem; o portal confere a origem e que veio do iframe): o app avisa o nome da prancha e o portal atualiza o título da página e da aba (ex.: renomeada no app ou no tablet). "Abrir já em edição" não foi preciso.
+3. ✅ **Removidos** o player e o editor Angular (`board-player`, `board-store`, diálogos de botão/página/prancha, `color-swatches`, `speech.ts`, `pictograms.ts`, `scripts/pictogramas_portal.py`) e os estilos que só eles usavam. A página da prancha caiu de 16 kB para 4 kB.
+4. ✅ Moldura: proporção de tablet deitado em telas largas; no celular em pé usa a altura da tela e mostra "A edição fica melhor num computador ou tablet" (só para quem edita).
 
 ### W3 — Lacunas do app que o editor Angular cobria
 1. **Criar sub-página** (o app não tem; o Angular tinha um "+").

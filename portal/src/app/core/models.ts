@@ -31,70 +31,9 @@ export interface Member {
   createdAt: string;
 }
 
-/** Conteúdo completo de uma prancha (GET /boards/{id}). Cores em ARGB. */
-export interface BoardContent {
-  board: {
-    id: string;
-    title: string;
-    defaultLayoutRows: number;
-    defaultLayoutCols: number;
-    showActivityBar: boolean;
-    showSidebar: boolean;
-    sidebarRows: number;
-    role: BoardRole;
-  };
-  pages: ContentPage[];
-  buttons: ContentButton[];
-  sidebarButtons: ContentSidebarButton[];
-}
-
-export interface ContentPage {
-  id: string;
-  boardId: string;
-  title: string;
-  sortOrder: number;
-  bgColor: number;
-  layoutRows: number | null;
-  layoutCols: number | null;
-}
-
-/** Campos comuns aos botões da grade e da barra lateral. */
-export interface ButtonFace {
-  id: string;
-  textDisplay: string;
-  textTts: string | null;
-  imageRef: string | null;
-  bgColor: number | null;
-  borderColor: number | null;
-  actionVocalize: boolean;
-  actionNavigateToPageId: string | null;
-}
-
-export interface ContentButton extends ButtonFace {
-  pageId: string;
-  subPageIndex: number;
-  gridRow: number;
-  gridCol: number;
-}
-
-export interface ContentSidebarButton extends ButtonFace {
-  boardId: string;
-  sortOrder: number;
-}
-
-/** Alteração enviada por POST /sync/push (o mesmo canal do app). */
-export type PushChange =
-  | { entity: 'board'; op: 'upsert'; id: string; board: BoardContent['board'] }
-  | { entity: 'page'; op: 'upsert'; id: string; page: ContentPage }
-  | { entity: 'button'; op: 'upsert'; id: string; button: ContentButton }
-  | { entity: 'sidebarButton'; op: 'upsert'; id: string; sidebarButton: ContentSidebarButton }
-  | { entity: 'page' | 'button' | 'sidebarButton'; op: 'delete'; id: string };
-
-export interface PushResult {
-  entity: string;
-  id: string;
-  status: 'ok' | 'rejected';
-  reason: string | null;
+/** O que a página da prancha precisa de GET /boards/{id} (o conteúdo é do app). */
+export interface BoardInfo {
+  board: { id: string; title: string; role: BoardRole };
 }
 
 export const ROLE_LABELS: Record<BoardRole, string> = {

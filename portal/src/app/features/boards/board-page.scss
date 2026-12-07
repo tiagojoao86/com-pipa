@@ -7,125 +7,47 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 
   .va-page-title {
     margin: 0;
   }
 }
 
-.mode {
-  display: inline-flex;
-  gap: 4px;
-  margin-left: auto;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--va-trilho);
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--va-marinho);
-    font: 600 15px var(--va-font-texto);
-    cursor: pointer;
-
-    &.active {
-      background: var(--va-marinho);
-      color: #fff;
-    }
-  }
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.save-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 0 auto;
-  color: var(--va-texto-2);
-  font-size: 14px;
-}
-
-.page-select {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 8px 0 18px;
-  border: 1.5px solid var(--va-borda-forte);
-  border-radius: 999px;
-  background: var(--mat-sys-surface-container-lowest);
-  box-sizing: border-box;
-  max-width: 100%;
-  font: 600 15px var(--va-font-texto);
-  color: var(--va-texto-2);
-
-  &:focus-within {
-    outline: 2px solid var(--va-mare);
-    outline-offset: 2px;
-  }
-
-  select {
-    min-width: 0;
-    height: 100%;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    font: 500 15px var(--va-font-texto);
-    color: var(--va-marinho);
-    cursor: pointer;
-  }
-}
-
 .hint {
-  display: flex;
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--va-texto-2);
+}
+
+// Só no celular: a moldura fica pequena para editar
+.small-screen {
+  display: none;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 12px;
-  color: var(--va-texto-2);
-}
-
-.va-notice {
-  margin: 0 0 16px;
-}
-
-app-board-player {
-  // Em telas largas, a prancha inteira cabe na tela junto com o título (16:10)
-  max-width: max(640px, calc((100dvh - 340px) * 1.6));
-  margin: 0 auto;
-}
-
-.footnote {
-  margin: 16px 0 0;
+  margin: 0 0 12px;
   color: var(--va-texto-2);
   font-size: 14px;
-  text-align: center;
+
+  @media (max-width: 600px) {
+    display: flex;
+  }
 }
 
-.app-hint {
-  margin: 0 0 16px;
-}
-
+// Proporção de tablet deitado; em telas largas cabe na altura junto com o título
 .app-frame {
   display: block;
   width: 100%;
-  max-width: max(640px, calc((100dvh - 340px) * 1.6));
+  max-width: max(640px, calc((100dvh - 290px) * 1.6));
   aspect-ratio: 16 / 10;
   margin: 0 auto;
   border: 1px solid var(--va-borda-forte);
   border-radius: 16px;
-  background: #fff;
+  background: #f8f9ff;
+
+  // Celular em pé: a moldura deitada ficaria baixa demais; usa a altura da tela
+  @media (max-width: 600px) {
+    aspect-ratio: auto;
+    height: max(420px, calc(100dvh - 330px));
+  }
 }

@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/platform.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/web/portal_bridge.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/auth/providers/auth_state.dart';
 import 'features/player/providers/player_providers.dart';
@@ -91,6 +93,19 @@ class _SyncLifecycleState extends ConsumerState<_SyncLifecycle>
     ref.listen(syncNotifierProvider.select((s) => s.linkPlan), (_, plan) {
       if (plan != null) _askLink(plan);
     });
+    if (kInPortal) {
+      // O portal mostra o nome da prancha no título: avisa quando muda
+      ref.listen(
+        playerNotifierProvider.select(
+          (s) => s.board == null ? null : (s.board!.id, s.board!.title),
+        ),
+        (_, board) {
+          if (board != null) {
+            notifyPortal({'tipo': 'prancha', 'id': board.$1, 'titulo': board.$2});
+          }
+        },
+      );
+    }
     return widget.child;
   }
 

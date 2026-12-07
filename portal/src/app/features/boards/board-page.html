@@ -8,10 +8,10 @@
     <mat-icon aria-hidden="true">cloud_off</mat-icon>
     <p>{{ message }}</p>
   </div>
-} @else if (content(); as c) {
+} @else if (role(); as r) {
   <header class="head">
-    <h1 class="va-page-title">{{ c.board.title }}</h1>
-    @switch (c.board.role) {
+    <h1 class="va-page-title">{{ title() }}</h1>
+    @switch (r) {
       @case ('OWNER') {
         <span class="va-chip owner"><mat-icon aria-hidden="true">person</mat-icon>Sua prancha</span>
       }
@@ -22,133 +22,23 @@
         <span class="va-chip viewer"><mat-icon aria-hidden="true">visibility</mat-icon>Você é leitor</span>
       }
     }
-    <div class="mode" role="group" aria-label="Modo">
-      <button type="button" [class.active]="!editing() && !appMode()" [attr.aria-pressed]="!editing() && !appMode()" (click)="setMode('usar')">
-        <mat-icon aria-hidden="true">touch_app</mat-icon>
-        Usar
-      </button>
-      @if (canEdit()) {
-        <button type="button" [class.active]="editing()" [attr.aria-pressed]="editing()" (click)="setMode('editar')">
-          <mat-icon aria-hidden="true">edit</mat-icon>
-          Editar
-        </button>
+    <p class="hint">
+      @if (r === 'VIEWER') {
+        Você pode usar a prancha como no tablet, mas não editar.
+      } @else {
+        Para editar, toque no lápis no alto da prancha.
       }
-      <button type="button" [class.active]="appMode()" [attr.aria-pressed]="appMode()" (click)="setMode('app')">
-        <mat-icon aria-hidden="true">science</mat-icon>
-        App (teste)
-      </button>
-    </div>
+    </p>
   </header>
 
-  @if (appMode()) {
-    <p class="hint app-hint">
-      <mat-icon aria-hidden="true">science</mat-icon>
-      Prova de conceito: este é o próprio app do tablet rodando no navegador, com a sua conta.
-    </p>
-    <iframe class="app-frame" [src]="appUrl()" title="App CAA (versão web)"></iframe>
-  } @else if (pages().length === 0) {
-    <div class="va-state dashed">
-      <mat-icon aria-hidden="true">dashboard</mat-icon>
-      <p>
-        Esta prancha ainda não tem páginas.
-        @if (!canEdit()) {
-          Quando o dono criar, ela aparece aqui.
-        }
-      </p>
-      @if (canEdit()) {
-        <button type="button" class="va-btn primary" (click)="setMode('editar'); addPage()">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          Criar a primeira página
-        </button>
-      }
-    </div>
-  } @else {
-    <div class="toolbar">
-      <label class="page-select">
-        <span>Página</span>
-        <select [value]="pageId()" (change)="selectPage($event)">
-          @for (p of pages(); track p.id) {
-            <option [value]="p.id" [selected]="p.id === pageId()">{{ p.title }}</option>
-          }
-        </select>
-      </label>
-
-      @if (editing()) {
-        <button type="button" class="va-btn outline" (click)="addPage()">
-          <mat-icon aria-hidden="true">add</mat-icon>
-          Nova página
-        </button>
-        <button type="button" class="va-btn outline" [matMenuTriggerFor]="pageMenu">
-          <mat-icon aria-hidden="true">tune</mat-icon>
-          Esta página
-          <mat-icon aria-hidden="true">expand_more</mat-icon>
-        </button>
-        <mat-menu #pageMenu="matMenu" class="va-board-menu">
-          <button mat-menu-item (click)="configurePage()">
-            <mat-icon>palette</mat-icon>
-            Nome, cor e layout
-          </button>
-          <button mat-menu-item [disabled]="pageIndex() === 0" (click)="movePage(-1)">
-            <mat-icon>arrow_upward</mat-icon>
-            Mover para antes
-          </button>
-          <button mat-menu-item [disabled]="pageIndex() === pages().length - 1" (click)="movePage(1)">
-            <mat-icon>arrow_downward</mat-icon>
-            Mover para depois
-          </button>
-          <button mat-menu-item class="menu-danger" (click)="deletePage()">
-            <mat-icon>delete</mat-icon>
-            Excluir página
-          </button>
-        </mat-menu>
-        <button type="button" class="va-btn outline" (click)="configureBoard()">
-          <mat-icon aria-hidden="true">settings</mat-icon>
-          Prancha
-        </button>
-        <p class="save-state" aria-live="polite">
-          @if (store.pending() > 0) {
-            <mat-spinner diameter="16" />
-            Salvando…
-          } @else {
-            <mat-icon aria-hidden="true">cloud_done</mat-icon>
-            Salvo
-          }
-        </p>
-      } @else {
-        <p class="hint">
-          <mat-icon aria-hidden="true">touch_app</mat-icon>
-          Toque nos botões para ouvir, como no tablet.
-        </p>
-      }
-    </div>
-
-    @if (!speech.available && !editing()) {
-      <p class="va-notice">
-        <mat-icon aria-hidden="true">volume_off</mat-icon>
-        Este navegador não fala o texto dos botões. A prancha funciona, mas sem som.
-      </p>
-    }
-
-    <app-board-player
-      [content]="c"
-      [(pageId)]="pageId"
-      [editing]="editing()"
-      (editButton)="editButton($event)"
-      (moveButton)="moveButton($event)"
-      (editSidebarButton)="editSidebarButton($event)"
-      (reorderSidebar)="reorderSidebar($event)"
-    />
-
-    <p class="footnote">
-      @if (editing()) {
-        As alterações são salvas na hora e chegam ao tablet na próxima sincronização.
-      } @else if (c.board.role === 'VIEWER') {
-        Esta é uma prévia. Você pode usar e copiar esta prancha, mas não alterá-la.
-      } @else {
-        Esta é uma prévia. Para alterar, clique em "Editar".
-      }
+  @if (r !== 'VIEWER') {
+    <p class="small-screen">
+      <mat-icon aria-hidden="true">devices</mat-icon>
+      A edição fica melhor num computador ou tablet.
     </p>
   }
+
+  <iframe #app class="app-frame" [src]="appUrl()" [title]="'Prancha ' + title()"></iframe>
 } @else {
   <div class="va-state" aria-live="polite">
     <mat-spinner diameter="40" />
