@@ -52,12 +52,12 @@ portal (Angular)                      app (Flutter web, /app/)
 
 ## Etapas
 
-### W1 — Base para produção do app web
-1. **Build do Flutter dentro do Docker**: estágio com a imagem do Flutter (versão fixa, a mesma do projeto), rodando `tool/build_web.sh`. Hoje é preciso compilar na máquina antes do `docker compose build`.
-2. **Cache**: arquivos com nome fixo (`main.dart.js`, `canvaskit/`) hoje são revalidados a cada abertura. Publicar o app num caminho com a versão do build (ex.: `/app/<versão>/`) para cache longo, e o portal sempre apontar para a versão atual. Sem service worker (decisão 2).
-3. **Sessão expirada no meio do uso**: hoje cairia na tela de login do app. No portal, mostrar o aviso de "entre de novo pelo portal" (a mesma tela que já existe na abertura).
-4. **Enviar foto pelo navegador**: o envio do app hoje lê um arquivo local (`dart:io`). Na web, ler os bytes do arquivo escolhido e enviar na hora para `/images` (precisa estar online, o que no portal é sempre o caso). Volta a mostrar Câmera/Galeria (na web vira "Escolher arquivo").
-5. **Primeira abertura**: mostrar um carregamento com a marca enquanto o app baixa (hoje fica em branco por alguns segundos).
+### W1 — Base para produção do app web ✅ (2026-12-06)
+1. ✅ **Build do Flutter dentro do Docker**: estágio `flutter` no `portal/Dockerfile` clona o Flutter na versão exata do projeto (3.44.1; não há imagem pronta dessa versão) e roda `app/tool/build_web.sh`. O `docker compose build` já compila o app; não é mais preciso compilar na máquina. `app/.dockerignore` mantém fora o `.dart_defines.json` (segredos), e o build falha se ele aparecer.
+2. ✅ **Cache**: mantido o que já existe (`no-cache` com revalidação: o navegador pergunta e o nginx responde "não mudou"). Medido: 1ª abertura 4,9 s em 4G, depois 1,2–1,7 s. Publicar por versão (`/app/<versão>/`) foi descartado: ganho pequeno e risco de o motor gráfico (`canvaskit/`) e o app ficarem de versões diferentes no cache.
+3. ✅ **Sessão encerrada**: no portal não existem as telas de conta do app. Sem sessão (ao abrir ou no meio do uso), a rota `/portal/sessao` mostra "Entre de novo no portal".
+4. ✅ **Enviar imagem do computador**: na web a imagem escolhida é enviada na hora (`UserImageStore.uploadBytes`) e o botão já grava `image:<id>`. O editor mostra "Enviar imagem do computador" no lugar de Câmera/Galeria. A CSP de `/app/` libera `blob:` no `connect-src` (o navegador entrega o arquivo escolhido como `blob:`).
+5. ✅ **Primeira abertura**: `web/index.html` mostra "Abrindo a prancha…" até o primeiro quadro do Flutter. `web/flutter_bootstrap.js` próprio, **sem service worker** (decisão 2).
 
 ### W2 — Portal usando o app
 1. Página da prancha: mostra só o app embutido (sem "Usar"/"Editar"/"App (teste)"); editar é pelo lápis do próprio app, que não aparece para leitor.

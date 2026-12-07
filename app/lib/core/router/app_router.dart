@@ -9,6 +9,8 @@ import '../../features/auth/presentation/pages/welcome_page.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/editor/presentation/pages/editor_page.dart';
 import '../../features/player/presentation/pages/player_page.dart';
+import '../platform.dart';
+import '../web/portal_session_ended_page.dart';
 
 // Notifica o GoRouter sempre que o estado de auth mudar
 class _RouterNotifier extends ChangeNotifier {
@@ -21,6 +23,17 @@ class _RouterNotifier extends ChangeNotifier {
     final auth = _ref.read(authStateProvider);
     final location = state.matchedLocation;
     final onAuth = location.startsWith('/auth');
+
+    // No portal não há telas de conta do app: sem sessão, só o aviso
+    if (kInPortal) {
+      final ended = auth.maybeWhen(
+        authenticated: (_, _) => false,
+        loading: () => false,
+        orElse: () => true,
+      );
+      if (ended) return location == '/portal/sessao' ? null : '/portal/sessao';
+      return location == '/portal/sessao' || onAuth ? '/player' : null;
+    }
 
     return auth.when(
       loading: () => null,
@@ -67,6 +80,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/auth/nickname',
         builder: (_, _) => const NicknamePage(),
+      ),
+      GoRoute(
+        path: '/portal/sessao',
+        builder: (_, _) => const PortalSessionEndedPage(),
       ),
     ],
   );

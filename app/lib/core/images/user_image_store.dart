@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
@@ -60,6 +61,15 @@ class UserImageStore {
     } on ApiException {
       return null;
     }
+  }
+
+  /// Versão web (portal): não há arquivo local, então a imagem escolhida é
+  /// enviada na hora e o botão já grava a referência `image:<id>`.
+  Future<String> uploadBytes(Uint8List bytes, String filename) async {
+    final json =
+        await _api!.uploadFile('/images', 'file', bytes, filename)
+            as Map<String, dynamic>;
+    return json['ref'] as String;
   }
 
   /// Envia uma foto local e devolve a referência `image:<id>`. A foto é

@@ -1,6 +1,6 @@
 # sqlite3.wasm
 
-SQLite em WebAssembly usado pelo Drift na versão web do app.
+SQLite em WebAssembly usado pelo Drift na versão web do app (`app/web/sqlite3.wasm`).
 
 - Origem: release oficial do pacote `sqlite3` (o mesmo do `pubspec.lock`):
   https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-2.9.4/sqlite3.wasm

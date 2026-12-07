@@ -8,6 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/images/image_providers.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/widgets/pictogram_image.dart';
 import '../../../board/domain/entities/board_button.dart';
 import '../../../board/domain/entities/board_page.dart';
@@ -18,6 +20,42 @@ import '../../providers/player_state.dart';
 import 'settings/settings_drawer.dart' show confirmDelete;
 
 const _uuid = Uuid();
+
+/// Foto da câmera/galeria para um botão. No tablet, copia para a pasta de
+/// imagens e o sync envia depois. Na web (portal) não há pasta: envia na hora
+/// e devolve a referência `image:<id>`. Null se cancelou ou falhou.
+Future<String?> _pickButtonImage(
+  BuildContext context,
+  WidgetRef ref,
+  ImageSource source,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final xfile = await ImagePicker().pickImage(source: source, imageQuality: 85);
+  if (xfile == null) return null;
+
+  if (kIsWeb) {
+    try {
+      return await ref
+          .read(userImageStoreProvider)
+          .uploadBytes(await xfile.readAsBytes(), xfile.name);
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      return null;
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível ler a imagem.')),
+      );
+      return null;
+    }
+  }
+
+  final dir = await getApplicationDocumentsDirectory();
+  final imgDir = Directory(p.join(dir.path, 'user_images'));
+  await imgDir.create(recursive: true);
+  final dest = p.join(imgDir.path, '${_uuid.v4()}.jpg');
+  await File(xfile.path).copy(dest);
+  return dest;
+}
 
 // ─── Paleta compartilhada ────────────────────────────────────────────────────
 
@@ -152,17 +190,8 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final xfile = await picker.pickImage(source: source, imageQuality: 85);
-    if (xfile == null || !mounted) return;
-
-    final dir    = await getApplicationDocumentsDirectory();
-    final imgDir = Directory(p.join(dir.path, 'user_images'));
-    await imgDir.create(recursive: true);
-    final dest = p.join(imgDir.path, '${const Uuid().v4()}.jpg');
-    await File(xfile.path).copy(dest);
-
-    setState(() => _imageRef = dest);
+    final ref = await _pickButtonImage(context, this.ref, source);
+    if (ref != null && mounted) setState(() => _imageRef = ref);
   }
 
   Future<void> _save() async {
@@ -623,17 +652,8 @@ class _SidebarEditorState extends ConsumerState<_SidebarEditor> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final xfile = await picker.pickImage(source: source, imageQuality: 85);
-    if (xfile == null || !mounted) return;
-
-    final dir = await getApplicationDocumentsDirectory();
-    final imgDir = Directory(p.join(dir.path, 'user_images'));
-    await imgDir.create(recursive: true);
-    final dest = p.join(imgDir.path, '${const Uuid().v4()}.jpg');
-    await File(xfile.path).copy(dest);
-
-    setState(() => _imageRef = dest);
+    final ref = await _pickButtonImage(context, this.ref, source);
+    if (ref != null && mounted) setState(() => _imageRef = ref);
   }
 
   Future<void> _save() async {
@@ -1006,10 +1026,18 @@ class _ImagePicker extends StatelessWidget {
             ),
           ],
         ),
-        // Câmera e galeria. Na web (portal) ainda não: o envio usa arquivo
-        // local (dart:io); falta a versão por bytes
-        if (!kIsWeb) ...[
-          const SizedBox(height: 8),
+        const SizedBox(height: 8),
+        // Na web (portal): um seletor de arquivo do computador
+        if (kIsWeb)
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.upload_file, size: 18),
+              label: const Text('Enviar imagem do computador'),
+              onPressed: onPickFromGallery,
+            ),
+          )
+        else ...[
           Row(
             children: [
               Expanded(

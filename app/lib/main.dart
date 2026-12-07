@@ -15,6 +15,7 @@ import 'core/network/network_providers.dart';
 import 'core/network/token_store.dart';
 import 'core/platform.dart';
 import 'core/web/portal_session.dart';
+import 'core/web/portal_session_ended_page.dart';
 import 'features/auth/providers/auth_providers.dart';
 import 'features/board/board_providers.dart';
 import 'features/board/dev_seeder.dart';
@@ -29,7 +30,12 @@ void main() async {
     // Dentro do portal: entra com a sessão de quem está logado nele
     final portal = await sessionFromPortal(kApiUrl);
     if (portal == null) {
-      runApp(const PortalSessionMissing());
+      runApp(
+        const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: PortalSessionEndedPage(),
+        ),
+      );
       return;
     }
     await tokens.save(portal.session);
@@ -86,27 +92,3 @@ void main() async {
   );
 }
 
-/// Portal sem sessão (expirou ou saiu em outra aba): o login é pelo portal.
-class PortalSessionMissing extends StatelessWidget {
-  const PortalSessionMissing({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Sua sessão no portal terminou. Entre de novo no portal e '
-              'abra a prancha outra vez.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

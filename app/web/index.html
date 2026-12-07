@@ -1,46 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- Substituído pelo --base-href do flutter build (/app/ no portal) -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="pipa">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prancha de comunicação (CAA)">
   <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>CAA</title>
 
-  <title>pipa</title>
-  <link rel="manifest" href="manifest.json">
+  <!-- Aviso de carregamento enquanto o app baixa (alguns segundos na 1ª vez);
+       some no primeiro quadro do Flutter (flutter_bootstrap.js) -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #f8f9ff; }
+    #carregando {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      font: 16px system-ui, sans-serif; color: #4a5b68;
+    }
+    #carregando .roda {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 4px solid #d9e3ea; border-top-color: #235d80;
+      animation: girar 0.9s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #carregando .roda { animation-duration: 3s; } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="carregando" role="status">
+    <div class="roda" aria-hidden="true"></div>
+    Abrindo a prancha…
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

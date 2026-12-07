@@ -1,0 +1,11 @@
+# Contexto do build do app web (portal/Dockerfile). Segredos e artefatos locais fora.
+.dart_defines.json
+.dart_tool/
+build/
+android/
+ios/
+.idea/
+*.iml
+test/
+.flutter-plugins-dependencies
+web/drift_worker.js
