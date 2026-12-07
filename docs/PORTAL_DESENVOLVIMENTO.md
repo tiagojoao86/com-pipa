@@ -53,7 +53,7 @@ cd portal && npm start      # http://localhost:4200
 cd backend && mvn test      # precisa do Docker rodando (Testcontainers sobe um Postgres)
 ```
 
-32 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta) e as tags pessoais (normalização, cada conta vê só as suas, limites, cópia herda as tags de quem duplicou).
+33 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), troca da sessão do portal por tokens do app web, limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta) e as tags pessoais (normalização, cada conta vê só as suas, limites, cópia herda as tags de quem duplicou).
 
 ## App Flutter com o backend (F3)
 
@@ -90,7 +90,29 @@ flutter test                                              # unidade (integraçã
 PIPA_TEST_API=http://localhost:8088 flutter test test/features/sync   # + integração com o Docker no ar
 ```
 
-A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull.
+A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull. Também há testes do editor (mover e trocar botões no arrastar e soltar, inclusive entre sub-páginas; excluir vários; excluir página limpando os links). São 49 ao todo com a integração.
+
+## App web dentro do portal
+
+O portal abre o próprio app em `/app/` na página da prancha (plano e decisões em `APP_WEB_PLANO.md`). O `docker compose build` já compila. Para compilar fora do Docker:
+
+```bash
+cd app && ./tool/build_web.sh      # saída em app/build/web (flutter build web + worker do Drift)
+```
+
+- Compilado com `--dart-define=PIPA_PORTAL=true`: o app esconde o que é do portal (conta, PIN, sync, `.pipa`, troca de prancha) e entra com a sessão do portal (`POST /auth/session/token`). Regra no código: `kIsWeb` para limitação técnica do navegador, `kInPortal` para regra de produto (`lib/core/platform.dart`).
+- No navegador, cada conta tem o seu banco local (`pipa_db_<id da conta>`), a voz é pela Web Speech API e as imagens vêm da rede (pictogramas em WebP pelo nginx, imagens enviadas pela API).
+- `app/web/sqlite3.wasm` vem da release oficial do pacote `sqlite3` (origem e sha256 em `app/tool/SQLITE3_WASM.md`).
+- Cabeçalhos de `/app/` em `portal/nginx/snippets/app-headers.conf`: abre só dentro da mesma origem, permite WebAssembly, workers e `blob:` (imagem escolhida para enviar). O único acesso externo é `fonts.gstatic.com`, de onde o Flutter baixa a Roboto e fontes de reserva.
+
+**Teste de navegador** (com o stack no ar e o perfil `dev`; usa o Chrome instalado):
+
+```bash
+cd e2e && npm ci && npm run app-web
+# outro endereço/Chrome: E2E_URL=http://... E2E_CHROME=/caminho/do/chrome npm run app-web
+```
+
+Confere login no portal, o app abrindo na página da prancha já logado, sync, pictogramas, sem service worker, tocar num botão falando o texto, aviso para leitor, app sem sessão do portal e nenhuma violação de CSP.
 
 ## API — o que existe hoje (F1 + F2)
 

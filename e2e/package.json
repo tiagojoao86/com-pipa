@@ -1,0 +1,12 @@
+{
+  "name": "pipa-e2e",
+  "private": true,
+  "description": "Teste de navegador do portal com o app web (ver docs/PORTAL_DESENVOLVIMENTO.md)",
+  "type": "module",
+  "scripts": {
+    "app-web": "node app-web.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

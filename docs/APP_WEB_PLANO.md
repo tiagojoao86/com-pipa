@@ -1,6 +1,6 @@
 # Plano — App Flutter dentro do portal (um só editor)
 
-**Versão:** 0.2 (aprovado em 2026-12-06)
+**Versão:** 0.3 (W1, W2, W3 e W5 feitas em 2026-12-06; W4 aguarda o especialista)
 **Data:** 2026-12-06
 **Prova de conceito:** branches `poc/app-web` e `poc/app-web-portal`
 
@@ -77,10 +77,10 @@ Tudo no próprio app, então vale para o tablet também.
 2. **Paleta de cores revista** com o especialista: hoje só tons claros, igual para fundo e borda. Bordas fortes ajudam a separar categorias (ex.: chave de cores por classe de palavra, comum em CAA).
 3. Voz: a escolha de voz no portal fica coberta pela aba Voz do app (guardada no navegador). Sai a pendência anotada na F4.
 
-### W5 — Fechamento
-- Atualizar `PORTAL_PLANO.md` (F4/F5), `PORTAL_DESENVOLVIMENTO.md` (como compilar e rodar o app web) e este plano.
-- Testes: widget test do arrastar e soltar; scripts de navegador (hoje no scratchpad) versionados para os fluxos principais.
-- Revisar a CSP de `/app/` (hoje libera `fonts.gstatic.com` para as fontes do Flutter; avaliar empacotar as fontes).
+### W5 — Fechamento ✅ (2026-12-06)
+- ✅ Documentação: `PORTAL_PLANO.md` (F5 e API), `PORTAL_DESENVOLVIMENTO.md` (seção "App web dentro do portal": build, regras `kIsWeb`/`kInPortal`, cabeçalhos, teste de navegador) e este plano.
+- ✅ Testes: controlador do editor (`test/features/player/player_notifier_test.dart`: mover, trocar, entre sub-páginas, excluir vários) e teste de navegador versionado em `e2e/` (`npm run app-web`).
+- ✅ CSP de `/app/` revisada: `wasm-unsafe-eval` e estilos inline (exigências do Flutter), `blob:` só para ler a imagem escolhida, moldura só na mesma origem. **Pendência de privacidade:** o único acesso externo é `fonts.gstatic.com` (Roboto e fontes de reserva do Flutter). Empacotar a Roboto tira a maior parte; as fontes de reserva (caracteres que a Roboto não tem) continuariam vindo de lá. Avaliar antes da produção (F6).
 
 ---
 
