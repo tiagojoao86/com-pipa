@@ -67,6 +67,9 @@ final playerNotifierProvider =
         ensureStarter: () async =>
             ref.read(authStateProvider) is AuthGuest &&
             await ref.read(syncServiceProvider).ensureStarter(),
+        // No portal o banco local é só cache: abre a prancha depois do
+        // primeiro sync, senão ela aparece incompleta ou desatualizada
+        waitForSync: kInPortal,
       );
     });
 
@@ -79,11 +82,19 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     this._repository,
     this._tts, {
     this._ensureStarter,
+    bool waitForSync = false,
   }) : super(const PlayerState()) {
-    _init();
+    if (waitForSync) {
+      state = state.copyWith(isLoading: true);
+    } else {
+      _init();
+    }
   }
 
   // ─── Init ───────────────────────────────────────────────────────────────
+
+  /// Abre a prancha depois do primeiro sync (`waitForSync`).
+  Future<void> start() => _init();
 
   Future<void> _init() async {
     state = state.copyWith(isLoading: true);

@@ -130,4 +130,16 @@ void main() {
     expect(await layout(), {'1:0:0': 'grande'});
     expect(notifier.state.selectedButtonIds, isEmpty);
   });
+
+  test('no portal só abre a prancha depois do primeiro sync', () async {
+    final waiting = PlayerNotifier(repo, TtsService(), waitForSync: true);
+    addTearDown(waiting.dispose);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(waiting.state.isLoading, isTrue);
+    expect(waiting.state.board, isNull);
+
+    await waiting.start();
+    expect(waiting.state.isLoading, isFalse);
+    expect(waiting.state.board?.id, 'b1');
+  });
 }

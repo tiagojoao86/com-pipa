@@ -6,6 +6,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/images/image_providers.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/network_providers.dart';
+import '../../../core/platform.dart';
 import '../../../features/auth/providers/auth_providers.dart';
 import '../../../features/auth/providers/auth_state.dart';
 import '../../../features/board/board_providers.dart';
@@ -35,6 +36,9 @@ final syncNotifierProvider = NotifierProvider<SyncNotifier, SyncStatus>(
 class SyncNotifier extends Notifier<SyncStatus> {
   Timer? _debounce;
   bool _runAgain = false;
+
+  /// Portal: já houve um sync completo desde que o app abriu.
+  bool _started = false;
 
   @override
   SyncStatus build() {
@@ -97,8 +101,13 @@ class SyncNotifier extends Notifier<SyncStatus> {
         pending: await ref.read(syncServiceProvider).pendingCount(),
         rejected: report.rejected,
       );
-      if (report.linked || report.received > 0 || report.rejected > 0) {
-        await ref.read(playerNotifierProvider.notifier).reloadBoards();
+      final player = ref.read(playerNotifierProvider.notifier);
+      if (kInPortal && !_started) {
+        // Primeiro sync: no portal o player esperava por ele para abrir
+        _started = true;
+        await player.start();
+      } else if (report.linked || report.received > 0 || report.rejected > 0) {
+        await player.reloadBoards();
       }
     } on ApiException catch (e) {
       state = state.copyWith(

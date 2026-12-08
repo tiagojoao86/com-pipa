@@ -9,7 +9,10 @@ import '../widgets/button_editor_sheet.dart';
 import '../widgets/sidebar_widget.dart';
 import '../widgets/settings/settings_drawer.dart' show confirmDelete;
 import '../widgets/top_bar.dart';
+import '../../../../core/platform.dart';
 import '../../../../core/theme/brand.dart';
+import '../../../sync/domain/entities/sync_status.dart';
+import '../../../sync/providers/sync_providers.dart';
 
 class PlayerPage extends ConsumerWidget {
   const PlayerPage({super.key});
@@ -19,9 +22,7 @@ class PlayerPage extends ConsumerWidget {
     final playerState = ref.watch(playerNotifierProvider);
 
     if (playerState.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: _Loading());
     }
 
     if (playerState.board == null) {
@@ -227,6 +228,50 @@ class _EditModeBar extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Abrindo a prancha. No portal ela só abre depois do primeiro sync: mostra
+/// o que está acontecendo e, se o sync falhar, deixa tentar de novo.
+class _Loading extends ConsumerWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!kInPortal) return const Center(child: CircularProgressIndicator());
+    final sync = ref.watch(syncNotifierProvider);
+    final failed = sync.phase == SyncPhase.error;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (failed)
+              const Icon(Icons.cloud_off, size: 40, color: VilaAzul.mare)
+            else
+              const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(
+              failed
+                  ? 'Não foi possível carregar a prancha.'
+                  : 'Carregando a prancha…',
+              style: const TextStyle(fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+            if (failed) ...[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () =>
+                    ref.read(syncNotifierProvider.notifier).sync(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Tentar de novo'),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

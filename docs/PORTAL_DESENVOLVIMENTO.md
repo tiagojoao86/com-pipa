@@ -90,7 +90,7 @@ flutter test                                              # unidade (integraçã
 PIPA_TEST_API=http://localhost:8088 flutter test test/features/sync   # + integração com o Docker no ar
 ```
 
-A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull. Também há testes do editor (mover e trocar botões no arrastar e soltar, inclusive entre sub-páginas; excluir vários; excluir página limpando os links). São 49 ao todo com a integração.
+A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull. Também há testes do editor (mover e trocar botões no arrastar e soltar, inclusive entre sub-páginas; excluir vários; excluir página limpando os links; no portal a prancha só abre depois do primeiro sync). São 50 ao todo com a integração.
 
 ## App web dentro do portal
 
