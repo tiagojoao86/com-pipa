@@ -46,6 +46,15 @@ public class FileStorage {
         }
     }
 
+    /** Remove o arquivo; se não existir, não faz nada. */
+    public void delete(String sha256) {
+        try {
+            Files.deleteIfExists(pathOf(sha256));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Falha ao apagar imagem " + sha256, e);
+        }
+    }
+
     private Path pathOf(String sha256) {
         if (!sha256.matches("[0-9a-f]{64}")) {
             throw new IllegalArgumentException("Hash inválido");

@@ -220,6 +220,16 @@ h3 {
     border-color: var(--va-mare);
     color: var(--va-mare);
   }
+  // Ação destrutiva (excluir conta)
+  &.danger {
+    background: var(--va-terracota-escuro);
+    color: #fff;
+  }
+  &.outline.danger {
+    background: transparent;
+    border-color: var(--va-terracota-escuro);
+    color: var(--va-terracota-escuro);
+  }
   &:disabled {
     opacity: 0.6;
     cursor: default;
@@ -321,7 +331,8 @@ h3 {
 
 // Spinner dentro de botão preenchido
 .va-btn.primary .mat-mdc-progress-spinner,
-.va-btn.dark .mat-mdc-progress-spinner {
+.va-btn.dark .mat-mdc-progress-spinner,
+.va-btn.danger .mat-mdc-progress-spinner {
   --mat-progress-spinner-active-indicator-color: #fff;
 }
 

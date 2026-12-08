@@ -36,3 +36,17 @@ form {
     min-width: 140px;
   }
 }
+
+.danger-zone {
+  margin-top: 32px;
+
+  h2 {
+    margin: 0 0 8px;
+    font: 700 22px/1.2 var(--va-font-titulo);
+    color: var(--va-terracota-escuro);
+  }
+  p {
+    margin: 0;
+    color: var(--va-texto-2);
+  }
+}

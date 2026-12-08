@@ -29,9 +29,10 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  /** Query params: ?voltar=/rota&expirou=1 */
+  /** Query params: ?voltar=/rota&expirou=1 · ?excluida=1 (acabou de excluir a conta) */
   readonly voltar = input<string>();
   readonly expirou = input<string>();
+  readonly excluida = input<string>();
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

@@ -2,6 +2,7 @@ package br.com.pipa.backend.user;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,16 +16,22 @@ import br.com.pipa.backend.user.dto.ChangePasswordRequest;
 import br.com.pipa.backend.user.dto.MeResponse;
 import br.com.pipa.backend.user.dto.UpdateProfileRequest;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/me")
 public class MeController {
 
-    private final MeService meService;
+    public record DeleteAccountRequest(String password) {
+    }
 
-    public MeController(MeService meService) {
+    private final MeService meService;
+    private final AccountDeletionService deletion;
+
+    public MeController(MeService meService, AccountDeletionService deletion) {
         this.meService = meService;
+        this.deletion = deletion;
     }
 
     @GetMapping
@@ -44,6 +51,17 @@ public class MeController {
         meService.changePassword(CurrentUser.id(auth), req);
         if (CurrentUser.isSession(auth)) {
             request.changeSessionId();
+        }
+    }
+
+    /** Exclui a conta e tudo dela (ver {@link AccountDeletionService}). Pede a senha. */
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(Authentication auth, @RequestBody DeleteAccountRequest req, HttpServletRequest request) {
+        deletion.delete(CurrentUser.id(auth), req.password());
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
         }
     }
 }

@@ -1,15 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { AccountApi } from '../../core/account-api';
 import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
+import { DeleteAccountDialog } from './delete-account-dialog';
 
 @Component({
   selector: 'app-profile-page',
@@ -27,6 +30,8 @@ export class ProfilePage {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AccountApi);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: [this.auth.user()?.name ?? '', Validators.maxLength(120)],
@@ -55,5 +60,22 @@ export class ProfilePage {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  deleteAccount(): void {
+    this.dialog
+      .open<DeleteAccountDialog, void, boolean>(DeleteAccountDialog, {
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+        panelClass: 'va-dialog',
+        autoFocus: '#delete-password',
+      })
+      .afterClosed()
+      .subscribe(async (deleted) => {
+        if (!deleted) return;
+        // O servidor já encerrou a sessão
+        this.auth.sessionExpired();
+        await this.router.navigate(['/entrar'], { queryParams: { excluida: 1 } });
+      });
   }
 }

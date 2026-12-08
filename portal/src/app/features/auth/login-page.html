@@ -4,7 +4,12 @@
     <p class="va-auth-lead">Use o mesmo e-mail e senha do app CAA.</p>
   </div>
 
-  @if (expirou()) {
+  @if (excluida()) {
+    <p class="va-notice" role="status">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      Sua conta foi excluída.
+    </p>
+  } @else if (expirou()) {
     <p class="va-notice" role="status">
       <mat-icon aria-hidden="true">schedule</mat-icon>
       Sua sessão expirou. Entre de novo para continuar.

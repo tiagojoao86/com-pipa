@@ -179,7 +179,7 @@ O sync atual (envia tudo e apaga do servidor o que o tablet não tem) **não fun
 |---|---|---|
 | POST | `/auth/register` · `/auth/login` · `/auth/refresh` · `/auth/logout` | Conta e tokens (app). O portal usa `/auth/login` com sessão |
 | POST | `/auth/forgot-password` · `/auth/reset-password` | Redefinição de senha por e-mail |
-| GET/PATCH/DELETE | `/me` | Perfil, apelido, exclusão da conta (LGPD) |
+| GET/PATCH/DELETE | `/me` | Perfil, apelido, exclusão da conta (LGPD; `DELETE` pede a senha no corpo) |
 | GET | `/sync/changes` · POST `/sync/push` | Sync incremental (app) |
 | GET | `/boards` | Lista: minhas + compartilhadas comigo (com o papel) |
 | POST | `/boards` | Prancha nova com a primeira página (botão "Nova prancha" do portal, que abre em seguida no app) |
@@ -321,10 +321,23 @@ Em todos os casos:
 | **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
 | **F4** ✅ | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. Redesenho com a marca Vila Azul/CAA em 2026-12-06 (`PORTAL_REDESIGN.md`). **Visualização** feita em 2026-12-06: a prancha como no tablet (barra de frase, grade, sub-páginas, barra lateral, navegação entre páginas), com fala pelo navegador (Web Speech API, pt-BR) e seletor de página. Pictogramas do banco servidos pelo nginx em WebP. **Pendente:** escolher voz e velocidade no portal (guardadas no navegador, já que as vozes variam por computador); hoje usa a primeira voz pt-BR do navegador, que não é a mesma do tablet |
 | **F5** ✅ | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. Primeira entrega com editor Angular (2026-12-06, `cba2db4`), **substituída no mesmo dia pelo próprio app compilado para web** dentro do portal: um só editor para tablet e portal. Plano e etapas em `APP_WEB_PLANO.md`. **Nova prancha** pelo portal (2026-12-07): cria com a primeira página e abre no app |
-| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |
+| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar. **Exclusão de conta** feita em 2026-12-07 (ver abaixo) |
 | **F7** | Migrar dados do Supabase e desligá-lo | — |
 
 ---
+
+## Exclusão de conta (2026-12-07)
+
+Em **Meus dados → Excluir conta** no portal, confirmando com a senha (`DELETE /me`). O que acontece:
+
+- **Pranchas da conta:** excluídas para todos. Fica só a marca de exclusão (id e versão, sem nome nem conteúdo), para que os tablets de quem tinha acesso também as apaguem na próxima sincronização. Páginas, botões, convites pendentes e tags dessas pranchas são apagados.
+- **Pranchas de outras pessoas:** a conta sai da lista de pessoas delas.
+- **Imagens enviadas:** apagadas (banco e disco), menos as que continuam em uso numa prancha de outra pessoa, como uma cópia feita por um membro.
+- **Sessões e tokens:** apagados. O acesso cai na hora, mesmo com um token do app ainda válido (o servidor confere se a conta existe a cada requisição).
+- **Cadastro:** anonimizado (sem e-mail, nome nem senha). O registro fica porque as marcas de exclusão apontam para ele. O e-mail fica livre para uma conta nova.
+- **Tablets da pessoa:** o app sai da conta, como numa sessão expirada. O que já estava no tablet continua lá, sem sincronizar.
+
+**Pendente:** na loja (Google Play), apps com cadastro precisam oferecer a exclusão também a partir do app. Um link "Excluir conta" no app levando ao portal atende.
 
 ## Decisões fechadas em 2026-11-30
 

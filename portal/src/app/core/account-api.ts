@@ -14,4 +14,9 @@ export class AccountApi {
   changePassword(currentPassword: string, newPassword: string) {
     return this.http.post<void>('/api/v1/me/password', { currentPassword, newPassword });
   }
+
+  /** Exclui a conta e tudo dela; pede a senha. */
+  deleteAccount(password: string) {
+    return this.http.delete<void>('/api/v1/me', { body: { password } });
+  }
 }
