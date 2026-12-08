@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/network/portal_links.dart';
 import '../../../auth/providers/auth_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -135,6 +136,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     TextButton(
                       onPressed: () => context.go('/auth/register'),
                       child: const Text('Criar nova conta'),
+                    ),
+                    TextButton(
+                      onPressed: () => openPortal(context, '/esqueci-senha'),
+                      child: const Text('Esqueci a senha'),
                     ),
                   ],
                 ),

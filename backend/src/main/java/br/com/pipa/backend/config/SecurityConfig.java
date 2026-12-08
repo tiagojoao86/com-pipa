@@ -75,7 +75,9 @@ public class SecurityConfig {
                                 "/api/v1/auth/session",
                                 "/api/v1/auth/token",
                                 "/api/v1/auth/token/refresh",
-                                "/api/v1/auth/token/revoke")
+                                "/api/v1/auth/token/revoke",
+                                "/api/v1/auth/forgot-password",
+                                "/api/v1/auth/reset-password")
                         .permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.spa().ignoringRequestMatchers(TOKEN_ENDPOINTS, BEARER_REQUEST))

@@ -4,7 +4,12 @@
     <p class="va-auth-lead">Use o mesmo e-mail e senha do app CAA.</p>
   </div>
 
-  @if (excluida()) {
+  @if (senha()) {
+    <p class="va-notice" role="status">
+      <mat-icon aria-hidden="true">check_circle</mat-icon>
+      Senha criada. Entre com a nova senha.
+    </p>
+  } @else if (excluida()) {
     <p class="va-notice" role="status">
       <mat-icon aria-hidden="true">check_circle</mat-icon>
       Sua conta foi excluída.
@@ -55,7 +60,7 @@
       }
     </mat-form-field>
 
-    <!-- "Esqueci a senha" entra aqui na F6 (a rota ainda não existe) -->
+    <a class="forgot" routerLink="/esqueci-senha">Esqueci a senha</a>
 
     <button class="va-btn primary va-auth-submit" type="submit" [disabled]="loading()">
       @if (loading()) {

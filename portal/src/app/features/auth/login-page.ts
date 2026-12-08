@@ -24,15 +24,30 @@ import { AuthService } from '../../core/auth.service';
     MatProgressSpinnerModule,
   ],
   templateUrl: './login-page.html',
+  styles: `
+    .forgot {
+      display: block;
+      width: fit-content;
+      margin: -4px 0 16px auto;
+      color: var(--va-mare);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  `,
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  /** Query params: ?voltar=/rota&expirou=1 · ?excluida=1 (acabou de excluir a conta) */
+  /**
+   * Query params: ?voltar=/rota&expirou=1 · ?excluida=1 (acabou de excluir a conta)
+   * · ?senha=nova (acabou de criar uma nova senha)
+   */
   readonly voltar = input<string>();
   readonly expirou = input<string>();
   readonly excluida = input<string>();
+  readonly senha = input<string>();
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],

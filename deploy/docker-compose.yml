@@ -31,6 +31,13 @@ services:
       PIPA_STORAGE_DIR: /data/images
       PIPA_COOKIE_SECURE: ${PIPA_COOKIE_SECURE:-true}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      # E-mail (esqueci a senha). Sem PIPA_SMTP_HOST nada é enviado
+      PIPA_PUBLIC_URL: ${PIPA_PUBLIC_URL:-http://localhost:8088}
+      PIPA_MAIL_FROM: ${PIPA_MAIL_FROM:-CAA <nao-responda@localhost>}
+      PIPA_SMTP_HOST: ${PIPA_SMTP_HOST:-}
+      PIPA_SMTP_PORT: ${PIPA_SMTP_PORT:-587}
+      PIPA_SMTP_USER: ${PIPA_SMTP_USER:-}
+      PIPA_SMTP_PASSWORD: ${PIPA_SMTP_PASSWORD:-}
     volumes:
       - images:/data/images
     depends_on:

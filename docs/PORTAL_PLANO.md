@@ -321,10 +321,19 @@ Em todos os casos:
 | **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
 | **F4** ✅ | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. Redesenho com a marca Vila Azul/CAA em 2026-12-06 (`PORTAL_REDESIGN.md`). **Visualização** feita em 2026-12-06: a prancha como no tablet (barra de frase, grade, sub-páginas, barra lateral, navegação entre páginas), com fala pelo navegador (Web Speech API, pt-BR) e seletor de página. Pictogramas do banco servidos pelo nginx em WebP. **Pendente:** escolher voz e velocidade no portal (guardadas no navegador, já que as vozes variam por computador); hoje usa a primeira voz pt-BR do navegador, que não é a mesma do tablet |
 | **F5** ✅ | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. Primeira entrega com editor Angular (2026-12-06, `cba2db4`), **substituída no mesmo dia pelo próprio app compilado para web** dentro do portal: um só editor para tablet e portal. Plano e etapas em `APP_WEB_PLANO.md`. **Nova prancha** pelo portal (2026-12-07): cria com a primeira página e abre no app |
-| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar. **Exclusão de conta** feita em 2026-12-07 (ver abaixo) |
+| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar. **Exclusão de conta**, **esqueci a senha** (SMTP genérico; falta escolher o provedor) e **fontes sem Google** feitos em 2026-12-07 (ver abaixo). Falta: deploy na VPS com HTTPS e backup |
 | **F7** | Migrar dados do Supabase e desligá-lo | — |
 
 ---
+
+## Esqueci a senha (2026-12-07)
+
+- **Portal:** "Esqueci a senha" no login → e-mail → link `/redefinir-senha#codigo=...` → nova senha. **App:** o botão "Esqueci a senha" do login abre essa página do portal no navegador.
+- O link vale por **1 hora** e uma vez só. Pedir de novo invalida o anterior. No máximo 3 pedidos por conta por hora.
+- A resposta do pedido é sempre a mesma, exista ou não a conta, e o e-mail sai em segundo plano: a tela não revela quem tem cadastro.
+- O código vai no fragmento do link (`#`), que o navegador não envia ao servidor (não aparece em log), e sai da barra de endereço quando a página abre. No banco fica só o hash.
+- Trocar a senha desconecta a conta em todo lugar: tablets (tokens revogados) e portal (sessões apagadas).
+- **E-mail:** SMTP de qualquer provedor (`PIPA_SMTP_*` no `deploy/.env`). Sem SMTP nada é enviado; com o perfil `dev`, o e-mail aparece no log do backend.
 
 ## Exclusão de conta (2026-12-07)
 

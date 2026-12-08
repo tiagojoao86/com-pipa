@@ -17,6 +17,20 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
   },
   {
+    path: 'esqueci-senha',
+    canActivate: [guestGuard],
+    title: 'Esqueci a senha · CAA',
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    // Sem guard: o link do e-mail pode ser aberto com o portal logado
+    path: 'redefinir-senha',
+    title: 'Criar nova senha · CAA',
+    loadComponent: () =>
+      import('./features/auth/reset-password-page').then((m) => m.ResetPasswordPage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authGuard],

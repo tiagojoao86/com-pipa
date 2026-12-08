@@ -26,12 +26,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * Cadastro e login.
  * <ul>
  * <li>Portal: {@code POST/DELETE /auth/session} (cookie de sessão);</li>
- * <li>App: {@code POST /auth/token}, {@code /auth/token/refresh}, {@code /auth/token/revoke} (JWT).</li>
+ * <li>App: {@code POST /auth/token}, {@code /auth/token/refresh}, {@code /auth/token/revoke} (JWT);</li>
+ * <li>Esqueci a senha: {@code POST /auth/forgot-password} e {@code /auth/reset-password}.</li>
  * </ul>
  */
 @RestController
@@ -42,13 +46,16 @@ public class AuthController {
     private final TokenService tokenService;
     private final SecurityContextRepository securityContextRepository;
     private final UserRepository users;
+    private final PasswordResetService passwordReset;
 
     public AuthController(AuthService authService, TokenService tokenService,
-            SecurityContextRepository securityContextRepository, UserRepository users) {
+            SecurityContextRepository securityContextRepository, UserRepository users,
+            PasswordResetService passwordReset) {
         this.authService = authService;
         this.tokenService = tokenService;
         this.securityContextRepository = securityContextRepository;
         this.users = users;
+        this.passwordReset = passwordReset;
     }
 
     /** Força a emissão do cookie XSRF-TOKEN; o portal chama ao iniciar. */
@@ -110,6 +117,30 @@ public class AuthController {
         SecurityContextHolder.clearContext();
     }
 
+    // ── Esqueci a senha ──────────────────────────────────────────
+
+    public record ForgotPasswordRequest(
+            @NotBlank(message = "Informe o e-mail.") @Email(message = "E-mail inválido.") @Size(max = 320) String email) {
+    }
+
+    public record ResetPasswordRequest(
+            @NotBlank @Size(max = 200) String token,
+            @NotBlank(message = "Informe a nova senha.") @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres.") String newPassword) {
+    }
+
+    /** Sempre 204, exista ou não a conta (não revela quem tem cadastro). */
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest req) {
+        passwordReset.request(req.email());
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest req) {
+        passwordReset.reset(req.token(), req.newPassword());
+    }
+
     // ── App (JWT) ────────────────────────────────────────────────
 
     @PostMapping("/token")
@@ -127,4 +158,5 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(@Valid @RequestBody RefreshRequest req) {
         tokenService.revoke(req.refreshToken());
-    }}
+    }
+}

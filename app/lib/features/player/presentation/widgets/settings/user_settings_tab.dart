@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../auth/providers/auth_providers.dart';
 import '../../../../sync/providers/sync_providers.dart';
+import '../../../../../core/network/portal_links.dart';
 import '../../../../../core/services/lock_service.dart';
 import 'pin_pad.dart';
 import 'settings_drawer.dart' show sectionHeader;
@@ -117,6 +118,13 @@ class _UserCard extends ConsumerWidget {
                 if (context.mounted) Navigator.pop(context);
               }
             },
+          ),
+          const SizedBox(height: 12),
+          // A exclusão é feita no portal, que pede a senha e explica o que
+          // acontece com as pranchas
+          TextButton(
+            onPressed: () => openPortal(context, '/conta'),
+            child: const Text('Excluir conta…'),
           ),
         ],
       ),
