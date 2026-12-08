@@ -103,7 +103,7 @@ cd app && ./tool/build_web.sh      # saída em app/build/web (flutter build web 
 - Compilado com `--dart-define=PIPA_PORTAL=true`: o app esconde o que é do portal (conta, PIN, sync, `.pipa`, troca de prancha) e entra com a sessão do portal (`POST /auth/session/token`). Regra no código: `kIsWeb` para limitação técnica do navegador, `kInPortal` para regra de produto (`lib/core/platform.dart`).
 - No navegador, cada conta tem o seu banco local (`pipa_db_<id da conta>`), a voz é pela Web Speech API e as imagens vêm da rede (pictogramas em WebP pelo nginx, imagens enviadas pela API).
 - `app/web/sqlite3.wasm` vem da release oficial do pacote `sqlite3` (origem e sha256 em `app/tool/SQLITE3_WASM.md`).
-- Cabeçalhos de `/app/` em `portal/nginx/snippets/app-headers.conf`: abre só dentro da mesma origem, permite WebAssembly, workers e `blob:` (imagem escolhida para enviar). O único acesso externo é `fonts.gstatic.com`, de onde o Flutter baixa a Roboto e fontes de reserva.
+- Cabeçalhos de `/app/` em `portal/nginx/snippets/app-headers.conf`: abre só dentro da mesma origem, permite WebAssembly, workers e `blob:` (imagem escolhida para enviar). Nenhum acesso externo: as fontes de reserva do Flutter (Roboto, ícones, emoji) vêm de `/fontes/`, que o nginx busca no `fonts.gstatic.com` e guarda em cache (`proxy_cache_path` em `conf.d/default.conf`). O servidor precisa de saída para a internet na primeira vez que cada fonte é pedida.
 
 **Teste de navegador** (com o stack no ar e o perfil `dev`; usa o Chrome instalado):
 

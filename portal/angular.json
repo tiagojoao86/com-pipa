@@ -30,6 +30,7 @@
               }
             ],
             "styles": [
+              "material-icons/iconfont/filled.css",
               "@fontsource/zilla-slab/latin-500.css",
               "@fontsource/zilla-slab/latin-600.css",
               "@fontsource/zilla-slab/latin-700.css",

@@ -26,6 +26,12 @@ try {
   });
   const responses = [];
   page.on('response', (r) => responses.push([r.request().method(), new URL(r.url()).pathname, r.status()]));
+  // Privacidade: nada sai para outro servidor (fontes do Google passam pelo nginx)
+  const external = new Set();
+  page.on('request', (r) => {
+    const url = new URL(r.url());
+    if (url.protocol.startsWith('http') && url.origin !== new URL(BASE).origin) external.add(url.host);
+  });
   // Registra as falas do app (o teste não tem som)
   await page.evaluateOnNewDocument(() => {
     if (!location.pathname.startsWith('/app/')) return;
@@ -132,6 +138,7 @@ try {
   check(!anonResponses.includes('/api/v1/sync/changes'), 'sem sessão: o app não sincroniza (mostra o aviso do portal)');
   await anon.close();
 
+  check(external.size === 0, `nenhum acesso a outros servidores${external.size ? ': ' + [...external].join(', ') : ''}`);
   check(cspViolations.length === 0, `sem violações de CSP${cspViolations.length ? ': ' + cspViolations[0].slice(0, 160) : ''}`);
 } catch (e) {
   failures.push(String(e));
