@@ -66,6 +66,33 @@ class BoardContentApiTest extends ApiTestBase {
     }
 
     @Test
+    void criaPranchaNovaComAPrimeiraPagina() throws Exception {
+        String created = mvc.perform(post("/api/v1/boards").header("Authorization", member)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  Rotina  \"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<String>read(created, "$.title")).isEqualTo("Rotina");
+        assertThat(JsonPath.<String>read(created, "$.role")).isEqualTo("OWNER");
+        String id = JsonPath.read(created, "$.id");
+
+        String content = mvc.perform(get("/api/v1/boards/{id}", id).header("Authorization", member))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<List<String>>read(content, "$.pages[*].title")).containsExactly("Página 1");
+        assertThat(JsonPath.<List<Object>>read(content, "$.buttons")).isEmpty();
+        // Chega aos tablets pelo sync
+        String changes = mvc.perform(get("/api/v1/sync/changes").param("cursor", "0").header("Authorization", member))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(JsonPath.<List<String>>read(changes, "$.boards[*].id")).contains(id);
+        assertThat(JsonPath.<List<String>>read(changes, "$.pages[*].boardId")).contains(id);
+
+        mvc.perform(post("/api/v1/boards").header("Authorization", member)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  \"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void leitorDuplicaECopiaFicaIndependente() throws Exception {
         share(memberEmail, "VIEWER");
 

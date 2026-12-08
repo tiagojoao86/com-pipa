@@ -182,7 +182,8 @@ O sync atual (envia tudo e apaga do servidor o que o tablet não tem) **não fun
 | GET/PATCH/DELETE | `/me` | Perfil, apelido, exclusão da conta (LGPD) |
 | GET | `/sync/changes` · POST `/sync/push` | Sync incremental (app) |
 | GET | `/boards` | Lista: minhas + compartilhadas comigo (com o papel) |
-| POST | `/boards` · GET/PATCH/DELETE `/boards/{id}` | CRUD de prancha |
+| POST | `/boards` | Prancha nova com a primeira página (botão "Nova prancha" do portal, que abre em seguida no app) |
+| GET/DELETE | `/boards/{id}` | Nome e papel da conta · excluir (só o dono). Renomear é pelo app (sync) |
 | POST | `/boards/{id}/duplicate` | Duplicar |
 | GET/POST/PATCH/DELETE | `/boards/{id}/members` | Compartilhar por e-mail, mudar papel, remover |
 | DELETE | `/boards/{id}/members/me` | Sair da prancha |
@@ -319,7 +320,7 @@ Em todos os casos:
 | **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
 | **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
 | **F4** ✅ | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. Redesenho com a marca Vila Azul/CAA em 2026-12-06 (`PORTAL_REDESIGN.md`). **Visualização** feita em 2026-12-06: a prancha como no tablet (barra de frase, grade, sub-páginas, barra lateral, navegação entre páginas), com fala pelo navegador (Web Speech API, pt-BR) e seletor de página. Pictogramas do banco servidos pelo nginx em WebP. **Pendente:** escolher voz e velocidade no portal (guardadas no navegador, já que as vozes variam por computador); hoje usa a primeira voz pt-BR do navegador, que não é a mesma do tablet |
-| **F5** ✅ | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. Primeira entrega com editor Angular (2026-12-06, `cba2db4`), **substituída no mesmo dia pelo próprio app compilado para web** dentro do portal: um só editor para tablet e portal. Plano e etapas em `APP_WEB_PLANO.md` |
+| **F5** ✅ | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. Primeira entrega com editor Angular (2026-12-06, `cba2db4`), **substituída no mesmo dia pelo próprio app compilado para web** dentro do portal: um só editor para tablet e portal. Plano e etapas em `APP_WEB_PLANO.md`. **Nova prancha** pelo portal (2026-12-07): cria com a primeira página e abre no app |
 | **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar |
 | **F7** | Migrar dados do Supabase e desligá-lo | — |
 

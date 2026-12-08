@@ -22,21 +22,36 @@ import br.com.pipa.backend.board.dto.BoardSummary;
 import br.com.pipa.backend.board.dto.MemberResponse;
 import br.com.pipa.backend.board.dto.UpdateMemberRequest;
 import br.com.pipa.backend.board.dto.UpdateTagsRequest;
+import br.com.pipa.backend.content.BoardContentService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/v1/boards")
 public class BoardController {
 
-    private final BoardSharingService sharing;
+    public record CreateBoardRequest(@NotBlank @Size(max = 200) String title) {
+    }
 
-    public BoardController(BoardSharingService sharing) {
+    private final BoardSharingService sharing;
+    private final BoardContentService content;
+
+    public BoardController(BoardSharingService sharing, BoardContentService content) {
         this.sharing = sharing;
+        this.content = content;
     }
 
     @GetMapping
     public List<BoardSummary> list(Authentication auth) {
         return sharing.listBoards(CurrentUser.id(auth));
+    }
+
+    /** Prancha nova, com a primeira página, na conta de quem criou. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public BoardSummary create(Authentication auth, @Valid @RequestBody CreateBoardRequest req) {
+        return content.create(CurrentUser.id(auth), req.title());
     }
 
     /** Tags pessoais: só a conta logada vê. Devolve a lista final, normalizada. */

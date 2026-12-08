@@ -97,6 +97,29 @@ try {
     console.log('- sem prancha compartilhada como leitor: pulando');
   }
 
+  // ── Nova prancha pelo portal ────────────────────────────────
+  await page.goto(`${BASE}/pranchas`, { waitUntil: 'networkidle0' });
+  const [newButton] = await page.$$('xpath/.//button[contains(., "Nova prancha")]');
+  await newButton.click();
+  await page.waitForSelector('#board-title');
+  const newTitle = `E2E ${Date.now()}`;
+  await page.type('#board-title', newTitle);
+  const before = responses.length;
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => /^\/pranchas\/[0-9a-f-]{36}$/.test(location.pathname), { timeout: 15000 });
+  const newId = page.url().split('/').pop();
+  await page.waitForFunction((t) => document.querySelector('h1')?.textContent.trim() === t, { timeout: 15000 }, newTitle);
+  check(true, 'nova prancha: criada e aberta na página dela');
+  const newFrame = await (await page.waitForSelector('iframe.app-frame')).contentFrame();
+  await newFrame.waitForFunction(() => !document.getElementById('carregando'), { timeout: 60000 });
+  await wait(3000);
+  check(responses.slice(before).some(([m, p, st]) => m === 'GET' && p === '/api/v1/sync/changes' && st < 300), 'nova prancha: o app sincronizou para abri-la');
+  const removed = await page.evaluate(async (id) => {
+    const xsrf = decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '');
+    return (await fetch(`/api/v1/boards/${id}`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': xsrf } })).status;
+  }, newId);
+  check(removed === 204, 'nova prancha: excluída no fim do teste');
+
   // ── App sem sessão do portal ────────────────────────────────
   const anon = await browser.createBrowserContext();
   const anonPage = await anon.newPage();

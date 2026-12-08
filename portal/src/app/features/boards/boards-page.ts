@@ -7,7 +7,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../core/auth.service';
@@ -15,6 +15,7 @@ import { errorMessage } from '../../core/api-error';
 import { BoardsApi } from '../../core/boards-api';
 import { BoardSummary } from '../../core/models';
 import { ConfirmDialog, ConfirmDialogData } from '../../shared/confirm-dialog';
+import { NewBoardDialog } from './new-board-dialog';
 import { ShareDialog, ShareDialogData } from './share-dialog';
 import { TagsDialog, TagsDialogData } from './tags-dialog';
 
@@ -42,13 +43,14 @@ export class BoardsPage implements OnInit {
   private readonly api = inject(BoardsApi);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
   protected readonly auth = inject(AuthService);
 
   protected readonly filters: { value: Filter; label: string }[] = [
     { value: 'all', label: 'Todas' },
     { value: 'mine', label: 'Minhas' },
-    { value: 'shared', label: 'Compartilhadas comigo' },
+    { value: 'shared', label: 'Com você' },
   ];
   protected readonly sorts: { value: Sort; label: string }[] = [
     { value: 'updated', label: 'Atualizadas recentemente' },
@@ -168,6 +170,21 @@ export class BoardsPage implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Cria e já abre no app para montar. */
+  create(): void {
+    this.dialog
+      .open<NewBoardDialog, void, BoardSummary>(NewBoardDialog, {
+        width: '520px',
+        maxWidth: 'calc(100vw - 32px)',
+        panelClass: 'va-dialog',
+        autoFocus: '#board-title',
+      })
+      .afterClosed()
+      .subscribe((board) => {
+        if (board) this.router.navigate(['/pranchas', board.id]);
+      });
   }
 
   share(board: BoardSummary): void {

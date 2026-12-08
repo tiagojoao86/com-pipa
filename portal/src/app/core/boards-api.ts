@@ -11,6 +11,11 @@ export class BoardsApi {
     return this.http.get<BoardSummary[]>('/api/v1/boards');
   }
 
+  /** Prancha nova, com a primeira página. */
+  create(title: string) {
+    return this.http.post<BoardSummary>('/api/v1/boards', { title });
+  }
+
   members(boardId: string) {
     return this.http.get<Member[]>(`/api/v1/boards/${boardId}/members`);
   }

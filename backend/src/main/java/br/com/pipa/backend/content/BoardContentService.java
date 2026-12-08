@@ -20,7 +20,7 @@ import br.com.pipa.backend.content.dto.PageDto;
 import br.com.pipa.backend.content.dto.SidebarButtonDto;
 import br.com.pipa.backend.image.ImageService;
 
-/** Ações sobre a prancha inteira: ler, duplicar, excluir e exportar. */
+/** Ações sobre a prancha inteira: criar, ler, duplicar, excluir e exportar. */
 @Service
 public class BoardContentService {
 
@@ -47,6 +47,23 @@ public class BoardContentService {
         BoardDto board = content.board(boardId).orElseThrow().withRole(role);
         return new BoardContent(board, content.pagesOf(boardId), content.buttonsOf(boardId),
                 content.sidebarButtonsOf(boardId));
+    }
+
+    /**
+     * Prancha nova e vazia, com a primeira página (igual ao "Nova prancha" do app).
+     * Chega aos tablets e ao app web pelo sync.
+     */
+    @Transactional
+    public BoardSummary create(UUID userId, String title) {
+        syncLock.acquire();
+        UUID boardId = UUID.randomUUID();
+        content.insertBoard(boardId, new BoardDto(boardId, truncate(title.trim(), 200), 4, 4, true, true, 4,
+                null, null, null, null, null), userId, userId);
+        UUID pageId = UUID.randomUUID();
+        content.insertPage(pageId, new PageDto(pageId, boardId, "Página 1", 0, 0xFFFFFFFFL, null, null, null,
+                null, null, null, null), userId);
+        return boardQueries.listAccessible(userId).stream()
+                .filter(s -> s.id().equals(boardId)).findFirst().orElseThrow();
     }
 
     /**

@@ -9,16 +9,22 @@
   </div>
 
   @if (!loading() && !error()) {
-    <dl class="counters">
-      <div class="counter">
-        <dt>suas</dt>
-        <dd>{{ mineCount() }}</dd>
-      </div>
-      <div class="counter">
-        <dt>com você</dt>
-        <dd>{{ sharedCount() }}</dd>
-      </div>
-    </dl>
+    <div class="header-end">
+      <dl class="counters">
+        <div class="counter">
+          <dt>suas</dt>
+          <dd>{{ mineCount() }}</dd>
+        </div>
+        <div class="counter">
+          <dt>com você</dt>
+          <dd>{{ sharedCount() }}</dd>
+        </div>
+      </dl>
+      <button type="button" class="va-btn primary" (click)="create()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Nova prancha
+      </button>
+    </div>
   }
 </header>
 
@@ -91,7 +97,11 @@
   <div class="va-state">
     <img src="brand/vila-azul-simbolo.png" alt="" height="64" />
     <h2>Nenhuma prancha ainda</h2>
-    <p>As pranchas criadas no app CAA aparecem aqui depois de sincronizar.</p>
+    <p>Crie a primeira aqui. As pranchas criadas no app CAA também aparecem depois de sincronizar.</p>
+    <button type="button" class="va-btn primary" (click)="create()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Nova prancha
+    </button>
   </div>
 } @else if (visible().length === 0) {
   <div class="va-state dashed">
