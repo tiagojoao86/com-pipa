@@ -23,6 +23,8 @@ public record ButtonDto(
         @Min(0) @Max(0xFFFFFFFFL) Long borderColor,
         @NotNull Boolean actionVocalize,
         UUID actionNavigateToPageId,
+        /** Abre o popup de conjugação do verbo. Nulo (app antigo) mantém o valor atual. */
+        Boolean conjugateVerb,
         Instant createdAt,
         Instant updatedAt,
         Long version,

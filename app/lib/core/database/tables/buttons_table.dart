@@ -16,6 +16,10 @@ class Buttons extends Table {
   IntColumn get borderColor => integer().nullable()();
   BoolColumn get actionVocalize => boolean().withDefault(const Constant(true))();
   TextColumn get actionNavigateToPageId => text().nullable()();
+
+  /// Tocar abre o popup com o verbo conjugado
+  BoolColumn get conjugateVerb =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

@@ -92,6 +92,33 @@ class $BoardsTable extends Boards with TableInfo<$BoardsTable, BoardRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(4),
   );
+  static const VerificationMeta _useTuMeta = const VerificationMeta('useTu');
+  @override
+  late final GeneratedColumn<bool> useTu = GeneratedColumn<bool>(
+    'use_tu',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("use_tu" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _conjugationLongPressMeta =
+      const VerificationMeta('conjugationLongPress');
+  @override
+  late final GeneratedColumn<bool> conjugationLongPress = GeneratedColumn<bool>(
+    'conjugation_long_press',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("conjugation_long_press" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _roleMeta = const VerificationMeta('role');
   @override
   late final GeneratedColumn<String> role = GeneratedColumn<String>(
@@ -133,6 +160,8 @@ class $BoardsTable extends Boards with TableInfo<$BoardsTable, BoardRow> {
     showActivityBar,
     showSidebar,
     sidebarRows,
+    useTu,
+    conjugationLongPress,
     role,
     createdAt,
     updatedAt,
@@ -207,6 +236,21 @@ class $BoardsTable extends Boards with TableInfo<$BoardsTable, BoardRow> {
         ),
       );
     }
+    if (data.containsKey('use_tu')) {
+      context.handle(
+        _useTuMeta,
+        useTu.isAcceptableOrUnknown(data['use_tu']!, _useTuMeta),
+      );
+    }
+    if (data.containsKey('conjugation_long_press')) {
+      context.handle(
+        _conjugationLongPressMeta,
+        conjugationLongPress.isAcceptableOrUnknown(
+          data['conjugation_long_press']!,
+          _conjugationLongPressMeta,
+        ),
+      );
+    }
     if (data.containsKey('role')) {
       context.handle(
         _roleMeta,
@@ -266,6 +310,14 @@ class $BoardsTable extends Boards with TableInfo<$BoardsTable, BoardRow> {
         DriftSqlType.int,
         data['${effectivePrefix}sidebar_rows'],
       )!,
+      useTu: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}use_tu'],
+      )!,
+      conjugationLongPress: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}conjugation_long_press'],
+      )!,
       role: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}role'],
@@ -296,6 +348,12 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
   final bool showSidebar;
   final int sidebarRows;
 
+  /// Conjugação: "tu" em vez de "você"
+  final bool useTu;
+
+  /// Conjugação: toque longo abre o popup (o curto fala o verbo)
+  final bool conjugationLongPress;
+
   /// Papel da conta logada: OWNER | EDITOR | VIEWER (definido pelo servidor)
   final String role;
   final DateTime createdAt;
@@ -308,6 +366,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
     required this.showActivityBar,
     required this.showSidebar,
     required this.sidebarRows,
+    required this.useTu,
+    required this.conjugationLongPress,
     required this.role,
     required this.createdAt,
     required this.updatedAt,
@@ -322,6 +382,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
     map['show_activity_bar'] = Variable<bool>(showActivityBar);
     map['show_sidebar'] = Variable<bool>(showSidebar);
     map['sidebar_rows'] = Variable<int>(sidebarRows);
+    map['use_tu'] = Variable<bool>(useTu);
+    map['conjugation_long_press'] = Variable<bool>(conjugationLongPress);
     map['role'] = Variable<String>(role);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -337,6 +399,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
       showActivityBar: Value(showActivityBar),
       showSidebar: Value(showSidebar),
       sidebarRows: Value(sidebarRows),
+      useTu: Value(useTu),
+      conjugationLongPress: Value(conjugationLongPress),
       role: Value(role),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -356,6 +420,10 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
       showActivityBar: serializer.fromJson<bool>(json['showActivityBar']),
       showSidebar: serializer.fromJson<bool>(json['showSidebar']),
       sidebarRows: serializer.fromJson<int>(json['sidebarRows']),
+      useTu: serializer.fromJson<bool>(json['useTu']),
+      conjugationLongPress: serializer.fromJson<bool>(
+        json['conjugationLongPress'],
+      ),
       role: serializer.fromJson<String>(json['role']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -372,6 +440,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
       'showActivityBar': serializer.toJson<bool>(showActivityBar),
       'showSidebar': serializer.toJson<bool>(showSidebar),
       'sidebarRows': serializer.toJson<int>(sidebarRows),
+      'useTu': serializer.toJson<bool>(useTu),
+      'conjugationLongPress': serializer.toJson<bool>(conjugationLongPress),
       'role': serializer.toJson<String>(role),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -386,6 +456,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
     bool? showActivityBar,
     bool? showSidebar,
     int? sidebarRows,
+    bool? useTu,
+    bool? conjugationLongPress,
     String? role,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -397,6 +469,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
     showActivityBar: showActivityBar ?? this.showActivityBar,
     showSidebar: showSidebar ?? this.showSidebar,
     sidebarRows: sidebarRows ?? this.sidebarRows,
+    useTu: useTu ?? this.useTu,
+    conjugationLongPress: conjugationLongPress ?? this.conjugationLongPress,
     role: role ?? this.role,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -420,6 +494,10 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
       sidebarRows: data.sidebarRows.present
           ? data.sidebarRows.value
           : this.sidebarRows,
+      useTu: data.useTu.present ? data.useTu.value : this.useTu,
+      conjugationLongPress: data.conjugationLongPress.present
+          ? data.conjugationLongPress.value
+          : this.conjugationLongPress,
       role: data.role.present ? data.role.value : this.role,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -436,6 +514,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
           ..write('showActivityBar: $showActivityBar, ')
           ..write('showSidebar: $showSidebar, ')
           ..write('sidebarRows: $sidebarRows, ')
+          ..write('useTu: $useTu, ')
+          ..write('conjugationLongPress: $conjugationLongPress, ')
           ..write('role: $role, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -452,6 +532,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
     showActivityBar,
     showSidebar,
     sidebarRows,
+    useTu,
+    conjugationLongPress,
     role,
     createdAt,
     updatedAt,
@@ -467,6 +549,8 @@ class BoardRow extends DataClass implements Insertable<BoardRow> {
           other.showActivityBar == this.showActivityBar &&
           other.showSidebar == this.showSidebar &&
           other.sidebarRows == this.sidebarRows &&
+          other.useTu == this.useTu &&
+          other.conjugationLongPress == this.conjugationLongPress &&
           other.role == this.role &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -480,6 +564,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
   final Value<bool> showActivityBar;
   final Value<bool> showSidebar;
   final Value<int> sidebarRows;
+  final Value<bool> useTu;
+  final Value<bool> conjugationLongPress;
   final Value<String> role;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -492,6 +578,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
     this.showActivityBar = const Value.absent(),
     this.showSidebar = const Value.absent(),
     this.sidebarRows = const Value.absent(),
+    this.useTu = const Value.absent(),
+    this.conjugationLongPress = const Value.absent(),
     this.role = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -505,6 +593,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
     this.showActivityBar = const Value.absent(),
     this.showSidebar = const Value.absent(),
     this.sidebarRows = const Value.absent(),
+    this.useTu = const Value.absent(),
+    this.conjugationLongPress = const Value.absent(),
     this.role = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -521,6 +611,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
     Expression<bool>? showActivityBar,
     Expression<bool>? showSidebar,
     Expression<int>? sidebarRows,
+    Expression<bool>? useTu,
+    Expression<bool>? conjugationLongPress,
     Expression<String>? role,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -534,6 +626,9 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
       if (showActivityBar != null) 'show_activity_bar': showActivityBar,
       if (showSidebar != null) 'show_sidebar': showSidebar,
       if (sidebarRows != null) 'sidebar_rows': sidebarRows,
+      if (useTu != null) 'use_tu': useTu,
+      if (conjugationLongPress != null)
+        'conjugation_long_press': conjugationLongPress,
       if (role != null) 'role': role,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -549,6 +644,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
     Value<bool>? showActivityBar,
     Value<bool>? showSidebar,
     Value<int>? sidebarRows,
+    Value<bool>? useTu,
+    Value<bool>? conjugationLongPress,
     Value<String>? role,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -562,6 +659,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
       showActivityBar: showActivityBar ?? this.showActivityBar,
       showSidebar: showSidebar ?? this.showSidebar,
       sidebarRows: sidebarRows ?? this.sidebarRows,
+      useTu: useTu ?? this.useTu,
+      conjugationLongPress: conjugationLongPress ?? this.conjugationLongPress,
       role: role ?? this.role,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -593,6 +692,14 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
     if (sidebarRows.present) {
       map['sidebar_rows'] = Variable<int>(sidebarRows.value);
     }
+    if (useTu.present) {
+      map['use_tu'] = Variable<bool>(useTu.value);
+    }
+    if (conjugationLongPress.present) {
+      map['conjugation_long_press'] = Variable<bool>(
+        conjugationLongPress.value,
+      );
+    }
     if (role.present) {
       map['role'] = Variable<String>(role.value);
     }
@@ -618,6 +725,8 @@ class BoardsCompanion extends UpdateCompanion<BoardRow> {
           ..write('showActivityBar: $showActivityBar, ')
           ..write('showSidebar: $showSidebar, ')
           ..write('sidebarRows: $sidebarRows, ')
+          ..write('useTu: $useTu, ')
+          ..write('conjugationLongPress: $conjugationLongPress, ')
           ..write('role: $role, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1388,6 +1497,21 @@ class $ButtonsTable extends Buttons with TableInfo<$ButtonsTable, ButtonRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _conjugateVerbMeta = const VerificationMeta(
+    'conjugateVerb',
+  );
+  @override
+  late final GeneratedColumn<bool> conjugateVerb = GeneratedColumn<bool>(
+    'conjugate_verb',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("conjugate_verb" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1424,6 +1548,7 @@ class $ButtonsTable extends Buttons with TableInfo<$ButtonsTable, ButtonRow> {
     borderColor,
     actionVocalize,
     actionNavigateToPageId,
+    conjugateVerb,
     createdAt,
     updatedAt,
   ];
@@ -1533,6 +1658,15 @@ class $ButtonsTable extends Buttons with TableInfo<$ButtonsTable, ButtonRow> {
         ),
       );
     }
+    if (data.containsKey('conjugate_verb')) {
+      context.handle(
+        _conjugateVerbMeta,
+        conjugateVerb.isAcceptableOrUnknown(
+          data['conjugate_verb']!,
+          _conjugateVerbMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1606,6 +1740,10 @@ class $ButtonsTable extends Buttons with TableInfo<$ButtonsTable, ButtonRow> {
         DriftSqlType.string,
         data['${effectivePrefix}action_navigate_to_page_id'],
       ),
+      conjugateVerb: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}conjugate_verb'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1636,6 +1774,9 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
   final int? borderColor;
   final bool actionVocalize;
   final String? actionNavigateToPageId;
+
+  /// Tocar abre o popup com o verbo conjugado
+  final bool conjugateVerb;
   final DateTime createdAt;
   final DateTime updatedAt;
   const ButtonRow({
@@ -1651,6 +1792,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
     this.borderColor,
     required this.actionVocalize,
     this.actionNavigateToPageId,
+    required this.conjugateVerb,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -1681,6 +1823,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
         actionNavigateToPageId,
       );
     }
+    map['conjugate_verb'] = Variable<bool>(conjugateVerb);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -1710,6 +1853,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
       actionNavigateToPageId: actionNavigateToPageId == null && nullToAbsent
           ? const Value.absent()
           : Value(actionNavigateToPageId),
+      conjugateVerb: Value(conjugateVerb),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -1735,6 +1879,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
       actionNavigateToPageId: serializer.fromJson<String?>(
         json['actionNavigateToPageId'],
       ),
+      conjugateVerb: serializer.fromJson<bool>(json['conjugateVerb']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -1757,6 +1902,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
       'actionNavigateToPageId': serializer.toJson<String?>(
         actionNavigateToPageId,
       ),
+      'conjugateVerb': serializer.toJson<bool>(conjugateVerb),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -1775,6 +1921,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
     Value<int?> borderColor = const Value.absent(),
     bool? actionVocalize,
     Value<String?> actionNavigateToPageId = const Value.absent(),
+    bool? conjugateVerb,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => ButtonRow(
@@ -1792,6 +1939,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
     actionNavigateToPageId: actionNavigateToPageId.present
         ? actionNavigateToPageId.value
         : this.actionNavigateToPageId,
+    conjugateVerb: conjugateVerb ?? this.conjugateVerb,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -1819,6 +1967,9 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
       actionNavigateToPageId: data.actionNavigateToPageId.present
           ? data.actionNavigateToPageId.value
           : this.actionNavigateToPageId,
+      conjugateVerb: data.conjugateVerb.present
+          ? data.conjugateVerb.value
+          : this.conjugateVerb,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -1839,6 +1990,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
           ..write('borderColor: $borderColor, ')
           ..write('actionVocalize: $actionVocalize, ')
           ..write('actionNavigateToPageId: $actionNavigateToPageId, ')
+          ..write('conjugateVerb: $conjugateVerb, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1859,6 +2011,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
     borderColor,
     actionVocalize,
     actionNavigateToPageId,
+    conjugateVerb,
     createdAt,
     updatedAt,
   );
@@ -1878,6 +2031,7 @@ class ButtonRow extends DataClass implements Insertable<ButtonRow> {
           other.borderColor == this.borderColor &&
           other.actionVocalize == this.actionVocalize &&
           other.actionNavigateToPageId == this.actionNavigateToPageId &&
+          other.conjugateVerb == this.conjugateVerb &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -1895,6 +2049,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
   final Value<int?> borderColor;
   final Value<bool> actionVocalize;
   final Value<String?> actionNavigateToPageId;
+  final Value<bool> conjugateVerb;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1911,6 +2066,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
     this.borderColor = const Value.absent(),
     this.actionVocalize = const Value.absent(),
     this.actionNavigateToPageId = const Value.absent(),
+    this.conjugateVerb = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1928,6 +2084,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
     this.borderColor = const Value.absent(),
     this.actionVocalize = const Value.absent(),
     this.actionNavigateToPageId = const Value.absent(),
+    this.conjugateVerb = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -1951,6 +2108,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
     Expression<int>? borderColor,
     Expression<bool>? actionVocalize,
     Expression<String>? actionNavigateToPageId,
+    Expression<bool>? conjugateVerb,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1969,6 +2127,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
       if (actionVocalize != null) 'action_vocalize': actionVocalize,
       if (actionNavigateToPageId != null)
         'action_navigate_to_page_id': actionNavigateToPageId,
+      if (conjugateVerb != null) 'conjugate_verb': conjugateVerb,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1988,6 +2147,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
     Value<int?>? borderColor,
     Value<bool>? actionVocalize,
     Value<String?>? actionNavigateToPageId,
+    Value<bool>? conjugateVerb,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -2006,6 +2166,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
       actionVocalize: actionVocalize ?? this.actionVocalize,
       actionNavigateToPageId:
           actionNavigateToPageId ?? this.actionNavigateToPageId,
+      conjugateVerb: conjugateVerb ?? this.conjugateVerb,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -2053,6 +2214,9 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
         actionNavigateToPageId.value,
       );
     }
+    if (conjugateVerb.present) {
+      map['conjugate_verb'] = Variable<bool>(conjugateVerb.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2080,6 +2244,7 @@ class ButtonsCompanion extends UpdateCompanion<ButtonRow> {
           ..write('borderColor: $borderColor, ')
           ..write('actionVocalize: $actionVocalize, ')
           ..write('actionNavigateToPageId: $actionNavigateToPageId, ')
+          ..write('conjugateVerb: $conjugateVerb, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3922,6 +4087,8 @@ typedef $$BoardsTableCreateCompanionBuilder =
       Value<bool> showActivityBar,
       Value<bool> showSidebar,
       Value<int> sidebarRows,
+      Value<bool> useTu,
+      Value<bool> conjugationLongPress,
       Value<String> role,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -3936,6 +4103,8 @@ typedef $$BoardsTableUpdateCompanionBuilder =
       Value<bool> showActivityBar,
       Value<bool> showSidebar,
       Value<int> sidebarRows,
+      Value<bool> useTu,
+      Value<bool> conjugationLongPress,
       Value<String> role,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -4025,6 +4194,16 @@ class $$BoardsTableFilterComposer
 
   ColumnFilters<int> get sidebarRows => $composableBuilder(
     column: $table.sidebarRows,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get useTu => $composableBuilder(
+    column: $table.useTu,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get conjugationLongPress => $composableBuilder(
+    column: $table.conjugationLongPress,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4138,6 +4317,16 @@ class $$BoardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get useTu => $composableBuilder(
+    column: $table.useTu,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get conjugationLongPress => $composableBuilder(
+    column: $table.conjugationLongPress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get role => $composableBuilder(
     column: $table.role,
     builder: (column) => ColumnOrderings(column),
@@ -4191,6 +4380,14 @@ class $$BoardsTableAnnotationComposer
 
   GeneratedColumn<int> get sidebarRows => $composableBuilder(
     column: $table.sidebarRows,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get useTu =>
+      $composableBuilder(column: $table.useTu, builder: (column) => column);
+
+  GeneratedColumn<bool> get conjugationLongPress => $composableBuilder(
+    column: $table.conjugationLongPress,
     builder: (column) => column,
   );
 
@@ -4289,6 +4486,8 @@ class $$BoardsTableTableManager
                 Value<bool> showActivityBar = const Value.absent(),
                 Value<bool> showSidebar = const Value.absent(),
                 Value<int> sidebarRows = const Value.absent(),
+                Value<bool> useTu = const Value.absent(),
+                Value<bool> conjugationLongPress = const Value.absent(),
                 Value<String> role = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -4301,6 +4500,8 @@ class $$BoardsTableTableManager
                 showActivityBar: showActivityBar,
                 showSidebar: showSidebar,
                 sidebarRows: sidebarRows,
+                useTu: useTu,
+                conjugationLongPress: conjugationLongPress,
                 role: role,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -4315,6 +4516,8 @@ class $$BoardsTableTableManager
                 Value<bool> showActivityBar = const Value.absent(),
                 Value<bool> showSidebar = const Value.absent(),
                 Value<int> sidebarRows = const Value.absent(),
+                Value<bool> useTu = const Value.absent(),
+                Value<bool> conjugationLongPress = const Value.absent(),
                 Value<String> role = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -4327,6 +4530,8 @@ class $$BoardsTableTableManager
                 showActivityBar: showActivityBar,
                 showSidebar: showSidebar,
                 sidebarRows: sidebarRows,
+                useTu: useTu,
+                conjugationLongPress: conjugationLongPress,
                 role: role,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -4921,6 +5126,7 @@ typedef $$ButtonsTableCreateCompanionBuilder =
       Value<int?> borderColor,
       Value<bool> actionVocalize,
       Value<String?> actionNavigateToPageId,
+      Value<bool> conjugateVerb,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -4939,6 +5145,7 @@ typedef $$ButtonsTableUpdateCompanionBuilder =
       Value<int?> borderColor,
       Value<bool> actionVocalize,
       Value<String?> actionNavigateToPageId,
+      Value<bool> conjugateVerb,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -5028,6 +5235,11 @@ class $$ButtonsTableFilterComposer
 
   ColumnFilters<String> get actionNavigateToPageId => $composableBuilder(
     column: $table.actionNavigateToPageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get conjugateVerb => $composableBuilder(
+    column: $table.conjugateVerb,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5129,6 +5341,11 @@ class $$ButtonsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get conjugateVerb => $composableBuilder(
+    column: $table.conjugateVerb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5215,6 +5432,11 @@ class $$ButtonsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get conjugateVerb => $composableBuilder(
+    column: $table.conjugateVerb,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -5285,6 +5507,7 @@ class $$ButtonsTableTableManager
                 Value<int?> borderColor = const Value.absent(),
                 Value<bool> actionVocalize = const Value.absent(),
                 Value<String?> actionNavigateToPageId = const Value.absent(),
+                Value<bool> conjugateVerb = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5301,6 +5524,7 @@ class $$ButtonsTableTableManager
                 borderColor: borderColor,
                 actionVocalize: actionVocalize,
                 actionNavigateToPageId: actionNavigateToPageId,
+                conjugateVerb: conjugateVerb,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -5319,6 +5543,7 @@ class $$ButtonsTableTableManager
                 Value<int?> borderColor = const Value.absent(),
                 Value<bool> actionVocalize = const Value.absent(),
                 Value<String?> actionNavigateToPageId = const Value.absent(),
+                Value<bool> conjugateVerb = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -5335,6 +5560,7 @@ class $$ButtonsTableTableManager
                 borderColor: borderColor,
                 actionVocalize: actionVocalize,
                 actionNavigateToPageId: actionNavigateToPageId,
+                conjugateVerb: conjugateVerb,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

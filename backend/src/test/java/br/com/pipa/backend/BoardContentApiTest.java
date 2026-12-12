@@ -94,6 +94,9 @@ class BoardContentApiTest extends ApiTestBase {
 
     @Test
     void leitorDuplicaECopiaFicaIndependente() throws Exception {
+        push(owner, board(boardId, "Escola").replace("\"sidebarRows\": 4,", "\"sidebarRows\": 4, \"useTu\": true,"),
+                button(UUID.randomUUID(), page1, "comer", 1, 0).replace("\"actionVocalize\": true,",
+                        "\"actionVocalize\": true, \"conjugateVerb\": true,"));
         share(memberEmail, "VIEWER");
 
         String copy = mvc.perform(post("/api/v1/boards/{id}/duplicate", boardId).header("Authorization", member))
@@ -112,6 +115,10 @@ class BoardContentApiTest extends ApiTestBase {
         String nav = JsonPath.<List<String>>read(content, "$.buttons[?(@.textDisplay == 'Ir ao lanche')].actionNavigateToPageId").get(0);
         assertThat(nav).isEqualTo(pageIds.get(1));
         assertThat(JsonPath.<List<?>>read(content, "$.sidebarButtons")).hasSize(1);
+        // A conjugação vem junto
+        assertThat(JsonPath.<Boolean>read(content, "$.board.useTu")).isTrue();
+        assertThat(JsonPath.<List<Boolean>>read(content, "$.buttons[?(@.textDisplay == 'comer')].conjugateVerb"))
+                .containsExactly(true);
 
         // O dono da original não vê a cópia
         String ownerList = mvc.perform(get("/api/v1/boards").header("Authorization", owner))

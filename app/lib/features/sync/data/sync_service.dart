@@ -762,6 +762,8 @@ class SyncService {
     'showActivityBar': r.showActivityBar,
     'showSidebar': r.showSidebar,
     'sidebarRows': r.sidebarRows,
+    'useTu': r.useTu,
+    'conjugationLongPress': r.conjugationLongPress,
     'createdAt': _ts(r.createdAt),
   };
 
@@ -790,6 +792,7 @@ class SyncService {
     'borderColor': r.borderColor,
     'actionVocalize': r.actionVocalize,
     'actionNavigateToPageId': r.actionNavigateToPageId,
+    'conjugateVerb': r.conjugateVerb,
     'createdAt': _ts(r.createdAt),
   };
 
@@ -816,6 +819,8 @@ class SyncService {
         showActivityBar: Value(m['showActivityBar'] as bool),
         showSidebar: Value(m['showSidebar'] as bool),
         sidebarRows: Value(_int(m['sidebarRows']) ?? 4),
+        useTu: Value(m['useTu'] as bool? ?? false),
+        conjugationLongPress: Value(m['conjugationLongPress'] as bool? ?? false),
         role: Value(m['role'] as String? ?? 'OWNER'),
         createdAt: _date(m['createdAt']),
         updatedAt: _date(m['updatedAt']),
@@ -848,6 +853,7 @@ class SyncService {
         borderColor: Value(_int(m['borderColor'])),
         actionVocalize: Value(m['actionVocalize'] as bool),
         actionNavigateToPageId: Value(m['actionNavigateToPageId'] as String?),
+        conjugateVerb: Value(m['conjugateVerb'] as bool? ?? false),
         createdAt: _date(m['createdAt']),
         updatedAt: _date(m['updatedAt']),
       );

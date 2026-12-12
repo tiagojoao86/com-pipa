@@ -57,7 +57,7 @@ public class BoardContentService {
     public BoardSummary create(UUID userId, String title) {
         syncLock.acquire();
         UUID boardId = UUID.randomUUID();
-        content.insertBoard(boardId, new BoardDto(boardId, truncate(title.trim(), 200), 4, 4, true, true, 4,
+        content.insertBoard(boardId, new BoardDto(boardId, truncate(title.trim(), 200), 4, 4, true, true, 4, false, false,
                 null, null, null, null, null), userId, userId);
         UUID pageId = UUID.randomUUID();
         content.insertPage(pageId, new PageDto(pageId, boardId, "Página 1", 0, 0xFFFFFFFFL, null, null, null,
@@ -79,7 +79,8 @@ public class BoardContentService {
         BoardDto b = source.board();
         String newTitle = title != null && !title.isBlank() ? title.trim() : "Cópia de " + b.title();
         content.insertBoard(newBoardId, new BoardDto(newBoardId, truncate(newTitle, 200), b.defaultLayoutRows(),
-                b.defaultLayoutCols(), b.showActivityBar(), b.showSidebar(), b.sidebarRows(), null, null, null, null,
+                b.defaultLayoutCols(), b.showActivityBar(), b.showSidebar(), b.sidebarRows(), b.useTu(),
+                b.conjugationLongPress(), null, null, null, null,
                 null), userId, userId);
 
         Map<UUID, UUID> pageIds = new HashMap<>();
@@ -95,6 +96,7 @@ public class BoardContentService {
             content.insertButton(id, newBoardId, new ButtonDto(id, newBoardId, pageIds.get(bt.pageId()),
                     bt.subPageIndex(), bt.gridRow(), bt.gridCol(), bt.textDisplay(), bt.textTts(), bt.imageRef(),
                     bt.bgColor(), bt.borderColor(), bt.actionVocalize(), pageIds.get(bt.actionNavigateToPageId()),
+                    bt.conjugateVerb(),
                     null, null, null, null), userId);
         }
         for (SidebarButtonDto s : source.sidebarButtons()) {

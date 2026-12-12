@@ -79,6 +79,28 @@ class SyncApiTest extends ApiTestBase {
     }
 
     @Test
+    void conjugacaoViajaPeloSyncEAppAntigoNaoApaga() throws Exception {
+        String boardJson = board(boardId, "Verbos").replace("\"sidebarRows\": 4,",
+                "\"sidebarRows\": 4, \"useTu\": true, \"conjugationLongPress\": true,");
+        String buttonJson = button(buttonId, pageId, "comer", 0, 0).replace("\"actionVocalize\": true,",
+                "\"actionVocalize\": true, \"conjugateVerb\": true,");
+        push(owner, boardJson, page(pageId, boardId, "Início", 0), buttonJson);
+
+        String changes = pull(owner, 0);
+        assertThat(JsonPath.<Boolean>read(changes, "$.boards[0].useTu")).isTrue();
+        assertThat(JsonPath.<Boolean>read(changes, "$.boards[0].conjugationLongPress")).isTrue();
+        assertThat(JsonPath.<Boolean>read(changes, "$.buttons[0].conjugateVerb")).isTrue();
+
+        // App sem a conjugação não manda os campos: o valor salvo continua
+        push(owner, board(boardId, "Verbos 2"), button(buttonId, pageId, "comer", 0, 1));
+        String after = pull(owner, cursorOf(changes));
+        assertThat(JsonPath.<String>read(after, "$.boards[0].title")).isEqualTo("Verbos 2");
+        assertThat(JsonPath.<Boolean>read(after, "$.boards[0].useTu")).isTrue();
+        assertThat(JsonPath.<Boolean>read(after, "$.boards[0].conjugationLongPress")).isTrue();
+        assertThat(JsonPath.<Boolean>read(after, "$.buttons[0].conjugateVerb")).isTrue();
+    }
+
+    @Test
     void membroRecebePranchaCompletaAoGanharAcesso() throws Exception {
         createBoardWithContent();
         long memberCursor = cursorOf(pull(member, 0));

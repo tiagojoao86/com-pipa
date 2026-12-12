@@ -185,6 +185,28 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     }
   }
 
+  /// Forma escolhida no popup de conjugação: fala só o verbo ("comi") e o
+  /// coloca na barra de frase ("eu comi").
+  Future<void> onConjugationSelected(
+    BoardButton button, {
+    required String display,
+    required String spoken,
+  }) async {
+    await _tts.speak(spoken);
+    state = state.copyWith(
+      activityBarItems: [
+        ...state.activityBarItems,
+        button.copyWith(textDisplay: display, textTts: spoken),
+      ],
+    );
+    if (button.actionNavigateToPageId != null) {
+      await navigateToPage(button.actionNavigateToPageId!);
+    }
+  }
+
+  /// Última palavra da barra de frase (para o filtro de pronome da conjugação).
+  String? get lastPhraseWord => state.activityBarItems.lastOrNull?.textDisplay;
+
   Future<void> onSidebarButtonTap(SidebarButton button) async {
     if (button.actionVocalize) {
       await _tts.speak(button.textTts ?? button.textDisplay);
@@ -287,6 +309,8 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     int? defaultLayoutRows,
     int? defaultLayoutCols,
     int? sidebarRows,
+    bool? useTu,
+    bool? conjugationLongPress,
   }) async {
     if (!_canEdit) return;
     final board = state.board;
@@ -297,6 +321,8 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       defaultLayoutRows: defaultLayoutRows ?? board.defaultLayoutRows,
       defaultLayoutCols: defaultLayoutCols ?? board.defaultLayoutCols,
       sidebarRows: sidebarRows ?? board.sidebarRows,
+      useTu: useTu ?? board.useTu,
+      conjugationLongPress: conjugationLongPress ?? board.conjugationLongPress,
       updatedAt: DateTime.now(),
     );
     await _repository.saveBoard(updated);
@@ -590,6 +616,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
         actionNavigateToPageId: edit.changeActionNavigate
             ? edit.actionNavigateToPageId
             : btn.actionNavigateToPageId,
+        conjugateVerb: btn.conjugateVerb,
         createdAt: btn.createdAt,
         updatedAt: DateTime.now(),
       );

@@ -29,6 +29,7 @@ class BoardSettingsTab extends ConsumerWidget {
         if (canEdit) ...[
           _VisibilitySection(state: state, notifier: notifier),
           _DefaultLayoutSection(state: state, notifier: notifier),
+          _ConjugationSection(state: state, notifier: notifier),
           _PagesSection(state: state, notifier: notifier),
         ],
         // No portal: .pipa e troca de prancha ficam na lista do portal
@@ -202,6 +203,53 @@ class _VisibilitySection extends StatelessWidget {
               notifier.updateBoardSettings(showSidebar: v),
         ),
         if (board.showSidebar) _SidebarRowsSlider(state: state, notifier: notifier),
+      ],
+    );
+  }
+}
+
+// ─── Conjugação de verbos ────────────────────────────────────────────────────
+
+class _ConjugationSection extends StatelessWidget {
+  final PlayerState state;
+  final PlayerNotifier notifier;
+
+  const _ConjugationSection({required this.state, required this.notifier});
+
+  @override
+  Widget build(BuildContext context) {
+    final board = state.board;
+    if (board == null) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        sectionHeader('Conjugação de verbos'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Você')),
+              ButtonSegment(value: true, label: Text('Tu')),
+            ],
+            selected: {board.useTu},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) =>
+                notifier.updateBoardSettings(useTu: v.first),
+          ),
+        ),
+        SwitchListTile(
+          value: board.conjugationLongPress,
+          title: const Text('Toque longo mostra as conjugações'),
+          subtitle: Text(
+            board.conjugationLongPress
+                ? 'O toque curto fala o verbo.'
+                : 'O toque curto já mostra as conjugações.',
+          ),
+          dense: true,
+          onChanged: (v) =>
+              notifier.updateBoardSettings(conjugationLongPress: v),
+        ),
       ],
     );
   }

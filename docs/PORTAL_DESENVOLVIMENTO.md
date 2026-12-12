@@ -53,7 +53,7 @@ cd portal && npm start      # http://localhost:4200
 cd backend && mvn test      # precisa do Docker rodando (Testcontainers sobe um Postgres)
 ```
 
-33 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), troca da sessão do portal por tokens do app web, limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta) e as tags pessoais (normalização, cada conta vê só as suas, limites, cópia herda as tags de quem duplicou).
+45 testes. Cobrem: sync (permissões, propagação de edições e exclusões, ganhar/perder acesso, paginação, campos da conjugação preservados quando um app antigo não os envia), duplicar, excluir, exportar `.pipa`, imagens (acesso e tipo de arquivo), cadastro, login do app (JWT + refresh com rotação e detecção de reuso), login do portal (sessão + CSRF como o Angular envia, sessão gravada no Postgres), troca da sessão do portal por tokens do app web, limite de tentativas, troca de senha revogando tokens, e todas as regras de compartilhamento (dono, editor, leitor, quem não tem acesso, convite para e-mail sem conta) e as tags pessoais (normalização, cada conta vê só as suas, limites, cópia herda as tags de quem duplicou).
 
 ## App Flutter com o backend (F3)
 
@@ -90,7 +90,7 @@ flutter test                                              # unidade (integraçã
 PIPA_TEST_API=http://localhost:8088 flutter test test/features/sync   # + integração com o Docker no ar
 ```
 
-A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull. Também há testes do editor (mover e trocar botões no arrastar e soltar, inclusive entre sub-páginas; excluir vários; excluir página limpando os links; no portal a prancha só abre depois do primeiro sync). São 50 ao todo com a integração.
+A integração simula dois tablets (dois SQLite em memória) contra a API real: conteúdo criado offline chegando a outro tablet com foto, editor editando, leitor sendo recusado e restaurado, papel mudando e acesso removido, exclusão vencendo edição, uso sem conta (prancha inicial, importar/remover, sair e voltar, versão local, outra conta importando com fotos), 1200 botões em várias páginas de pull. Também há testes do editor (mover e trocar botões no arrastar e soltar, inclusive entre sub-páginas; excluir vários; excluir página limpando os links; no portal a prancha só abre depois do primeiro sync) e da conjugação de verbos (regulares, mudanças de grafia, irregulares, derivados, complemento, pronomes da barra de frase; a frase "eu comi"). São 59 ao todo com a integração.
 
 ## App web dentro do portal
 

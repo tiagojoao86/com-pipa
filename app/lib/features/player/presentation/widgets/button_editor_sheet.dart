@@ -15,9 +15,11 @@ import '../../../board/domain/entities/board_button.dart';
 import '../../../board/domain/entities/board_page.dart';
 import '../../../board/domain/entities/sidebar_button.dart';
 import '../../../image_bank/presentation/pictogram_picker_modal.dart';
+import '../../domain/verb_conjugation.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/player_state.dart';
 import 'settings/settings_drawer.dart' show confirmDelete;
+import 'verb_conjugation_dialog.dart';
 
 const _uuid = Uuid();
 
@@ -156,6 +158,7 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
   late final TextEditingController _displayCtrl;
   late final TextEditingController _ttsCtrl;
   late bool _vocalize;
+  late bool _conjugate;
   late String? _navigateToPageId;
   late int? _bgColor;
   late int? _borderColor;
@@ -169,6 +172,7 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
     _displayCtrl = TextEditingController(text: b?.textDisplay ?? '');
     _ttsCtrl     = TextEditingController(text: b?.textTts ?? '');
     _vocalize         = b?.actionVocalize ?? true;
+    _conjugate        = b?.conjugateVerb ?? false;
     _navigateToPageId = b?.actionNavigateToPageId;
     _bgColor          = b?.bgColor;
     _borderColor      = b?.borderColor;
@@ -180,6 +184,30 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
     _displayCtrl.dispose();
     _ttsCtrl.dispose();
     super.dispose();
+  }
+
+  void _previewConjugation() {
+    final now = DateTime.now();
+    showVerbConjugation(
+      context,
+      button: BoardButton(
+        id: widget.button?.id ?? '',
+        pageId: widget.currentPageId,
+        subPageIndex: 0,
+        row: 0,
+        col: 0,
+        textDisplay: _displayCtrl.text.trim(),
+        textTts: _ttsCtrl.text.trim().isEmpty ? null : _ttsCtrl.text.trim(),
+        imageRef: _imageRef,
+        bgColor: _bgColor,
+        borderColor: _borderColor,
+        actionVocalize: true,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      useTu: ref.read(playerNotifierProvider).board?.useTu ?? false,
+      onSelect: (_, _) {},
+    );
   }
 
   Future<void> _openPictogramPicker() async {
@@ -217,6 +245,7 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
       borderColor: _borderColor,
       actionVocalize: _vocalize,
       actionNavigateToPageId: _navigateToPageId,
+      conjugateVerb: _conjugate && canConjugate(_displayCtrl.text),
       createdAt: b?.createdAt ?? now,
       updatedAt: now,
     );
@@ -298,6 +327,41 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
                     title: const Text('Vocalizar ao tocar'),
                     value: _vocalize,
                     onChanged: (v) => setState(() => _vocalize = v),
+                  ),
+                  // Só aparece quando o texto começa com um verbo
+                  ListenableBuilder(
+                    listenable: _displayCtrl,
+                    builder: (context, _) {
+                      final verb =
+                          _vocalize ? conjugate(_displayCtrl.text) : null;
+                      if (verb == null) return const SizedBox.shrink();
+                      final examples = [
+                        for (final t in VerbTense.values)
+                          '"${verb.form(t, VerbPerson.eu)}"',
+                      ].join(', ');
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Conjugar o verbo'),
+                            subtitle: Text(
+                              'Mostra as formas do verbo: $examples…',
+                            ),
+                            value: _conjugate,
+                            onChanged: (v) => setState(() => _conjugate = v),
+                          ),
+                          // Conferir antes de salvar: palavra que não é verbo
+                          // ou escrita errada gera formas sem sentido
+                          if (_conjugate)
+                            TextButton.icon(
+                              icon: const Icon(Icons.visibility_outlined),
+                              label: const Text('Ver todas as formas'),
+                              onPressed: _previewConjugation,
+                            ),
+                        ],
+                      );
+                    },
                   ),
                   _PageSelector(
                     label: 'Navegar para página',

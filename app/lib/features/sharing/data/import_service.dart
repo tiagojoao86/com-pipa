@@ -74,6 +74,8 @@ class BoardImportService {
       showActivityBar: boardData['showActivityBar'] as bool,
       showSidebar: boardData['showSidebar'] as bool,
       sidebarRows: (boardData['sidebarRows'] as int?) ?? 4,
+      useTu: boardData['useTu'] as bool? ?? false,
+      conjugationLongPress: boardData['conjugationLongPress'] as bool? ?? false,
       createdAt: now,
       updatedAt: now,
     );
@@ -120,6 +122,7 @@ class BoardImportService {
           borderColor: bd['borderColor'] as int?,
           actionVocalize: bd['actionVocalize'] as bool,
           actionNavigateToPageId: navExportId != null ? pageIdMap[navExportId] : null,
+          conjugateVerb: bd['conjugateVerb'] as bool? ?? false,
           createdAt: now,
           updatedAt: now,
         ));
@@ -187,6 +190,7 @@ class BoardImportService {
         borderColor: bd['borderColor'] as int?,
         actionVocalize: bd['actionVocalize'] as bool,
         actionNavigateToPageId: null,
+        conjugateVerb: bd['conjugateVerb'] as bool? ?? false,
         createdAt: now,
         updatedAt: now,
       ));

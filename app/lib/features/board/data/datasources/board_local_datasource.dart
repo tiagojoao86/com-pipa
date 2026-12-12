@@ -77,6 +77,8 @@ class BoardLocalDatasource {
             showActivityBar: Value(board.showActivityBar),
             showSidebar: Value(board.showSidebar),
             sidebarRows: Value(board.sidebarRows),
+            useTu: Value(board.useTu),
+            conjugationLongPress: Value(board.conjugationLongPress),
             createdAt: Value(board.createdAt),
             updatedAt: Value(board.updatedAt),
             // role não é gravado aqui: só o servidor define (padrão OWNER)
@@ -223,6 +225,7 @@ class BoardLocalDatasource {
             borderColor: Value(button.borderColor),
             actionVocalize: Value(button.actionVocalize),
             actionNavigateToPageId: Value(button.actionNavigateToPageId),
+            conjugateVerb: Value(button.conjugateVerb),
             createdAt: Value(button.createdAt),
             updatedAt: Value(button.updatedAt),
           ),
@@ -306,6 +309,8 @@ class BoardLocalDatasource {
     showActivityBar: r.showActivityBar,
     showSidebar: r.showSidebar,
     sidebarRows: r.sidebarRows,
+    useTu: r.useTu,
+    conjugationLongPress: r.conjugationLongPress,
     role: BoardRole.parse(r.role),
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
@@ -337,6 +342,7 @@ class BoardLocalDatasource {
     borderColor: r.borderColor,
     actionVocalize: r.actionVocalize,
     actionNavigateToPageId: r.actionNavigateToPageId,
+    conjugateVerb: r.conjugateVerb,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   );

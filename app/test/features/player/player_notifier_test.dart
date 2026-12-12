@@ -14,6 +14,13 @@ import 'package:pipa/features/board/domain/repositories/board_repository.dart';
 import 'package:pipa/features/player/providers/player_providers.dart';
 import 'package:sqlite3/open.dart';
 
+class _FakeTts extends TtsService {
+  final spoken = <String>[];
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+}
+
 /// Arrastar e soltar no editor: mover para uma posição vazia, trocar com o
 /// botão do destino (também entre sub-páginas) e excluir vários (Delete).
 void main() {
@@ -141,5 +148,39 @@ void main() {
     await waiting.start();
     expect(waiting.state.isLoading, isFalse);
     expect(waiting.state.board?.id, 'b1');
+  });
+
+  test('conjugação: fala só o verbo e a frase fica "eu comi"', () async {
+    final tts = _FakeTts();
+    final player = PlayerNotifier(repo, tts);
+    addTearDown(player.dispose);
+    while (player.state.board == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    final comer = button('comer', 0, 1, 0).copyWith(conjugateVerb: true);
+    await repo.saveButton(comer);
+    expect(
+      (await repo.getButtonsForPage(
+        'p1',
+      )).firstWhere((b) => b.id == 'comer').conjugateVerb,
+      isTrue,
+    );
+
+    await player.onButtonTap(button('eu', 0, 2, 0));
+    expect(player.lastPhraseWord, 'eu');
+    await player.onConjugationSelected(comer, display: 'comi', spoken: 'comi');
+
+    expect(tts.spoken, ['eu', 'comi']);
+    expect(player.state.activityBarItems.map((b) => b.textDisplay), [
+      'eu',
+      'comi',
+    ]);
+  });
+
+  test('opções de conjugação da prancha ficam salvas', () async {
+    await notifier.updateBoardSettings(useTu: true, conjugationLongPress: true);
+    final board = await repo.getBoardById('b1');
+    expect(board?.useTu, isTrue);
+    expect(board?.conjugationLongPress, isTrue);
   });
 }

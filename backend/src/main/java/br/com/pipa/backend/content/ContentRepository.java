@@ -84,13 +84,16 @@ public class ContentRepository {
     public void insertBoard(UUID id, BoardDto d, UUID ownerId, UUID by) {
         jdbc.sql("""
                 insert into boards (id, owner_id, title, default_layout_rows, default_layout_cols,
-                                    show_activity_bar, show_sidebar, sidebar_rows, created_at, updated_at, updated_by)
-                values (:id, :owner, :title, :rows, :cols, :activity, :sidebar, :sidebarRows, :created, now(), :by)
+                                    show_activity_bar, show_sidebar, sidebar_rows, use_tu, conjugation_long_press,
+                                    created_at, updated_at, updated_by)
+                values (:id, :owner, :title, :rows, :cols, :activity, :sidebar, :sidebarRows,
+                        coalesce(:useTu, false), coalesce(:longPress, false), :created, now(), :by)
                 """)
                 .param("id", id).param("owner", ownerId).param("title", d.title())
                 .param("rows", d.defaultLayoutRows()).param("cols", d.defaultLayoutCols())
                 .param("activity", d.showActivityBar()).param("sidebar", d.showSidebar())
-                .param("sidebarRows", d.sidebarRows()).param("created", createdAt(d.createdAt()))
+                .param("sidebarRows", d.sidebarRows()).param("useTu", d.useTu())
+                .param("longPress", d.conjugationLongPress()).param("created", createdAt(d.createdAt()))
                 .param("by", by)
                 .update();
     }
@@ -99,13 +102,16 @@ public class ContentRepository {
         jdbc.sql("""
                 update boards set title = :title, default_layout_rows = :rows, default_layout_cols = :cols,
                        show_activity_bar = :activity, show_sidebar = :sidebar, sidebar_rows = :sidebarRows,
+                       use_tu = coalesce(:useTu, use_tu),
+                       conjugation_long_press = coalesce(:longPress, conjugation_long_press),
                        updated_at = now(), updated_by = :by, version = %s
                  where id = :id
                 """.formatted(NEXT_VERSION))
                 .param("id", id).param("title", d.title())
                 .param("rows", d.defaultLayoutRows()).param("cols", d.defaultLayoutCols())
                 .param("activity", d.showActivityBar()).param("sidebar", d.showSidebar())
-                .param("sidebarRows", d.sidebarRows()).param("by", by)
+                .param("sidebarRows", d.sidebarRows()).param("useTu", d.useTu())
+                .param("longPress", d.conjugationLongPress()).param("by", by)
                 .update();
     }
 
@@ -156,16 +162,16 @@ public class ContentRepository {
         jdbc.sql("""
                 insert into buttons (id, board_id, page_id, sub_page_index, grid_row, grid_col, text_display, text_tts,
                                      image_ref, bg_color, border_color, action_vocalize, action_navigate_to_page_id,
-                                     created_at, updated_at, updated_by)
+                                     conjugate_verb, created_at, updated_at, updated_by)
                 values (:id, :board, :page, :sub, :row, :col, :text, :tts, :image, :bg, :border, :vocalize, :nav,
-                        :created, now(), :by)
+                        coalesce(:conjugate, false), :created, now(), :by)
                 """)
                 .param("id", id).param("board", boardId).param("page", d.pageId())
                 .param("sub", d.subPageIndex()).param("row", d.gridRow()).param("col", d.gridCol())
                 .param("text", d.textDisplay()).param("tts", d.textTts()).param("image", d.imageRef())
                 .param("bg", d.bgColor()).param("border", d.borderColor()).param("vocalize", d.actionVocalize())
-                .param("nav", d.actionNavigateToPageId()).param("created", createdAt(d.createdAt()))
-                .param("by", by)
+                .param("nav", d.actionNavigateToPageId()).param("conjugate", d.conjugateVerb())
+                .param("created", createdAt(d.createdAt())).param("by", by)
                 .update();
     }
 
@@ -174,6 +180,7 @@ public class ContentRepository {
                 update buttons set page_id = :page, sub_page_index = :sub, grid_row = :row, grid_col = :col,
                        text_display = :text, text_tts = :tts, image_ref = :image, bg_color = :bg,
                        border_color = :border, action_vocalize = :vocalize, action_navigate_to_page_id = :nav,
+                       conjugate_verb = coalesce(:conjugate, conjugate_verb),
                        updated_at = now(), updated_by = :by, version = %s
                  where id = :id
                 """.formatted(NEXT_VERSION))
@@ -181,7 +188,8 @@ public class ContentRepository {
                 .param("sub", d.subPageIndex()).param("row", d.gridRow()).param("col", d.gridCol())
                 .param("text", d.textDisplay()).param("tts", d.textTts()).param("image", d.imageRef())
                 .param("bg", d.bgColor()).param("border", d.borderColor()).param("vocalize", d.actionVocalize())
-                .param("nav", d.actionNavigateToPageId()).param("by", by)
+                .param("nav", d.actionNavigateToPageId()).param("conjugate", d.conjugateVerb())
+                .param("by", by)
                 .update();
     }
 
@@ -344,6 +352,7 @@ public class ContentRepository {
             uuid(rs, "id"), rs.getString("title"),
             rs.getInt("default_layout_rows"), rs.getInt("default_layout_cols"),
             rs.getBoolean("show_activity_bar"), rs.getBoolean("show_sidebar"), rs.getInt("sidebar_rows"),
+            rs.getBoolean("use_tu"), rs.getBoolean("conjugation_long_press"),
             instant(rs, "created_at"), instant(rs, "updated_at"), rs.getLong("version"),
             rs.getTimestamp("deleted_at") != null, null);
 
@@ -359,7 +368,7 @@ public class ContentRepository {
             rs.getInt("sub_page_index"), rs.getInt("grid_row"), rs.getInt("grid_col"),
             rs.getString("text_display"), rs.getString("text_tts"), rs.getString("image_ref"),
             longOrNull(rs, "bg_color"), longOrNull(rs, "border_color"), rs.getBoolean("action_vocalize"),
-            uuid(rs, "action_navigate_to_page_id"),
+            uuid(rs, "action_navigate_to_page_id"), rs.getBoolean("conjugate_verb"),
             instant(rs, "created_at"), instant(rs, "updated_at"), rs.getLong("version"),
             rs.getTimestamp("deleted_at") != null);
 

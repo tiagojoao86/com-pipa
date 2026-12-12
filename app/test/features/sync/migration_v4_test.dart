@@ -22,7 +22,7 @@ void main() {
     final file = File('${dir.path}/db.sqlite');
     addTearDown(() => dir.deleteSync(recursive: true));
 
-    // Cria um banco v4 com conteúdo e o "rebaixa" para o formato v3
+    // Cria um banco atual com conteúdo e o "rebaixa" para o formato v3
     final v4 = AppDatabase(NativeDatabase(file));
     await v4.customStatement('''
       insert into boards (id, title, created_at, updated_at) values ('b1', 'Antiga', 0, 0)''');
@@ -41,6 +41,9 @@ void main() {
     raw.execute('drop table outbox');
     raw.execute('drop table sync_meta');
     raw.execute('alter table boards drop column role');
+    raw.execute('alter table boards drop column use_tu');
+    raw.execute('alter table boards drop column conjugation_long_press');
+    raw.execute('alter table buttons drop column conjugate_verb');
     raw.execute('pragma user_version = 3');
     raw.dispose();
 
@@ -49,6 +52,9 @@ void main() {
 
     final board = await db.select(db.boards).getSingle();
     expect(board.role, 'OWNER');
+    // v5: conjugação desligada no que já existia
+    expect(board.useTu, isFalse);
+    expect((await db.select(db.buttons).getSingle()).conjugateVerb, isFalse);
 
     final outbox = await db.select(db.outbox).get();
     expect(

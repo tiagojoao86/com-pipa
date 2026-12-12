@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +53,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(outbox);
         await m.createTable(syncMeta);
         await _enqueueExistingContent();
+      }
+      if (from < 5) {
+        await m.addColumn(boards, boards.useTu);
+        await m.addColumn(boards, boards.conjugationLongPress);
+        await m.addColumn(buttons, buttons.conjugateVerb);
       }
     },
   );

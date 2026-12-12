@@ -24,6 +24,8 @@ mixin _$Board {
   bool get showActivityBar => throw _privateConstructorUsedError;
   bool get showSidebar => throw _privateConstructorUsedError;
   int get sidebarRows => throw _privateConstructorUsedError;
+  bool get useTu => throw _privateConstructorUsedError;
+  bool get conjugationLongPress => throw _privateConstructorUsedError;
   BoardRole get role => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
@@ -47,6 +49,8 @@ abstract class $BoardCopyWith<$Res> {
     bool showActivityBar,
     bool showSidebar,
     int sidebarRows,
+    bool useTu,
+    bool conjugationLongPress,
     BoardRole role,
     DateTime createdAt,
     DateTime updatedAt,
@@ -75,6 +79,8 @@ class _$BoardCopyWithImpl<$Res, $Val extends Board>
     Object? showActivityBar = null,
     Object? showSidebar = null,
     Object? sidebarRows = null,
+    Object? useTu = null,
+    Object? conjugationLongPress = null,
     Object? role = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -109,6 +115,14 @@ class _$BoardCopyWithImpl<$Res, $Val extends Board>
                 ? _value.sidebarRows
                 : sidebarRows // ignore: cast_nullable_to_non_nullable
                       as int,
+            useTu: null == useTu
+                ? _value.useTu
+                : useTu // ignore: cast_nullable_to_non_nullable
+                      as bool,
+            conjugationLongPress: null == conjugationLongPress
+                ? _value.conjugationLongPress
+                : conjugationLongPress // ignore: cast_nullable_to_non_nullable
+                      as bool,
             role: null == role
                 ? _value.role
                 : role // ignore: cast_nullable_to_non_nullable
@@ -143,6 +157,8 @@ abstract class _$$BoardImplCopyWith<$Res> implements $BoardCopyWith<$Res> {
     bool showActivityBar,
     bool showSidebar,
     int sidebarRows,
+    bool useTu,
+    bool conjugationLongPress,
     BoardRole role,
     DateTime createdAt,
     DateTime updatedAt,
@@ -170,6 +186,8 @@ class __$$BoardImplCopyWithImpl<$Res>
     Object? showActivityBar = null,
     Object? showSidebar = null,
     Object? sidebarRows = null,
+    Object? useTu = null,
+    Object? conjugationLongPress = null,
     Object? role = null,
     Object? createdAt = null,
     Object? updatedAt = null,
@@ -204,6 +222,14 @@ class __$$BoardImplCopyWithImpl<$Res>
             ? _value.sidebarRows
             : sidebarRows // ignore: cast_nullable_to_non_nullable
                   as int,
+        useTu: null == useTu
+            ? _value.useTu
+            : useTu // ignore: cast_nullable_to_non_nullable
+                  as bool,
+        conjugationLongPress: null == conjugationLongPress
+            ? _value.conjugationLongPress
+            : conjugationLongPress // ignore: cast_nullable_to_non_nullable
+                  as bool,
         role: null == role
             ? _value.role
             : role // ignore: cast_nullable_to_non_nullable
@@ -232,6 +258,8 @@ class _$BoardImpl extends _Board {
     required this.showActivityBar,
     required this.showSidebar,
     this.sidebarRows = 4,
+    this.useTu = false,
+    this.conjugationLongPress = false,
     this.role = BoardRole.owner,
     required this.createdAt,
     required this.updatedAt,
@@ -254,6 +282,12 @@ class _$BoardImpl extends _Board {
   final int sidebarRows;
   @override
   @JsonKey()
+  final bool useTu;
+  @override
+  @JsonKey()
+  final bool conjugationLongPress;
+  @override
+  @JsonKey()
   final BoardRole role;
   @override
   final DateTime createdAt;
@@ -262,7 +296,7 @@ class _$BoardImpl extends _Board {
 
   @override
   String toString() {
-    return 'Board(id: $id, title: $title, defaultLayoutRows: $defaultLayoutRows, defaultLayoutCols: $defaultLayoutCols, showActivityBar: $showActivityBar, showSidebar: $showSidebar, sidebarRows: $sidebarRows, role: $role, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Board(id: $id, title: $title, defaultLayoutRows: $defaultLayoutRows, defaultLayoutCols: $defaultLayoutCols, showActivityBar: $showActivityBar, showSidebar: $showSidebar, sidebarRows: $sidebarRows, useTu: $useTu, conjugationLongPress: $conjugationLongPress, role: $role, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -282,6 +316,9 @@ class _$BoardImpl extends _Board {
                 other.showSidebar == showSidebar) &&
             (identical(other.sidebarRows, sidebarRows) ||
                 other.sidebarRows == sidebarRows) &&
+            (identical(other.useTu, useTu) || other.useTu == useTu) &&
+            (identical(other.conjugationLongPress, conjugationLongPress) ||
+                other.conjugationLongPress == conjugationLongPress) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
@@ -299,6 +336,8 @@ class _$BoardImpl extends _Board {
     showActivityBar,
     showSidebar,
     sidebarRows,
+    useTu,
+    conjugationLongPress,
     role,
     createdAt,
     updatedAt,
@@ -322,6 +361,8 @@ abstract class _Board extends Board {
     required final bool showActivityBar,
     required final bool showSidebar,
     final int sidebarRows,
+    final bool useTu,
+    final bool conjugationLongPress,
     final BoardRole role,
     required final DateTime createdAt,
     required final DateTime updatedAt,
@@ -342,6 +383,10 @@ abstract class _Board extends Board {
   bool get showSidebar;
   @override
   int get sidebarRows;
+  @override
+  bool get useTu;
+  @override
+  bool get conjugationLongPress;
   @override
   BoardRole get role;
   @override

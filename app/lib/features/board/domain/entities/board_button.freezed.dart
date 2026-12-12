@@ -29,6 +29,7 @@ mixin _$BoardButton {
   int? get borderColor => throw _privateConstructorUsedError;
   bool get actionVocalize => throw _privateConstructorUsedError;
   String? get actionNavigateToPageId => throw _privateConstructorUsedError;
+  bool get conjugateVerb => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
   DateTime get updatedAt => throw _privateConstructorUsedError;
 
@@ -59,6 +60,7 @@ abstract class $BoardButtonCopyWith<$Res> {
     int? borderColor,
     bool actionVocalize,
     String? actionNavigateToPageId,
+    bool conjugateVerb,
     DateTime createdAt,
     DateTime updatedAt,
   });
@@ -91,6 +93,7 @@ class _$BoardButtonCopyWithImpl<$Res, $Val extends BoardButton>
     Object? borderColor = freezed,
     Object? actionVocalize = null,
     Object? actionNavigateToPageId = freezed,
+    Object? conjugateVerb = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -144,6 +147,10 @@ class _$BoardButtonCopyWithImpl<$Res, $Val extends BoardButton>
                 ? _value.actionNavigateToPageId
                 : actionNavigateToPageId // ignore: cast_nullable_to_non_nullable
                       as String?,
+            conjugateVerb: null == conjugateVerb
+                ? _value.conjugateVerb
+                : conjugateVerb // ignore: cast_nullable_to_non_nullable
+                      as bool,
             createdAt: null == createdAt
                 ? _value.createdAt
                 : createdAt // ignore: cast_nullable_to_non_nullable
@@ -180,6 +187,7 @@ abstract class _$$BoardButtonImplCopyWith<$Res>
     int? borderColor,
     bool actionVocalize,
     String? actionNavigateToPageId,
+    bool conjugateVerb,
     DateTime createdAt,
     DateTime updatedAt,
   });
@@ -211,6 +219,7 @@ class __$$BoardButtonImplCopyWithImpl<$Res>
     Object? borderColor = freezed,
     Object? actionVocalize = null,
     Object? actionNavigateToPageId = freezed,
+    Object? conjugateVerb = null,
     Object? createdAt = null,
     Object? updatedAt = null,
   }) {
@@ -264,6 +273,10 @@ class __$$BoardButtonImplCopyWithImpl<$Res>
             ? _value.actionNavigateToPageId
             : actionNavigateToPageId // ignore: cast_nullable_to_non_nullable
                   as String?,
+        conjugateVerb: null == conjugateVerb
+            ? _value.conjugateVerb
+            : conjugateVerb // ignore: cast_nullable_to_non_nullable
+                  as bool,
         createdAt: null == createdAt
             ? _value.createdAt
             : createdAt // ignore: cast_nullable_to_non_nullable
@@ -293,6 +306,7 @@ class _$BoardButtonImpl implements _BoardButton {
     this.borderColor,
     required this.actionVocalize,
     this.actionNavigateToPageId,
+    this.conjugateVerb = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -322,13 +336,16 @@ class _$BoardButtonImpl implements _BoardButton {
   @override
   final String? actionNavigateToPageId;
   @override
+  @JsonKey()
+  final bool conjugateVerb;
+  @override
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
 
   @override
   String toString() {
-    return 'BoardButton(id: $id, pageId: $pageId, subPageIndex: $subPageIndex, row: $row, col: $col, textDisplay: $textDisplay, textTts: $textTts, imageRef: $imageRef, bgColor: $bgColor, borderColor: $borderColor, actionVocalize: $actionVocalize, actionNavigateToPageId: $actionNavigateToPageId, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'BoardButton(id: $id, pageId: $pageId, subPageIndex: $subPageIndex, row: $row, col: $col, textDisplay: $textDisplay, textTts: $textTts, imageRef: $imageRef, bgColor: $bgColor, borderColor: $borderColor, actionVocalize: $actionVocalize, actionNavigateToPageId: $actionNavigateToPageId, conjugateVerb: $conjugateVerb, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -354,6 +371,8 @@ class _$BoardButtonImpl implements _BoardButton {
                 other.actionVocalize == actionVocalize) &&
             (identical(other.actionNavigateToPageId, actionNavigateToPageId) ||
                 other.actionNavigateToPageId == actionNavigateToPageId) &&
+            (identical(other.conjugateVerb, conjugateVerb) ||
+                other.conjugateVerb == conjugateVerb) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -375,6 +394,7 @@ class _$BoardButtonImpl implements _BoardButton {
     borderColor,
     actionVocalize,
     actionNavigateToPageId,
+    conjugateVerb,
     createdAt,
     updatedAt,
   );
@@ -402,6 +422,7 @@ abstract class _BoardButton implements BoardButton {
     final int? borderColor,
     required final bool actionVocalize,
     final String? actionNavigateToPageId,
+    final bool conjugateVerb,
     required final DateTime createdAt,
     required final DateTime updatedAt,
   }) = _$BoardButtonImpl;
@@ -430,6 +451,8 @@ abstract class _BoardButton implements BoardButton {
   bool get actionVocalize;
   @override
   String? get actionNavigateToPageId;
+  @override
+  bool get conjugateVerb;
   @override
   DateTime get createdAt;
   @override

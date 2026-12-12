@@ -386,26 +386,40 @@ Board (prancha)
 
 ---
 
-## Backlog — Conjugação de verbos (aguardando definição com o especialista)
+## Conjugação de verbos ✅ (decidida em 2026-12-09/10, feita em 2026-12-10)
 
-**Ideia:** quando o texto de um botão for um verbo, o editor mostra a opção "habilitar conjugação". Com ela ligada, tocar no botão abre um popup com o verbo conjugado.
+Botão com a opção **"Conjugar o verbo"** ligada abre um popup com o verbo conjugado. Vale para os botões da grade (os da barra lateral não entram na barra de frase).
 
-**Conteúdo do popup (proposta inicial):**
-- 3 tempos: passado, presente, futuro
-- 5 pessoas: eu, tu/você, ele, nós, eles
-- Gerúndio e particípio
+**Conteúdo do popup**
+- 3 tempos: passado ("comi"), presente ("como") e futuro com "vou" ("vou comer").
+- 5 pessoas: eu, tu **ou** você, ele, nós, eles.
+- Gerúndio e particípio, sempre (também com o filtro pelo pronome, a pedido do especialista).
+- Cada opção usa o **mesmo pictograma** do botão.
+- Verbos com complemento conjugam só o verbo: "tomar banho" → "tomei banho", "vou tomar banho".
 
-**Notas técnicas já levantadas:**
-- Campo novo no botão (ex.: `verb_infinitive`, nulo = desligado) → migration Drift v3 → v4, schema do backend e formato `.pipa`
-- Conjugações offline: tabela embarcada (irregulares revisados: ser, estar, ter, ir, fazer, pôr, dizer, vir…) + regra para verbos regulares criados pelo usuário
-- Verbos com complemento conjugam só o verbo: "tomar banho" → "eu tomei banho"
-- Detecção de verbo: léxico de verbos e/ou categoria "ações" do pictograma
+**Filtro pelo pronome**
+- Se a palavra imediatamente anterior na barra de frase for um pronome, o popup mostra só os 3 tempos dessa pessoa, mais o gerúndio e o particípio.
+- Pronomes reconhecidos: eu; tu; você, ele, ela, a gente; nós; vocês, eles, elas.
+- O pronome escrito vence a opção da prancha: com a prancha em "você" e "tu" na frase, aparecem as formas de "tu".
 
-**Decisões em aberto (com o especialista):**
-- Forma do futuro: "vou comer" (falado no Brasil), "comerei" (formal) ou ambos
-- Pessoas: parâmetro de regionalização (ex.: "tu" no Sul, "você" no Sudeste)
-- Ao tocar numa forma: falar/inserir só o verbo ("comi") ou pronome + verbo ("eu comi")
-- Abrir popup no toque ou no toque longo (o toque simples hoje vocaliza)
+**Ao tocar numa forma**
+- Fala só o verbo ("comi") e o coloca na barra de frase. Com "eu" antes, a frase fica "eu comi".
+
+**Opções da prancha (conjunto de páginas)**
+- **"Tu" ou "você"**: qual das duas pessoas aparece no popup.
+- **"Toque longo mostra as conjugações"**:
+  - Marcada: toque curto fala o verbo (como qualquer botão); toque longo abre o popup.
+  - Desmarcada (padrão): toque curto abre o popup.
+
+**Técnico**
+- Campos novos: `conjugate_verb` no botão; `use_tu` e `conjugation_long_press` na prancha (app, backend, sync e `.pipa`).
+- Conjugação dentro do app, sem internet: regras dos verbos regulares (com as mudanças de grafia, como "fiquei", "conheço") e tabela dos irregulares mais usados. A lista deve ser revisada pelo especialista.
+- Código: `app/lib/features/player/domain/verb_conjugation.dart` (regras e tabela) e `verb_conjugation_dialog.dart` (popup). No editor do botão, a opção "Conjugar o verbo" só aparece quando o texto começa com um verbo no infinitivo; nas configurações da prancha, a seção "Conjugação de verbos".
+- Botões com conjugação ligada têm um **sinal no canto** (círculo azul com reticências), para quem usa saber que há mais formas, principalmente com o toque longo ligado.
+- No editor, **"Ver todas as formas"** abre a tabela antes de salvar. A opção só aparece se o texto termina como verbo (-ar, -er, -ir, ou um irregular conhecido); o app não tem dicionário, então uma palavra escrita errada ("comar") ou que só parece verbo ("mar") gera formas sem sentido, que a pessoa vê ali e desliga.
+- No modo de uso, o toque longo só é registrado nos verbos com conjugação no toque longo: nos outros botões, segurar mais tempo continua falando a palavra.
+
+**Para o especialista revisar:** a tabela de irregulares e as listas de verbos com mudança no radical ("sinto", "durmo", "sobes"), os particípios irregulares ("ganho", "pago", "aceito") e a forma do futuro de "ir" ("vou ir").
 
 ---
 

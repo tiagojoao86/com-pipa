@@ -22,6 +22,10 @@ public record BoardDto(
         @NotNull Boolean showActivityBar,
         @NotNull Boolean showSidebar,
         @NotNull @Min(1) @Max(16) Integer sidebarRows,
+        /** Conjugação com "tu" em vez de "você". Nulo (app antigo) mantém o valor atual. */
+        Boolean useTu,
+        /** Toque longo abre a conjugação (o curto fala). Nulo mantém o valor atual. */
+        Boolean conjugationLongPress,
         Instant createdAt,
         Instant updatedAt,
         Long version,
@@ -30,6 +34,6 @@ public record BoardDto(
 
     public BoardDto withRole(BoardRole role) {
         return new BoardDto(id, title, defaultLayoutRows, defaultLayoutCols, showActivityBar, showSidebar,
-                sidebarRows, createdAt, updatedAt, version, deleted, role);
+                sidebarRows, useTu, conjugationLongPress, createdAt, updatedAt, version, deleted, role);
     }
 }

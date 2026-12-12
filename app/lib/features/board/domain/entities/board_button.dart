@@ -17,6 +17,7 @@ class BoardButton with _$BoardButton {
     int? borderColor,
     required bool actionVocalize,
     String? actionNavigateToPageId,
+    @Default(false) bool conjugateVerb,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _BoardButton;

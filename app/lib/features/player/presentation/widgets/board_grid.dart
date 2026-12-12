@@ -8,6 +8,7 @@ import '../../../board/domain/entities/board_button.dart';
 import 'board_button_widget.dart';
 import 'button_editor_sheet.dart';
 import 'sub_page_indicator.dart';
+import 'verb_conjugation_dialog.dart';
 import '../../../../core/theme/brand.dart';
 
 class BoardGrid extends ConsumerStatefulWidget {
@@ -45,6 +46,21 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
       index,
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
+    );
+  }
+
+  void _showConjugation(BoardButton button) {
+    final notifier = ref.read(playerNotifierProvider.notifier);
+    showVerbConjugation(
+      context,
+      button: button,
+      useTu: ref.read(playerNotifierProvider).board?.useTu ?? false,
+      previousWord: notifier.lastPhraseWord,
+      onSelect: (display, spoken) => notifier.onConjugationSelected(
+        button,
+        display: display,
+        spoken: spoken,
+      ),
     );
   }
 
@@ -103,10 +119,17 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
                 subPageIndex: subPageIndex,
                 buttons: buttons,
                 isEditMode: isEditMode,
+                conjugationLongPress:
+                    playerState.board?.conjugationLongPress ?? false,
                 selectedIds: selectedIds,
                 onButtonTap: (button) {
                   if (!isEditMode) {
-                    notifier.onButtonTap(button);
+                    if (hasConjugation(button) &&
+                        !(playerState.board?.conjugationLongPress ?? false)) {
+                      _showConjugation(button);
+                    } else {
+                      notifier.onButtonTap(button);
+                    }
                   } else if (selectedIds.isNotEmpty) {
                     notifier.toggleButtonSelection(button.id);
                   } else {
@@ -119,7 +142,12 @@ class _BoardGridState extends ConsumerState<BoardGrid> {
                   }
                 },
                 onButtonLongPress: (button) {
-                  if (isEditMode) notifier.toggleButtonSelection(button.id);
+                  if (isEditMode) {
+                    notifier.toggleButtonSelection(button.id);
+                  } else if (hasConjugation(button) &&
+                      (playerState.board?.conjugationLongPress ?? false)) {
+                    _showConjugation(button);
+                  }
                 },
                 onButtonDrop: (button, row, col) => notifier.moveButton(
                   button,
@@ -291,6 +319,7 @@ class _SubPage extends StatelessWidget {
   final int subPageIndex;
   final List<BoardButton> buttons;
   final bool isEditMode;
+  final bool conjugationLongPress;
   final List<String> selectedIds;
   final void Function(BoardButton) onButtonTap;
   final void Function(BoardButton) onButtonLongPress;
@@ -303,6 +332,7 @@ class _SubPage extends StatelessWidget {
     required this.subPageIndex,
     required this.buttons,
     required this.isEditMode,
+    required this.conjugationLongPress,
     required this.selectedIds,
     required this.onButtonTap,
     required this.onButtonLongPress,
@@ -339,7 +369,12 @@ class _SubPage extends StatelessWidget {
         isSelected: selectedIds.contains(button.id),
         inSelectionMode: selectedIds.isNotEmpty,
         onTap: () => onButtonTap(button),
-        onLongPress: () => onButtonLongPress(button),
+        // No modo de uso, só os verbos com conjugação no toque longo: nos
+        // outros botões, segurar mais tempo continua falando a palavra
+        onLongPress:
+            isEditMode || (conjugationLongPress && hasConjugation(button))
+            ? () => onButtonLongPress(button)
+            : null,
       );
       // Arrastar só no modo edição e sem seleção múltipla em andamento
       if (!isEditMode || selectedIds.isNotEmpty) return editable;
@@ -434,6 +469,27 @@ class _EmptySlot extends StatelessWidget {
   }
 }
 
+// ─── Sinal de conjugação ─────────────────────────────────────────────────────
+
+class _ConjugationMark extends StatelessWidget {
+  const _ConjugationMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Tem conjugação',
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(
+          color: VilaAzul.mare,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.more_horiz, color: Colors.white, size: 14),
+      ),
+    );
+  }
+}
+
 // ─── Botão com suporte a edição e seleção ────────────────────────────────────
 
 class _EditableButton extends StatelessWidget {
@@ -442,7 +498,7 @@ class _EditableButton extends StatelessWidget {
   final bool isSelected;
   final bool inSelectionMode;
   final VoidCallback onTap;
-  final VoidCallback onLongPress;
+  final VoidCallback? onLongPress;
 
   const _EditableButton({
     required this.button,
@@ -450,7 +506,7 @@ class _EditableButton extends StatelessWidget {
     required this.isSelected,
     required this.inSelectionMode,
     required this.onTap,
-    required this.onLongPress,
+    this.onLongPress,
   });
 
   @override
@@ -461,8 +517,17 @@ class _EditableButton extends StatelessWidget {
         BoardButtonWidget(
           button: button,
           onTap: onTap,
-          onLongPress: isEditMode ? onLongPress : null,
+          onLongPress: onLongPress,
         ),
+
+        // Verbo com conjugação: sinal no canto (com o toque longo ligado,
+        // é o que mostra a quem usa que vale segurar o botão)
+        if (hasConjugation(button))
+          const Positioned(
+            top: 7,
+            left: 7,
+            child: IgnorePointer(child: _ConjugationMark()),
+          ),
 
         // Overlay de seleção (não captura gestos)
         if (isEditMode && isSelected)

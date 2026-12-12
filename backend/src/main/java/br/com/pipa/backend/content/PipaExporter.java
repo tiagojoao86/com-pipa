@@ -89,6 +89,8 @@ public class PipaExporter {
         board.put("showActivityBar", content.board().showActivityBar());
         board.put("showSidebar", content.board().showSidebar());
         board.put("sidebarRows", content.board().sidebarRows());
+        board.put("useTu", content.board().useTu());
+        board.put("conjugationLongPress", content.board().conjugationLongPress());
 
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("version", 1);
@@ -112,6 +114,7 @@ public class PipaExporter {
         m.put("borderColor", b.borderColor());
         m.put("actionVocalize", b.actionVocalize());
         m.put("actionNavigateToPageId", navTarget(b.actionNavigateToPageId(), exportIds));
+        m.put("conjugateVerb", b.conjugateVerb());
         return m;
     }
 

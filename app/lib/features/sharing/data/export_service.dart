@@ -99,6 +99,8 @@ class BoardExportService {
         'showActivityBar': board.showActivityBar,
         'showSidebar': board.showSidebar,
         'sidebarRows': board.sidebarRows,
+        'useTu': board.useTu,
+        'conjugationLongPress': board.conjugationLongPress,
       },
       'pages': pagesJson,
       'sidebarButtons': sbJson,
@@ -143,6 +145,7 @@ class BoardExportService {
       'actionNavigateToPageId': b.actionNavigateToPageId != null
           ? pageExportIds[b.actionNavigateToPageId]
           : null,
+      'conjugateVerb': b.conjugateVerb,
     };
   }
 

@@ -35,6 +35,8 @@ class Board with _$Board {
     required bool showActivityBar,
     required bool showSidebar,
     @Default(4) int sidebarRows,
+    @Default(false) bool useTu,
+    @Default(false) bool conjugationLongPress,
     @Default(BoardRole.owner) BoardRole role,
     required DateTime createdAt,
     required DateTime updatedAt,
