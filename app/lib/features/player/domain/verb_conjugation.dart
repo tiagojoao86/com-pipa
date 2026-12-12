@@ -6,6 +6,8 @@
 /// "tomar banho" → "tomei banho".
 library;
 
+import 'known_verbs.dart';
+
 enum VerbTense {
   past('passado'),
   present('presente'),
@@ -70,6 +72,8 @@ class Conjugation {
     return _with(verb);
   }
 
+  /// O próprio verbo, como está no botão ("Tomar banho").
+  String get infinitiveForm => _with(infinitive);
   String get gerund => _with(_forms.gerund);
   String get participle => _with(_forms.participle);
 
@@ -93,6 +97,21 @@ Conjugation? conjugate(String text) {
 }
 
 bool canConjugate(String text) => conjugate(text) != null;
+
+/// O verbo do texto (a primeira palavra) está na lista de verbos conhecidos?
+/// Serve só para avisar: o conjugador conjuga qualquer palavra com cara de
+/// verbo, inclusive as que não são ("mar" → "mo").
+bool isKnownVerb(String text) {
+  final c = conjugate(text);
+  if (c == null) return false;
+  final v = c.infinitive;
+  return knownVerbs.contains(v) ||
+      _irregular.containsKey(v) ||
+      _compound(v) != null ||
+      _special.any((group) => group.contains(v));
+}
+
+const _special = [_eToI, _oToU, _uToO, _stressedEToI, _stressedOToU, _eiaVerbs];
 
 /// Mantém "Comer" → "Comi" e "COMER" → "COMI".
 String Function(String) _caseOf(String word) {
@@ -234,8 +253,14 @@ _Forms _ir(String inf, String stem) {
       '$stemído',
     );
   }
-  // subir → sobes, sobe, sobem
-  final open = _uToO.contains(inf) ? _replaceLast(stem, 'u', 'o') : stem;
+  // subir → sobes, sobe, sobem; agredir → agrides; polir → pules
+  final open = _uToO.contains(inf)
+      ? _replaceLast(stem, 'u', 'o')
+      : _stressedEToI.contains(inf)
+      ? _replaceLast(stem, 'e', 'i')
+      : _stressedOToU.contains(inf)
+      ? _replaceLast(stem, 'o', 'u')
+      : stem;
   return _Forms(
     [
       _euIr(inf, stem),
@@ -254,8 +279,12 @@ _Forms _ir(String inf, String stem) {
 /// sentir → sinto, dormir → durmo, seguir → sigo, dirigir → dirijo
 String _euIr(String inf, String stem) {
   var s = stem;
-  if (_eToI.contains(inf)) s = _replaceLast(s, 'e', 'i');
-  if (_oToU.contains(inf)) s = _replaceLast(s, 'o', 'u');
+  if (_eToI.contains(inf) || _stressedEToI.contains(inf)) {
+    s = _replaceLast(s, 'e', 'i');
+  }
+  if (_oToU.contains(inf) || _stressedOToU.contains(inf)) {
+    s = _replaceLast(s, 'o', 'u');
+  }
   final base = s.substring(0, s.length - 1);
   if (s.endsWith('gu')) return '${base}o';
   if (s.endsWith('g')) return '${base}jo';
@@ -309,7 +338,23 @@ const _eToI = {
   'convergir',
   'aderir',
   'gerir',
+  'inserir',
+  'ingerir',
 };
+
+/// e → i em todas as formas com o radical tônico: agrido, agrides, agride,
+/// agredimos, agridem.
+const _stressedEToI = {
+  'agredir',
+  'progredir',
+  'transgredir',
+  'prevenir',
+  'denegrir',
+};
+
+/// o → u em todas as formas com o radical tônico: pulo, pules, pule, polimos,
+/// pulem.
+const _stressedOToU = {'polir'};
 
 const _oToU = {
   'dormir',
@@ -329,6 +374,7 @@ const _uToO = {
   'sumir',
   'acudir',
   'entupir',
+  'desentupir',
   'bulir',
   'escapulir',
 };
@@ -344,23 +390,18 @@ const _presentEu = {
   'valer': 'valho',
 };
 
+/// Particípios só irregulares. Os verbos com dois particípios ("aceito" e
+/// "aceitado") usam o regular: o irregular costuma coincidir com o presente
+/// ("eu aceito"), que já está no popup (decisão de 2026-12-12).
 const _participles = {
   'abrir': 'aberto',
   'cobrir': 'coberto',
   'descobrir': 'descoberto',
+  'encobrir': 'encoberto',
   'escrever': 'escrito',
   'ganhar': 'ganho',
   'gastar': 'gasto',
   'pagar': 'pago',
-  'morrer': 'morto',
-  'aceitar': 'aceito',
-  'entregar': 'entregue',
-  'limpar': 'limpo',
-  'acender': 'aceso',
-  'prender': 'preso',
-  'soltar': 'solto',
-  'imprimir': 'impresso',
-  'eleger': 'eleito',
 };
 
 // ── Irregulares ───────────────────────────────────────────────────────────
@@ -533,6 +574,8 @@ final _compounds = <String, (Set<String>, _Forms)>{
       'ante',
       'indis',
       'justa',
+      'o',
+      'recom',
     },
     _por,
   ),
@@ -557,4 +600,37 @@ final _compounds = <String, (Set<String>, _Forms)>{
   'ver': ({'pre', 're', 'ante'}, _irregular['ver']!),
   'dizer': ({'des', 'pre', 'contra', 'ben', 'mal'}, _irregular['dizer']!),
   'trazer': ({'re'}, _irregular['trazer']!),
+  'construir': ({'re'}, _irregular['construir']!),
+  'ler': ({'re'}, _irregular['ler']!),
+};
+
+/// Os verbos que o conjugador trata de forma especial, por grupo, para a
+/// revisão do especialista (`tool/verbos_revisao.dart`).
+Map<String, List<String>> specialVerbsForReview() => {
+  'Irregulares': _irregular.keys.where((v) => v != 'por').toList(),
+  'Derivados dos irregulares': [
+    for (final MapEntry(key: base, value: (prefixes, _)) in _compounds.entries)
+      for (final p in prefixes) '$p$base',
+  ],
+  'Presente com e → i ("sinto", "visto")': _eToI.toList(),
+  'Presente com o → u ("durmo", "cubro")': _oToU.toList(),
+  'Presente com u → o ("sobes", "foge")': _uToO.toList(),
+  'Presente com e → i no radical tônico ("agrido", "agride")': _stressedEToI
+      .toList(),
+  'Presente com o → u no radical tônico ("pulo", "pule")': _stressedOToU
+      .toList(),
+  'Presente com "-eio" ("odeio")': _eiaVerbs.toList(),
+  'Só o "eu" do presente é irregular': _presentEu.keys.toList(),
+  'Particípio irregular': _participles.keys.toList(),
+  'Particípio regular (verbos com dois particípios)': [
+    'aceitar',
+    'acender',
+    'eleger',
+    'entregar',
+    'imprimir',
+    'limpar',
+    'morrer',
+    'prender',
+    'soltar',
+  ],
 };

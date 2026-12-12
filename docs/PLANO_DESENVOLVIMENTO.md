@@ -393,7 +393,7 @@ Botão com a opção **"Conjugar o verbo"** ligada abre um popup com o verbo con
 **Conteúdo do popup**
 - 3 tempos: passado ("comi"), presente ("como") e futuro com "vou" ("vou comer").
 - 5 pessoas: eu, tu **ou** você, ele, nós, eles.
-- Gerúndio e particípio, sempre (também com o filtro pelo pronome, a pedido do especialista).
+- Última linha: infinitivo, gerúndio e particípio, sempre (também com o filtro pelo pronome, a pedido do especialista; o infinitivo entrou em 2026-12-12).
 - Cada opção usa o **mesmo pictograma** do botão.
 - Verbos com complemento conjugam só o verbo: "tomar banho" → "tomei banho", "vou tomar banho".
 
@@ -419,9 +419,80 @@ Botão com a opção **"Conjugar o verbo"** ligada abre um popup com o verbo con
 - No editor, **"Ver todas as formas"** abre a tabela antes de salvar. A opção só aparece se o texto termina como verbo (-ar, -er, -ir, ou um irregular conhecido); o app não tem dicionário, então uma palavra escrita errada ("comar") ou que só parece verbo ("mar") gera formas sem sentido, que a pessoa vê ali e desliga.
 - No modo de uso, o toque longo só é registrado nos verbos com conjugação no toque longo: nos outros botões, segurar mais tempo continua falando a palavra.
 
-**Para o especialista revisar:** a tabela de irregulares e as listas de verbos com mudança no radical ("sinto", "durmo", "sobes"), os particípios irregulares ("ganho", "pago", "aceito") e a forma do futuro de "ir" ("vou ir").
+**Revisão de português (2026-12-12, `docs/CORRECOES_VERBOS.md`):**
+- Aplicado: particípio "encoberto"; cada verbo sai uma vez só no relatório ("construir", "cobrir" e "descobrir" apareciam em dois grupos; no código continuam nas duas listas, sem mudar as formas).
+- Decidido:
+  - o futuro de "ir" continua "vou ir", porque na CAA o registro informal é melhor;
+  - os verbos com dois particípios usam o regular ("aceitado", "acendido", "limpado", "entregado", "morrido"…), porque o irregular coincide com o presente ("eu aceito"), que já está no popup;
+  - "ganho", "gasto" e "pago" ficam, como recomendou a revisão;
+  - "bendito" e "maldito" (derivados de "dizer") não mudaram.
+
+**Para o especialista revisar** (tabelas completas em `docs/VERBOS_REVISAO.md`, geradas por `cd app && dart run tool/verbos_revisao.dart`; gere de novo depois de mudar o conjugador): a tabela de irregulares e as listas de verbos com mudança no radical ("sinto", "durmo", "sobes"), os particípios irregulares ("ganho", "pago", "aceito") e a forma do futuro de "ir" ("vou ir").
 
 ---
+
+## Próximos planos (definidos em 2026-12-12)
+
+Ordem de execução (2026-12-12): A, C, B.
+
+### A — Excluir conta direto no app ✅ (2026-12-12)
+
+**Hoje:** a aba Usuário tem "Excluir conta…", que abre o portal no navegador. Lá a pessoa precisa entrar de novo e confirmar com a senha. Atende à Google Play, mas é um caminho longo e depende do navegador.
+
+**Proposta:** excluir sem sair do app, usando o mesmo `DELETE /me` do portal (ele já aceita o token do app).
+
+1. Na aba Usuário, "Excluir conta…" abre uma tela de confirmação que explica o que acontece. É o mesmo texto do portal: pranchas da conta excluídas para todos, incluindo quem as recebeu compartilhadas; a conta sai das pranchas de outras pessoas; imagens enviadas apagadas; e a ação não pode ser desfeita.
+2. A pessoa digita a senha e toca "Excluir minha conta" (botão vermelho). Senha errada mostra o erro na tela. Sem internet, a tela avisa que é preciso estar conectado.
+3. Depois da exclusão:
+   - o app sai da conta;
+   - as pranchas **deste tablet são apagadas**, porque já foram apagadas para todos no servidor;
+   - o app volta para o modo sem conta, com a prancha inicial.
+4. No portal (app dentro do navegador), o item não aparece: o portal já tem a exclusão em Meus dados.
+
+**Técnico:**
+- `ApiClient.delete` passa a aceitar corpo.
+- `AuthRepository.deleteAccount(password)` chama `DELETE /me`, limpa os tokens e avisa a mudança de estado.
+- `SyncService.clearLocalData` + `ensureStarter` cuidam do tablet.
+- Testes: unitário do notifier e de integração com `PIPA_TEST_API` (exclui uma conta descartável criada no teste).
+
+**Feito:** as pranchas do tablet são apagadas (`SyncService.clearLocalData`), como proposto. Tela em `settings/delete_account_dialog.dart`, com **dupla confirmação** (pedido do usuário). Na 1ª etapa: o texto "Apaga a sua conta no app e no portal…" e o botão "Continuar". As duas etapas lembram que, para só sair da conta no aparelho, existe "Sair da conta". Na 2ª: o mesmo texto, o aviso em vermelho "Você tem certeza que deseja apagar todos os dados do aparelho e do portal web? Essa ação não pode ser desfeita!" e a senha. Testes: `test/features/auth/delete_account_test.dart` (senha vazia/errada/certa) e integração "excluir a conta pelo app" em `sync_integration_test.dart`.
+
+### B — Avisar quando a palavra não é um verbo conhecido ✅ (2026-12-12)
+
+**Hoje:** a opção "Conjugar o verbo" aparece para qualquer palavra terminada em -ar, -er ou -ir. "Comar" ou "mar" são conjugados pela regra e saem formas sem sentido.
+
+**Proposta:**
+1. Uma lista com os verbos mais usados no português do Brasil (cerca de 1.000) dentro do app, sem internet. Os verbos que o conjugador já trata de forma especial (irregulares, derivados e mudanças no radical) entram automaticamente.
+2. No editor do botão, com a opção ligada e o verbo fora da lista, aparece um aviso em laranja abaixo dela: **"Esta palavra não é reconhecida como verbo. Confira as formas em 'Ver todas as formas'."** O aviso não impede de ligar a opção, porque a lista nunca terá todos os verbos.
+3. A lista fica em `app/lib/features/player/domain/known_verbs.dart` (um verbo por linha), fácil de o especialista revisar e completar. Também entra em `VERBOS_REVISAO.md`.
+4. O verbo é a primeira palavra do texto ("tomar banho" → "tomar"). Maiúsculas e minúsculas não importam.
+
+**Técnico:**
+- `isKnownVerb(text)` em `verb_conjugation.dart`.
+- Teste com verbos conhecidos, "comar", "mar" e um derivado ("desfazer").
+- Fora do escopo: verbos pronominais com hífen ("lavar-se"), que hoje não conjugam.
+
+**Feito:** `known_verbs.dart` com 1.459 verbos, e o teste garante que todos conjugam. A lista começa assim e cresce conforme a necessidade. Montá-la revelou verbos que o conjugador errava, agora corrigidos:
+- e → i no radical tônico: "agrido", "previne", "progridem";
+- o → u: "pulo / pule";
+- "insiro", "ingiro", "desentope";
+- derivados: "reler", "reconstruir", "opor", "recompor".
+
+Saíram da lista por terem formas que o conjugador não faz: "haver", "reaver" e "requerer". A lista também está no fim de `VERBOS_REVISAO.md`.
+
+### C — Cores livres com as últimas usadas e copiar/colar ✅ (2026-12-12)
+
+**Hoje:** a paleta tem 9 tons claros fixos, usados para o fundo e a borda (`_palette` em `button_editor_sheet.dart`).
+
+**Proposta:**
+1. Seletor livre de cor (roda ou quadrado de cores com controle de claridade), no lugar da paleta fixa.
+2. Abaixo do seletor, as **5 últimas cores usadas**, guardadas no aparelho (no portal, no navegador). Guardar na conta, para valerem em todo lugar, exige uma mudança no backend; fica para depois se fizer falta.
+3. **Copiar e colar cor:** no editor do botão, "Copiar cores" guarda o fundo e a borda; em outro botão, "Colar cores" aplica as duas. Na edição em lote, colar aplica a todos os selecionados.
+4. Mantém "sem cor" e branco sempre à mão.
+
+**Feito:** `widgets/color_field.dart` (`ColorField`, `ColorClipboardRow`, `recentColorsProvider` em SharedPreferences `recent_colors`). O seletor livre tem quadrado de saturação/claridade, faixa de matiz e o código `#RRGGBB`. Sem nenhuma cor usada ainda, as 5 vagas mostram tons claros da paleta antiga. A cor conta como usada ao salvar o botão. A cor de fundo da **página** continua com a paleta fixa (`page_settings_tab.dart`). Testes em `test/features/player/color_field_test.dart`.
+
+**Pontos a decidir com o especialista:** contraste mínimo entre o texto e o fundo (avisar quando ficar ilegível) e se vale sugerir uma chave de cores por classe de palavra.
 
 ## Fora do escopo desta versão
 

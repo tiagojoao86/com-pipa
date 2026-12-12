@@ -102,13 +102,15 @@ class SyncService {
     return row.read(count) ?? 0;
   }
 
-  /// Apaga todo o conteúdo local.
+  /// Apaga todo o conteúdo local, inclusive a fila de envio: nada disso
+  /// chega ao servidor (a conta continua com as pranchas).
   Future<void> clearLocalData() async {
     await _db.transaction(() async {
       await _db.delete(_db.outbox).go();
       await _db.delete(_db.syncMeta).go();
       await _db.delete(_db.boards).go(); // páginas e botões vão em cascata
     });
+    await _images.clear();
   }
 
   /// Sair da conta: as pranchas ficam no tablet, sem sincronizar. O tablet

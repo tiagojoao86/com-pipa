@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/images/image_providers.dart';
+import '../../../../core/theme/brand.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/widgets/pictogram_image.dart';
 import '../../../board/domain/entities/board_button.dart';
@@ -19,6 +20,7 @@ import '../../domain/verb_conjugation.dart';
 import '../../providers/player_providers.dart';
 import '../../providers/player_state.dart';
 import 'settings/settings_drawer.dart' show confirmDelete;
+import 'color_field.dart';
 import 'verb_conjugation_dialog.dart';
 
 const _uuid = Uuid();
@@ -58,21 +60,6 @@ Future<String?> _pickButtonImage(
   await File(xfile.path).copy(dest);
   return dest;
 }
-
-// ─── Paleta compartilhada ────────────────────────────────────────────────────
-
-const _palette = <Color?>[
-  null, // sem cor
-  Colors.white,
-  Color(0xFFFFEBEE), // vermelho claro
-  Color(0xFFFFF3E0), // laranja claro
-  Color(0xFFFFFDE7), // amarelo claro
-  Color(0xFFE8F5E9), // verde claro
-  Color(0xFFE3F2FD), // azul claro
-  Color(0xFFF3E5F5), // lilás claro
-  Color(0xFFF5F5F5), // cinza claro
-  Color(0xFFB0BEC5), // cinza médio
-];
 
 // ─── Entrypoints ─────────────────────────────────────────────────────────────
 
@@ -250,6 +237,7 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
       updatedAt: now,
     );
     await widget.notifier.saveButton(button);
+    await ref.read(recentColorsProvider.notifier).use([_bgColor, _borderColor]);
     if (mounted) Navigator.pop(context);
   }
 
@@ -351,6 +339,8 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
                             value: _conjugate,
                             onChanged: (v) => setState(() => _conjugate = v),
                           ),
+                          if (_conjugate && !isKnownVerb(_displayCtrl.text))
+                            const _VerbWarning(),
                           // Conferir antes de salvar: palavra que não é verbo
                           // ou escrita errada gera formas sem sentido
                           if (_conjugate)
@@ -380,16 +370,23 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
                   ),
                   const SizedBox(height: 16),
                   _SectionLabel('Cor de fundo'),
-                  _ColorPicker(
+                  ColorField(
                     selected: _bgColor,
                     onSelected: (c) => setState(() => _bgColor = c),
                   ),
                   const SizedBox(height: 16),
                   _SectionLabel('Cor da borda'),
-                  _ColorPicker(
+                  ColorField(
                     selected: _borderColor,
                     onSelected: (c) => setState(() => _borderColor = c),
                     includeNull: true,
+                  ),
+                  ColorClipboardRow(
+                    current: (bg: _bgColor, border: _borderColor),
+                    onPaste: (c) => setState(() {
+                      _bgColor = c.bg;
+                      _borderColor = c.border;
+                    }),
                   ),
                   const SizedBox(height: 24),
                   Row(
@@ -431,7 +428,7 @@ class _SingleEditorState extends ConsumerState<_SingleEditor> {
 
 // ─── Editor em lote ──────────────────────────────────────────────────────────
 
-class _BatchEditor extends StatefulWidget {
+class _BatchEditor extends ConsumerStatefulWidget {
   final PlayerNotifier notifier;
   final List<BoardPage> pages;
   final List<BoardButton> buttons;
@@ -443,10 +440,10 @@ class _BatchEditor extends StatefulWidget {
   });
 
   @override
-  State<_BatchEditor> createState() => _BatchEditorState();
+  ConsumerState<_BatchEditor> createState() => _BatchEditorState();
 }
 
-class _BatchEditorState extends State<_BatchEditor> {
+class _BatchEditorState extends ConsumerState<_BatchEditor> {
   bool _changeDisplay = false;
   bool _changeTts = false;
   bool _changeBgColor = false;
@@ -492,6 +489,10 @@ class _BatchEditorState extends State<_BatchEditor> {
       changeActionNavigate: _changeNavigate,
       actionNavigateToPageId: _navigateToPageId,
     ));
+    await ref.read(recentColorsProvider.notifier).use([
+      if (_changeBgColor) _bgColor,
+      if (_changeBorderColor) _borderColor,
+    ]);
     if (mounted) Navigator.pop(context);
   }
 
@@ -593,7 +594,7 @@ class _BatchEditorState extends State<_BatchEditor> {
                     label: 'Cor de fundo',
                     enabled: _changeBgColor,
                     onToggle: (v) => setState(() => _changeBgColor = v),
-                    child: _ColorPicker(
+                    child: ColorField(
                       selected: _bgColor,
                       enabled: _changeBgColor,
                       onSelected: (c) => setState(() => _bgColor = c),
@@ -604,12 +605,20 @@ class _BatchEditorState extends State<_BatchEditor> {
                     label: 'Cor da borda',
                     enabled: _changeBorderColor,
                     onToggle: (v) => setState(() => _changeBorderColor = v),
-                    child: _ColorPicker(
+                    child: ColorField(
                       selected: _borderColor,
                       enabled: _changeBorderColor,
                       onSelected: (c) => setState(() => _borderColor = c),
                       includeNull: true,
                     ),
+                  ),
+                  ColorClipboardRow(
+                    onPaste: (c) => setState(() {
+                      _changeBgColor = true;
+                      _bgColor = c.bg;
+                      _changeBorderColor = true;
+                      _borderColor = c.border;
+                    }),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
@@ -745,6 +754,7 @@ class _SidebarEditorState extends ConsumerState<_SidebarEditor> {
       updatedAt: now,
     );
     await widget.notifier.saveSidebarButton(button);
+    await ref.read(recentColorsProvider.notifier).use([_bgColor, _borderColor]);
     if (mounted) Navigator.pop(context);
   }
 
@@ -842,16 +852,23 @@ class _SidebarEditorState extends ConsumerState<_SidebarEditor> {
                   ),
                   const SizedBox(height: 16),
                   _SectionLabel('Cor de fundo'),
-                  _ColorPicker(
+                  ColorField(
                     selected: _bgColor,
                     onSelected: (c) => setState(() => _bgColor = c),
                   ),
                   const SizedBox(height: 16),
                   _SectionLabel('Cor da borda'),
-                  _ColorPicker(
+                  ColorField(
                     selected: _borderColor,
                     onSelected: (c) => setState(() => _borderColor = c),
                     includeNull: true,
+                  ),
+                  ColorClipboardRow(
+                    current: (bg: _bgColor, border: _borderColor),
+                    onPaste: (c) => setState(() {
+                      _bgColor = c.bg;
+                      _borderColor = c.border;
+                    }),
                   ),
                   const SizedBox(height: 24),
                   Row(
@@ -910,6 +927,39 @@ class _Handle extends StatelessWidget {
       );
 }
 
+/// A palavra não está na lista de verbos conhecidos: pode não ser verbo ou
+/// estar escrita errada. Só avisa, não impede de ligar.
+class _VerbWarning extends StatelessWidget {
+  const _VerbWarning();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: VilaAzul.argilaClaro,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.warning_amber_rounded,
+          size: 20,
+          color: VilaAzul.terracotaTexto,
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Esta palavra não é reconhecida como verbo. Confira as formas '
+            'em "Ver todas as formas".',
+            style: TextStyle(color: VilaAzul.terracotaEscuro),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _SectionLabel extends StatelessWidget {
   final String text;
   const _SectionLabel(this.text);
@@ -959,56 +1009,6 @@ class _BatchField extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ColorPicker extends StatelessWidget {
-  final int? selected;
-  final bool enabled;
-  final bool includeNull;
-  final void Function(int?) onSelected;
-
-  const _ColorPicker({
-    required this.selected,
-    required this.onSelected,
-    this.enabled = true,
-    this.includeNull = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = includeNull ? _palette : _palette.skip(0).toList();
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: colors.map((color) {
-        final colorInt = color?.toARGB32();
-        final isSelected = selected == colorInt;
-        return GestureDetector(
-          onTap: enabled ? () => onSelected(colorInt) : null,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color ?? Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Colors.grey.shade400,
-                width: isSelected ? 2.5 : 1,
-              ),
-            ),
-            child: color == null
-                ? const Icon(Icons.block, size: 18, color: Colors.grey)
-                : isSelected
-                    ? Icon(Icons.check, size: 16, color: Colors.grey.shade700)
-                    : null,
-          ),
-        );
-      }).toList(),
     );
   }
 }

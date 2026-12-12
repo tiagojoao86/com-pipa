@@ -538,6 +538,64 @@ void main() {
     skip: skip,
   );
 
+  test(
+    'excluir a conta pelo app: senha conferida, tablet volta sem conta',
+    () async {
+      final a = tablet();
+      final email = await _newAccount(a, 'excluir');
+      await a.ds.saveBoard(_board(_uuid.v4(), 'Rotina'));
+      await a.run();
+
+      await expectLater(
+        a.auth.deleteAccount('senha-errada'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            'Senha incorreta.',
+          ),
+        ),
+      );
+      expect(a.auth.currentUser, isNotNull, reason: 'senha errada não exclui');
+
+      await a.auth.deleteAccount(_password);
+      expect(a.auth.currentUser, isNull);
+      await expectLater(
+        a.auth.signIn(email: email, password: _password),
+        throwsA(isA<ApiException>()),
+      );
+
+      // Como o app faz depois de excluir: limpa o tablet e abre a inicial
+      await a.sync.clearLocalData();
+      expect(await a.sync.ensureStarter(), isTrue);
+      expect(await a.titles(), ['Minha prancha']);
+    },
+    skip: skip,
+  );
+
+  test('sair apagando do aparelho: some do tablet, fica na conta', () async {
+    final a = tablet();
+    final email = await _newAccount(a, 'sair-apagar');
+    await a.ds.saveBoard(_board(_uuid.v4(), 'Rotina'));
+    await a.run();
+    final photo = File('${a.images.dir.path}/foto.jpg')..writeAsStringSync('x');
+
+    // Como o app faz: limpa o tablet (sem enviar nada) e encerra a sessão
+    await a.sync.clearLocalData();
+    await a.auth.signOut();
+    expect(photo.existsSync(), isFalse, reason: 'fotos saem do tablet');
+    expect(await a.sync.ensureStarter(), isTrue);
+    expect(await a.titles(), ['Minha prancha']);
+
+    // A conta continua com a prancha e ela volta ao entrar de novo
+    final b = tablet();
+    await b.auth.signIn(email: email, password: _password);
+    expect(await b.serverTitles(), ['Rotina']);
+    await a.auth.signIn(email: email, password: _password);
+    await a.run(importLocal: false);
+    expect(await a.titles(), ['Rotina']);
+  }, skip: skip);
+
   test('remover: pranchas locais somem e a conta não recebe nada', () async {
     final a = tablet();
     final email = await _newAccount(a, 'dona');

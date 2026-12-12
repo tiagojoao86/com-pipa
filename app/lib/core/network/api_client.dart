@@ -77,8 +77,14 @@ class ApiClient {
     return _decode(res);
   }
 
-  Future<void> delete(String path) async {
-    final res = await _authed((h) => _http.delete(_uri(path), headers: h));
+  Future<void> delete(String path, {Object? body}) async {
+    final res = await _authed(
+      (h) => _http.delete(
+        _uri(path),
+        headers: body == null ? h : {...h, 'Content-Type': 'application/json'},
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
     _decode(res);
   }
 

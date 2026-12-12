@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path/path.dart' as p;
 
 import '../network/api_client.dart';
@@ -37,6 +38,16 @@ class UserImageStore {
     }
     final f = File(ref);
     return f.existsSync() ? f : null;
+  }
+
+  /// Apaga as fotos guardadas no aparelho (pranchas tiradas do tablet). Na
+  /// web não há pasta.
+  Future<void> clear() async {
+    _downloads.clear();
+    if (kIsWeb || !dir.existsSync()) return;
+    for (final f in dir.listSync()) {
+      await f.delete(recursive: true);
+    }
   }
 
   /// Arquivo local, baixando do servidor se preciso. Null se não der.

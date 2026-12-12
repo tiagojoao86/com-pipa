@@ -75,6 +75,13 @@ class ApiAuthRepository implements AuthRepository {
     _changes.add(null);
   }
 
+  @override
+  Future<void> deleteAccount(String password) async {
+    await _api.delete('/me', body: {'password': password});
+    // O servidor já apagou os tokens desta conta
+    await _tokens.clear();
+  }
+
   void dispose() {
     _expiredSub?.cancel();
     _changes.close();

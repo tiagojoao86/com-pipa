@@ -71,6 +71,10 @@ void main() async {
         (ref) =>
             () => ref.read(syncServiceProvider).detach(),
       ),
+      clearLocalDataProvider.overrideWith(
+        (ref) =>
+            () => ref.read(syncServiceProvider).clearLocalData(),
+      ),
     ],
   );
 
@@ -91,4 +95,3 @@ void main() async {
     UncontrolledProviderScope(container: container, child: const PipaApp()),
   );
 }
-

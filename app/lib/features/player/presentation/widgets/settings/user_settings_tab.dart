@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../auth/providers/auth_providers.dart';
 import '../../../../sync/providers/sync_providers.dart';
-import '../../../../../core/network/portal_links.dart';
 import '../../../../../core/services/lock_service.dart';
+import 'delete_account_dialog.dart';
 import 'pin_pad.dart';
 import 'settings_drawer.dart' show sectionHeader;
 
@@ -87,47 +87,120 @@ class _UserCard extends ConsumerWidget {
               await ref.read(syncNotifierProvider.notifier).sync();
               if (!context.mounted) return;
               final pending = ref.read(syncNotifierProvider).pending;
-              final confirmed = await showDialog<bool>(
+              // A aba troca para "sem conta" ao sair: guarda antes
+              final navigator = Navigator.of(context);
+              final choice = await showDialog<_SignOutChoice>(
                 context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('Sair da conta?'),
-                  content: Text(
-                    'As pranchas continuam neste tablet, mas deixam de '
-                    'sincronizar.'
-                    '${pending > 0 ? '\n\nHá $pending alteração(ões) que ainda '
-                        'não foram enviadas (sem conexão). Elas ficam no tablet '
-                        'e, ao entrar de novo, você poderá importá-las para a '
-                        'conta como cópia.' : ''}',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancelar'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      style:
-                          TextButton.styleFrom(foregroundColor: Colors.red),
-                      child: const Text('Sair'),
-                    ),
-                  ],
-                ),
+                builder: (_) => _SignOutDialog(pending: pending),
               );
-              if (confirmed == true) {
-                await ref.read(authStateProvider.notifier).signOut();
-                if (context.mounted) Navigator.pop(context);
-              }
+              if (choice == null) return;
+              await ref
+                  .read(authStateProvider.notifier)
+                  .signOut(clearDevice: choice == _SignOutChoice.clearDevice);
+              navigator.pop();
             },
           ),
           const SizedBox(height: 12),
-          // A exclusão é feita no portal, que pede a senha e explica o que
-          // acontece com as pranchas
           TextButton(
-            onPressed: () => openPortal(context, '/conta'),
+            onPressed: () async {
+              // A aba troca para "sem conta" ao excluir: guarda antes
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(context);
+              if (!await showDeleteAccountDialog(context)) return;
+              navigator.pop();
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Conta excluída.')),
+              );
+            },
             child: const Text('Excluir conta…'),
           ),
         ],
       ),
+    );
+  }
+}
+
+enum _SignOutChoice { keepDevice, clearDevice }
+
+/// "Sair da conta?", com a opção de tirar as pranchas só deste aparelho (ex.:
+/// tablet devolvido ou emprestado). Na conta e no portal nada muda.
+class _SignOutDialog extends StatefulWidget {
+  final int pending;
+  const _SignOutDialog({required this.pending});
+
+  @override
+  State<_SignOutDialog> createState() => _SignOutDialogState();
+}
+
+class _SignOutDialogState extends State<_SignOutDialog> {
+  bool _clear = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = widget.pending;
+    return AlertDialog(
+      title: const Text('Sair da conta?'),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _clear
+                    ? 'As pranchas saem deste tablet, que volta a ser usado '
+                          'sem conta.'
+                    : 'As pranchas continuam neste tablet, mas deixam de '
+                          'sincronizar.',
+              ),
+              if (pending > 0 && !_clear) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Há $pending alteração(ões) que ainda não foram enviadas '
+                  '(sem conexão). Elas ficam no tablet e, ao entrar de novo, '
+                  'você poderá importá-las para a conta como cópia.',
+                ),
+              ],
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _clear,
+                onChanged: (v) => setState(() => _clear = v ?? false),
+                title: const Text('Apagar também as pranchas deste aparelho'),
+                subtitle: const Text(
+                  'Elas continuam na sua conta e no portal, e voltam quando '
+                  'você entrar de novo.',
+                ),
+              ),
+              if (pending > 0 && _clear)
+                Text(
+                  'Há $pending alteração(ões) que ainda não foram enviadas '
+                  '(sem conexão) e serão perdidas.',
+                  style: const TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(
+            context,
+            _clear ? _SignOutChoice.clearDevice : _SignOutChoice.keepDevice,
+          ),
+          style: TextButton.styleFrom(foregroundColor: Colors.red),
+          child: Text(_clear ? 'Sair e apagar' : 'Sair'),
+        ),
+      ],
     );
   }
 }

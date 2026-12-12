@@ -32,12 +32,19 @@ final detachLocalDataProvider = Provider<Future<void> Function()>((ref) {
   return () async {};
 });
 
+/// Apaga as pranchas e o vínculo com a conta deste tablet (conta excluída).
+/// Definido em main.dart, como [detachLocalDataProvider].
+final clearLocalDataProvider = Provider<Future<void> Function()>((ref) {
+  return () async {};
+});
+
 final authStateProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   return AuthNotifier(
     repository: ref.watch(authRepositoryProvider),
     prefs: ref.watch(sharedPreferencesProvider),
     apiConfigured: ref.watch(apiConfiguredProvider),
     detachLocalData: ref.watch(detachLocalDataProvider),
+    clearLocalData: ref.watch(clearLocalDataProvider),
   );
 });
 
@@ -46,6 +53,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final SharedPreferences _prefs;
   final bool _apiConfigured;
   final Future<void> Function() _detachLocalData;
+  final Future<void> Function() _clearLocalData;
   StreamSubscription<AuthUser?>? _subscription;
 
   static const _nicknameKey = 'device_nickname';
@@ -56,6 +64,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required this._prefs,
     required this._apiConfigured,
     required this._detachLocalData,
+    required this._clearLocalData,
   }) : super(const AuthState.loading()) {
     _init();
   }
@@ -123,12 +132,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState.guest();
   }
 
-  /// Sai da conta e volta ao modo sem conta. As pranchas ficam no tablet.
-  Future<void> signOut() async {
+  /// Sai da conta e volta ao modo sem conta. As pranchas ficam no tablet,
+  /// ou, com [clearDevice], saem só dele (continuam na conta e no portal).
+  Future<void> signOut({bool clearDevice = false}) async {
     await _prefs.remove(_nicknameKey);
     await _prefs.setBool(_guestKey, true);
-    await _detachLocalData();
+    await (clearDevice ? _clearLocalData() : _detachLocalData());
     await _repository.signOut();
+    state = const AuthState.guest();
+  }
+
+  /// Exclui a conta. As pranchas dela já foram apagadas para todos no
+  /// servidor, então saem também deste tablet, que volta ao modo sem conta
+  /// (com a prancha inicial).
+  Future<void> deleteAccount(String password) async {
+    await _repository.deleteAccount(password);
+    await _prefs.remove(_nicknameKey);
+    await _prefs.setBool(_guestKey, true);
+    await _clearLocalData();
     state = const AuthState.guest();
   }
 

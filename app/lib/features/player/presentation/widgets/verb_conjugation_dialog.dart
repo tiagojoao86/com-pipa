@@ -14,8 +14,8 @@ bool hasConjugation(BoardButton button) =>
 /// Popup com o verbo conjugado, cada forma com o pictograma do botão.
 ///
 /// Com um pronome logo antes na barra de frase ([previousWord]), mostra só os
-/// 3 tempos dessa pessoa; senão, a tabela com as 5 pessoas. O gerúndio e o
-/// particípio aparecem nos dois casos. Tocar numa forma chama [onSelect] com o
+/// 3 tempos dessa pessoa; senão, a tabela com as 5 pessoas. O infinitivo, o
+/// gerúndio e o particípio aparecem nos dois casos. Tocar numa forma chama [onSelect] com o
 /// texto e o que falar.
 Future<void> showVerbConjugation(
   BuildContext context, {
@@ -33,6 +33,7 @@ Future<void> showVerbConjugation(
   _Option option(String Function(Conjugation c) form, String caption) =>
       _Option(form(display), form(spoken), caption);
   final nominal = _Row(null, [
+    option((c) => c.infinitiveForm, 'infinitivo'),
     option((c) => c.gerund, 'gerúndio'),
     option((c) => c.participle, 'particípio'),
   ]);

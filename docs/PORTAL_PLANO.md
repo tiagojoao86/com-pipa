@@ -246,6 +246,8 @@ A tela inicial oferece **Entrar**, **Criar conta** e **Usar sem conta**. Sem con
 
 ### Sair da conta
 
+**Sair apagando do aparelho** (2026-12-12): a janela "Sair da conta?" tem a caixa "Apagar também as pranchas deste aparelho", desmarcada por padrão. Marcada, o app apaga do tablet as pranchas, as fotos e a fila de envio, e volta com a prancha inicial. Nada é enviado ao servidor: as pranchas continuam na conta e no portal, e voltam quando a pessoa entrar de novo. Alterações ainda não enviadas (sem internet) são perdidas, e a janela avisa em vermelho. Serve para tablet devolvido, emprestado ou vendido.
+
 - **Nada é apagado.** As pranchas, inclusive as compartilhadas com a conta, ficam no tablet e o app passa ao estado sem conta.
 - Pranchas compartilhadas viram cópias locais editáveis, o que é coerente com a regra "leitor pode copiar".
 - O tablet guarda **qual conta saiu** (`last_account_id`) para reconhecer as pranchas quando ela voltar.
@@ -317,12 +319,12 @@ Em todos os casos:
 |---|---|---|
 | **F1** ✅ | Monorepo (`backend/`, `portal/`, `deploy/`), Docker Compose com nginx + Spring + Postgres, Flyway, cadastro/login (JWT para app, sessão para web). **Adiantado da F4/F5:** portal com login, cadastro, lista de pranchas, compartilhamento, meus dados e trocar senha | Feito em 2026-11-30 — ver `PORTAL_DESENVOLVIMENTO.md` |
 | **F2** ✅ | Domínio de pranchas no backend: CRUD, membros, convites, duplicar, imagens, sync `changes`/`push`, `.pipa` | Feito em 2026-11-30 — `.pipa` gerado no servidor validado com a biblioteca de criptografia do app (Dart). Contrato do sync em `PORTAL_DESENVOLVIMENTO.md` |
-| **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; falta validar no tablet) |
-| **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; falta validar no tablet |
+| **F3** ✅ | App: login pela API, migration v4, outbox, novo sync, modo leitura | Duas contas em dois tablets editando a mesma prancha, sem perda (testes de integração; validado no aparelho em 2026-12) |
+| **F3.1** ✅ | App: uso sem conta, prancha inicial, sair sem apagar, levar pranchas locais para a conta | Feito em 2026-12-06: 8 testes de integração novos; validado no aparelho em 2026-12 |
 | **F4** ✅ | Portal: login, lista de pranchas, compartilhar, duplicar, baixar `.pipa`, visualizar | Fluxo completo de compartilhamento pelo portal. Redesenho com a marca Vila Azul/CAA em 2026-12-06 (`PORTAL_REDESIGN.md`). **Visualização** feita em 2026-12-06: a prancha como no tablet (barra de frase, grade, sub-páginas, barra lateral, navegação entre páginas), com fala pelo navegador (Web Speech API, pt-BR) e seletor de página. Pictogramas do banco servidos pelo nginx em WebP. **Pendente:** escolher voz e velocidade no portal (guardadas no navegador, já que as vozes variam por computador); hoje usa a primeira voz pt-BR do navegador, que não é a mesma do tablet |
 | **F5** ✅ | Portal: **editor de pranchas** | Editar no portal e ver no tablet, e vice-versa. Primeira entrega com editor Angular (2026-12-06, `cba2db4`), **substituída no mesmo dia pelo próprio app compilado para web** dentro do portal: um só editor para tablet e portal. Plano e etapas em `APP_WEB_PLANO.md`. **Nova prancha** pelo portal (2026-12-07): cria com a primeira página e abre no app |
-| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar. **Exclusão de conta**, **esqueci a senha** (SMTP genérico; falta escolher o provedor) e **fontes sem Google** feitos em 2026-12-07 (ver abaixo). Falta: deploy na VPS com HTTPS e backup |
-| **F7** | Migrar dados do Supabase e desligá-lo | — |
+| **F6** | Esqueci a senha, exclusão de conta, deploy na VPS com HTTPS e backup | Produção no ar. **Exclusão de conta**, **esqueci a senha** (SMTP genérico; falta escolher o provedor) e **fontes sem Google** feitos em 2026-12-07 (ver abaixo). Falta: deploy na VPS com HTTPS e backup. **Adiado** (2026-12-12): hospedagem, domínio e provedor de e-mail serão decididos depois |
+| **F7** | ~~Migrar dados do Supabase~~ e desligá-lo | **Sem migração** (2026-12-12): não há dados reais no Supabase. Falta só desligar o projeto e apagar `docs/supabase_migration.sql` |
 
 ---
 
@@ -346,7 +348,7 @@ Em **Meus dados → Excluir conta** no portal, confirmando com a senha (`DELETE 
 - **Cadastro:** anonimizado (sem e-mail, nome nem senha). O registro fica porque as marcas de exclusão apontam para ele. O e-mail fica livre para uma conta nova.
 - **Tablets da pessoa:** o app sai da conta, como numa sessão expirada. O que já estava no tablet continua lá, sem sincronizar.
 
-**Pendente:** na loja (Google Play), apps com cadastro precisam oferecer a exclusão também a partir do app. Um link "Excluir conta" no app levando ao portal atende.
+**No app** (2026-12-12): "Excluir conta…" na aba Usuário pede a senha e exclui direto pelo `DELETE /me`, sem passar pelo navegador. As pranchas também saem do tablet, que volta ao modo sem conta com a prancha inicial.
 
 ## Decisões fechadas em 2026-11-30
 
@@ -356,5 +358,5 @@ Em **Meus dados → Excluir conta** no portal, confirmando com a senha (`DELETE 
 
 ## Decisões em aberto
 
-1. **Hospedagem** e **provedor de e-mail**: definir na F6.
-2. **Existem usuários reais no Supabase** hoje?
+1. **Hospedagem**, **domínio** e **provedor de e-mail**: definir na F6 (adiado em 2026-12-12).
+2. ~~Existem usuários reais no Supabase?~~ Não (2026-12-12): a F7 é só desligar.

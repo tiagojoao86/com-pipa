@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pipa/features/player/domain/known_verbs.dart';
 import 'package:pipa/features/player/domain/verb_conjugation.dart';
 
 /// Presente, passado e futuro nas 5 pessoas (eu, tu, ele, nós, eles).
@@ -45,6 +46,12 @@ void main() {
       'abrem',
     ]);
     expect(conjugate('abrir')!.participle, 'aberto');
+    expect(conjugate('encobrir')!.participle, 'encoberto');
+    // Dois particípios: usa o regular ("aceito" já é o presente)
+    expect(conjugate('aceitar')!.participle, 'aceitado');
+    expect(conjugate('acender')!.participle, 'acendido');
+    expect(conjugate('pagar')!.participle, 'pago');
+    expect(conjugate('Tomar banho')!.infinitiveForm, 'Tomar banho');
     expect(conjugate('pular')!.gerund, 'pulando');
   });
 
@@ -199,5 +206,53 @@ void main() {
     expect(pronounOf('vocês'), VerbPerson.eles);
     expect(pronounOf('elas'), VerbPerson.eles);
     expect(pronounOf('quero'), isNull);
+  });
+
+  test('radical tônico e derivados novos', () {
+    expect(_table('agredir')[VerbTense.present], [
+      'agrido',
+      'agrides',
+      'agride',
+      'agredimos',
+      'agridem',
+    ]);
+    expect(_table('polir')[VerbTense.present], [
+      'pulo',
+      'pules',
+      'pule',
+      'polimos',
+      'pulem',
+    ]);
+    expect(
+      conjugate('inserir')!.form(VerbTense.present, VerbPerson.eu),
+      'insiro',
+    );
+    expect(
+      conjugate('reler')!.form(VerbTense.present, VerbPerson.eu),
+      'releio',
+    );
+    expect(
+      conjugate('reconstruir')!.form(VerbTense.present, VerbPerson.ele),
+      'reconstrói',
+    );
+    expect(conjugate('opor')!.form(VerbTense.past, VerbPerson.ele), 'opôs');
+  });
+
+  test('verbos conhecidos: aviso para o que não está na lista', () {
+    expect(isKnownVerb('comer'), isTrue);
+    expect(isKnownVerb('Tomar banho'), isTrue);
+    expect(isKnownVerb('desfazer'), isTrue, reason: 'derivado');
+    expect(isKnownVerb('pôr'), isTrue, reason: 'irregular');
+    expect(isKnownVerb('comar'), isFalse);
+    expect(isKnownVerb('mar'), isFalse);
+    expect(isKnownVerb('água'), isFalse);
+  });
+
+  test('todo verbo da lista é conjugável', () {
+    expect(knownVerbs.length, greaterThanOrEqualTo(1000));
+    expect([
+      for (final v in knownVerbs)
+        if (!canConjugate(v)) v,
+    ], isEmpty);
   });
 }
